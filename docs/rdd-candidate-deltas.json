@@ -2363,8 +2363,7 @@
     {
       "kind": "python_literal",
       "members": {
-        "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b": 6,
-        "b95b2ce0f2468ffc7e189882a0c6315ae0d3d605e7ac319bbc00a6645f16ac2c": 1
+        "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b": 6
       },
       "owner": "Compliance reconciliation",
       "path": "compliance_mcp/llim/rules.py",
@@ -2773,16 +2772,6 @@
       "source": "compliance_mcp/timing/current.py"
     },
     {
-      "kind": "python_literal",
-      "members": {
-        "a35ea8b44d746edca1dd96de17242e1ea7eb95b66437230943bd6ca5e353844f": 1
-      },
-      "owner": "Compliance reconciliation",
-      "path": "compliance_mcp/trid/__init__.py",
-      "role": "unreviewed candidate",
-      "source": "compliance_mcp/trid/__init__.py"
-    },
-    {
       "kind": "python_comparison",
       "members": {
         "b3b341f8d05faf3909ef08fa92410ee9e71c6cfb17cf8d2a1736136d485ce4e3": 1,
@@ -2962,21 +2951,12 @@
     {
       "kind": "python_literal",
       "members": {
-        "1423dce63a87cef7a8b01fe2bb4a84975e2b6fc999a4169106b6ff82d5f93055": 1,
-        "2f1335a463daeed25956a04376f014288e49c0b4ed259c1f8d5f2aac8981b1ba": 1,
         "32d78dbd6700ffcd6e9b0a3ee27eacb94a9d577f27cabb6e08b6447fab06785c": 1,
-        "4dd9ba1402e3821c3c9d69bc7b17bfd3b91e8b869ff86ef5ae26c6687393ed97": 1,
-        "58b66bd36b07bfa22c5680a565b8837cefcc35d3ae549812fb8d9bd159665dd2": 2,
         "5c92521b872208bbfee04e419a20347171b84e9d78f0023eff09cb5ae8507a8a": 1,
         "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b": 4,
         "85da8434c70bf817c2ac9335166317668a0ec40e2b135919aa200edbd2e9d23a": 1,
         "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1": 4,
-        "a9614e212addf3c35a64431bfda00149b2dc90deb474a3e3b7d701afff5f4325": 1,
-        "c7b72db840124b58d1764f496ff4d1634d59142881c001b3b975381d8e896055": 1,
-        "c999c8914bf0648066112dbee5e182efb10fedf3e10025d5b4b16eb1be535dc2": 1,
-        "d3fe1adf84826eafa3b53752126f8e59c2e32fcfeeac1e54ecd3df0437150141": 1,
-        "d99df5e0eaa52c6ebe468f5360ec04177634cf6346babd7cf608f376d4b39683": 4,
-        "f7663eacd96eeeb461ebc3b88115f8e381b2a95dace782a3247cbc8567e1c596": 1
+        "d99df5e0eaa52c6ebe468f5360ec04177634cf6346babd7cf608f376d4b39683": 4
       },
       "owner": "Compliance reconciliation",
       "path": "compliance_mcp/vmi/rules.py",

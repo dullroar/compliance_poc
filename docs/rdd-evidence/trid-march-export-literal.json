@@ -1,0 +1,14 @@
+{
+  "basis": "Reviewed explicit exported March fixture evaluator, verified holiday release bundle, dated calendar selection and rejection of mismatched source. The legacy evaluator remains separately available and unchanged.",
+  "members": [
+    {
+      "path": "compliance_mcp/trid/__init__.py",
+      "kind": "python_literal",
+      "candidate_digest": "a35ea8b44d746edca1dd96de17242e1ea7eb95b66437230943bd6ca5e353844f",
+      "count": 1,
+      "source": "compliance_mcp/trid/__init__.py",
+      "role": "module: \"evaluate_trid_march_fixture\"",
+      "basis": "Reviewed explicit exported March fixture evaluator, verified holiday release bundle, dated calendar selection and rejection of mismatched source. The legacy evaluator remains separately available and unchanged."
+    }
+  ]
+}

@@ -3612,3 +3612,73 @@ class ResidualYbsAndProcessProof(unittest.TestCase):
                 self.assertEqual(los_review.main(), expected)
             self.assertEqual(len(output.buffer.getvalue()), review_wire.MAX_BYTES if expected == 0 else 0)
             self.assertEqual(errors.getvalue(), '' if expected == 0 else 'Review unavailable.\n')
+
+class VmiNativeReceiptProof(unittest.TestCase):
+    def test_joined_vmi_scoped_coverage_and_privacy(self):
+        reviewed = (
+            '1423dce63a87cef7a8b01fe2bb4a84975e2b6fc999a4169106b6ff82d5f93055',
+            '2f1335a463daeed25956a04376f014288e49c0b4ed259c1f8d5f2aac8981b1ba',
+            '4dd9ba1402e3821c3c9d69bc7b17bfd3b91e8b869ff86ef5ae26c6687393ed97',
+            '58b66bd36b07bfa22c5680a565b8837cefcc35d3ae549812fb8d9bd159665dd2',
+            'a9614e212addf3c35a64431bfda00149b2dc90deb474a3e3b7d701afff5f4325',
+            'c7b72db840124b58d1764f496ff4d1634d59142881c001b3b975381d8e896055',
+            'c999c8914bf0648066112dbee5e182efb10fedf3e10025d5b4b16eb1be535dc2',
+            'd3fe1adf84826eafa3b53752126f8e59c2e32fcfeeac1e54ecd3df0437150141',
+            'f7663eacd96eeeb461ebc3b88115f8e381b2a95dace782a3247cbc8567e1c596',
+        )
+        self.assertEqual(len(set(reviewed)), 9)
+        from datetime import date
+        from unittest.mock import patch
+        from compliance_mcp.vmi import wire
+        case = {'evaluation_date': '2027-03-04', 'primarily_purchase_or_refinance': True,
+                'principal_residence': True, 'secured_by_dwelling': True,
+                'dwelling_units': 4, 'applicant_natural_person': True}
+        result = wire.evaluate_wire(case, {'application_date': '2026-10-07'})
+        rules = {entry['rule_id']: entry for entry in result['rule_results']}
+        self.assertEqual(rules['VMI-COVERAGE']['outcome'], 'applies')
+        self.assertIn('excludes monitoring records', rules['VMI-REQUEST']['message'])
+        self.assertEqual(rules['VMI-REQUEST']['outcome'], 'unable_to_determine')
+        self.assertIsNone(wire.evaluate_wire(case, {'application_date': '2026-10-08'}))
+        with patch.object(wire, 'release_threshold', return_value=('a' * 64, 'changed-test-row', 3, False)) as source:
+            result = wire.evaluate_wire(case, {'application_date': '2026-10-07'})
+        source.assert_called_once_with(date(2026, 10, 7), march_fixture=False)
+        self.assertEqual(result['rule_results'][0]['outcome'], 'does_not_apply')
+
+class LiteralEvaluatorProof(unittest.TestCase):
+    def test_llim_released_limit_changes_native_ceiling(self):
+        reviewed = (
+            'b95b2ce0f2468ffc7e189882a0c6315ae0d3d605e7ac319bbc00a6645f16ac2c',
+        )
+        self.assertEqual(len(set(reviewed)), 1)
+        from compliance_mcp.llim import rules
+        from test_llim_evaluator import case
+        facts = case(new_amount=1000, total_in_file=1500)
+        original = rules._evaluate_llim(facts, released_limit=15)
+        changed = rules._evaluate_llim(facts, released_limit=12)
+        self.assertEqual(original['llim_evaluation']['limit_amount'], 1500)
+        self.assertEqual(changed['llim_evaluation']['limit_amount'], 1200)
+        def outcome(record):
+            return next(x['outcome'] for x in record['rule_results'] if x['rule_id'] == 'LLIM-LIMIT')
+        self.assertEqual(outcome(original), 'satisfied')
+        self.assertEqual(outcome(changed), 'not_satisfied')
+
+    def test_exported_trid_fixture_uses_verified_calendar(self):
+        reviewed = (
+            'a35ea8b44d746edca1dd96de17242e1ea7eb95b66437230943bd6ca5e353844f',
+        )
+        self.assertEqual(len(set(reviewed)), 1)
+        from compliance_common import review_wire
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.trid import evaluate_trid, evaluate_trid_march_fixture
+        from test_trid_evaluator import case
+        bundle = review_wire.verify_release(review_wire.ROOT)['bundle_id']
+        loan = case(application_received_date='2026-12-21', consummation_date='2027-01-05',
+                    loan_estimate={'delivery_date': '2026-12-22', 'delivery_method': 'in_person'},
+                    closing_disclosure={'delivery_date': '2026-12-31', 'delivery_method': 'in_person'})
+        historic = evaluate_trid(loan)
+        current = evaluate_trid_march_fixture(loan, {'bundle_digest': bundle})
+        self.assertEqual(current['trid_evaluation']['TRID-CD-3DAY_deadline'], '2026-12-31')
+        self.assertNotIn('trid.precise.legal_holidays', {fact['field'] for fact in historic['facts_used']})
+        self.assertIn('trid.precise.legal_holidays', {fact['field'] for fact in current['facts_used']})
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_trid_march_fixture(loan, {'bundle_digest': 'wrong'})

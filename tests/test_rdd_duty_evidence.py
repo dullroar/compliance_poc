@@ -1758,3 +1758,43 @@ class FrozenPythonStructuralCohortsProof(unittest.TestCase):
             validate_frozen_cohort_evidence(identity,entry,'',True,entry['candidate_digest'])
             total += len(selected)
         self.assertEqual(total,71)
+
+class RespaReferralRetentionSettingProof(unittest.TestCase):
+    def test_dated_retention_threshold_and_missing_source(self):
+        import json
+        from unittest.mock import patch
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.respa import current
+        from test_respa_evaluator import good_case, outcomes
+
+        key = 'respa.referral_records.retention'
+        verify_release(ROOT)
+        settings = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
+        registry = [row for row in settings if row['key'] == key]
+        self.assertEqual(len(registry), 1)
+        self.assertEqual((registry[0]['operator'], registry[0]['minimum'], registry[0]['unit'], registry[0]['reference']),
+                         ('ge', '0', 'year', 'ecfr-12-cfr-1024-14-2026-12-07'))
+        select = current.select_setting_with_continuity
+        selected = select(ROOT, key, '2027-03-03')
+        self.assertEqual((selected['source'], selected['value']), ('continuity', '5'))
+        from datetime import date
+        _, pack, _ = current._release()
+        self.assertTrue(current._bound(pack, 'ecfr-12-cfr-1024-14-2026-12-07', date(2027, 3, 3), date(2027, 3, 3)))
+        case = good_case()
+        case['review_date'] = '2027-03-03'
+        case['section_8_documents'] = [{'id': 'd', 'kept': True, 'retention_years': 5}]
+        def retention():
+            return outcomes(current.evaluate_respa_continuity(case))['RESPA-RECORD-RETENTION']
+        self.assertEqual(retention(), 'satisfied')
+        case['section_8_documents'][0]['retention_years'] = 4
+        self.assertEqual(retention(), 'not_satisfied')
+        case['section_8_documents'][0]['retention_years'] = 5
+        def changed(root, requested, day):
+            result = select(root, requested, day)
+            return {**result, 'value': '6'} if requested == key else result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(retention(), 'not_satisfied')
+        with patch.object(current, 'select_setting_with_continuity', side_effect=lambda root, requested, day:
+                          None if requested == key else select(root, requested, day)):
+            self.assertIsNone(current.evaluate_respa_continuity(case))
+            self.assertFalse(current._bound(pack, 'ecfr-12-cfr-1024-14-2026-12-07', date(2027, 3, 3), date(2027, 3, 3)))
