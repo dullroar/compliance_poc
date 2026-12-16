@@ -7,7 +7,7 @@ Edit this index by hand. Add one line each time you add a file.
 | --- | --- |
 | [Architecture premises](./design/README.md) | Design decisions, boundaries and dependencies. |
 | [Regimes](./regimes.md) | What a regime is, how to add one, what the two checkers prove, and the forms of a result. |
-| [The pair of repositories](./suite.md) | This repository and the loan origination proof of concept, with the regime keys and their IDs. |
+| [The four-repository RDD suite](./suite.md) | How all four RDD repositories fit together, with the 18 domain keys and their loan origination IDs. |
 | [Audit of December 2026](./audit-2026-12.md) | For an examiner: what the regulation audit found for each regime, what changed, and which answers counsel must confirm. |
 | [Kickoff](./kickoff.md) | For a project team and a vendor: the material and the open questions. |
 | [Traceability](./traceability.md) | Generated. Each requirement with its basis, mark, citations and tested outcomes. |

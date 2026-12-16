@@ -186,7 +186,7 @@
     "underwriting_firewall_documented": true
   },
   "institution_context": {
-    "institution_name": "Example Farm Credit ACA",
+    "institution_name": "Demonstration Farm Credit, ACA",
     "institution_type": "Farm Credit ACA",
     "examination_standard": "FCA",
     "hmda_covered_institution": true,

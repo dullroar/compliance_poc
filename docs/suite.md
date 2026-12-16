@@ -1,15 +1,17 @@
 ---
-gist: "Read me when: you want to know how this repository and the loan origination proof of concept fit together."
+gist: "Read me when: you want to know how all four Regulation-Driven Development repositories fit together."
 ---
 
-# The pair of repositories
+# The four-repository RDD suite
 
-Two demonstrations show how far regulation-driven development can go for a Farm Credit lender.
+Four repositories work together to prove Regulation-Driven Development (RDD) for one fictional Farm Credit direct lender (**Demonstration Farm Credit, ACA**), growing out of two LinkedIn articles—[*Why I Have Learned to Love "The Regs"*](https://www.linkedin.com/pulse/why-i-have-learned-love-regs-jim-lehmer-t6qhc/) and [*Getting Specs From "The Regs"*](https://www.linkedin.com/pulse/getting-specs-from-regs-jim-lehmer-lenjc/)—and the [initial 225-item requirements Gist](https://gist.github.com/dullroar/52eb08c42e9eead4e39e08e4fe37d2dd):
 
-- [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) is a loan origination system. It decides at origination from a regulation-driven specification.
-- This repository reviews a loan file. Deterministic evaluators decide each regime, agents explain the results, and each finding names its regulation text.
+- **[reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc)** *(Primary Showcase)*: A working loan origination system built directly from a regulation-derived specification. It decides, enforces hard-stop gates, and records audit lineage at origination.
+- **[rdd-playbook](https://github.com/dullroar/rdd-playbook)**: The methodology, 8-phase build order, standardized 9-state result vocabulary, templates, and lessons learned.
+- **[rdd-foundation](https://github.com/dullroar/rdd-foundation)**: The shared dated library of pinned federal authorities, canonical 18-domain directory, and fictional lender policy decisions (D01–D25) consumed by both systems.
+- **[compliance_poc](https://github.com/dullroar/compliance_poc)** *(This repository — Independent Reviewer)*: Independently reviews a loan file against 18 regulatory domains and a cross-domain policy audit. Deterministic evaluators decide each rule, and bounded AI narrators explain the verified results.
 
-The product of both is not a working system. It is specifications and test suites that a lender can bring to the start of a project.
+Together, they prove that regulations can drive a working origination system *and* an independent second-line reviewer—while giving a project team kickoff-ready specifications, executable tests, and pre-sorted open questions before vendor discovery begins.
 
 ## Regimes and their loan origination IDs
 
