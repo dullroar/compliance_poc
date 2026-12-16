@@ -1,6 +1,6 @@
 ---
 id: 12-engine
-status: pending
+status: done
 depends_on: [11a-issues, 15a-poc-offline]
 touches:
   - orchestrator/los_review.py
@@ -13,9 +13,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_review_engine
 requirements: [R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex
+claimed_at: "2026-12-16T02:38:04Z"
+evidence: Exact offline engine gate passed 16 tests on 496ea76f. Strict coverage passed with refreshed active receipts.
 ---
 
 # Evaluate only the selected loan without external calls
@@ -59,3 +59,14 @@ call sites both participate. This adds only their input-assembly paths to
 the scope. Keep the installed authority, distinct call-site behavior, safe
 projection and exact header gate. Refresh the scanned-file receipts for both
 consumers with executable assertions in the engine gate.
+
+### Verified engine behavior
+
+The exact gate and strict coverage passed on `496ea76f`. The gate
+exercised the real registry in two bounded requests, both roles, and
+both existing March auditor routes. Probes denied model, launcher,
+socket and DNS use. The tests also verified sanitized native failures,
+successful siblings, catalog rejection before audit and common role
+commitments. The ordinary request retains the installed release's
+held routes. A focused VMI proof exercises its optional typed branch
+after the validation boundary using a fixture for that branch.
