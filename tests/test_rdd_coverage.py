@@ -2981,3 +2981,54 @@ class EsignTransitionReaderReceiptTests(unittest.TestCase):
         test.test_changed_missing_ambiguous_and_source_mismatch()
         D04SettingsTests().test_each_selected_setting_changed_missing_or_ambiguous_holds()
         D04SettingsTests().test_each_registry_projection_mismatch_holds()
+
+
+class HpmlRulesD16ReceiptTests(unittest.TestCase):
+    def test_hpml_historical_current_rule_boundaries(self):
+        from compliance_common.suite_data import verify_release
+        from test_hpml_evaluator import HPMLCoverageTests, HPMLDisclosureTests, HPMLCopyTests, HPMLBoundaryTests
+        path = 'compliance_mcp/hpml/rules.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        HPMLDisclosureTests().test_period_starts_at_a_later_determination()
+        HPMLCopyTests().test_late_charged_or_not_provided()
+        HPMLCopyTests().test_does_not_apply_without_an_appraisal_or_with_an_exemption()
+        test = HPMLBoundaryTests()
+        test.test_rdd_current_apor_requires_matching_independent_product()
+        test.test_rdd_current_county_limit_and_conflict()
+        test.test_rdd_current_appraisal_and_escrow_use_separate_evidence()
+        test.test_window_boundary()
+
+    def test_d16_attested_and_separate_sources(self):
+        from compliance_common.suite_data import verify_release
+        from test_llim_evaluator import D16ContinuityEvidenceTest
+        from test_rdd_farm_current_settings import LlimDatedPolicyTests
+        path = 'compliance_mcp/llim/d16.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = D16ContinuityEvidenceTest()
+        test.test_boundaries_and_expired_base()
+        test.test_missing_independent_evidence_holds()
+        test.test_warning_and_legal_sources_are_independent()
+        test.test_exclusion_needs_independent_dated_analysis()
+        LlimDatedPolicyTests().test_d16_policy_mutation_holds_warning_preserving_legal_result()
+
+class ECOARulesCurrentReleaseFileProof(unittest.TestCase):
+    def test_selected_release_days_and_native_provenance(self):
+        from compliance_mcp.ecoa.rules import _evaluate_ecoa
+        from tests.test_ecoa_evaluator import case
+        path = 'compliance_mcp/ecoa/rules.py'
+        data = case(application_received_date='2026-10-07', application_complete_date='2026-10-07',
+                    decision_date='2026-10-08', notice={'sent': True, 'date': '2026-11-06', 'written': True},
+                    status_inquiry={'contemplated': False})
+        release = {'days': 30, 'row_id': 'test-row', 'bundle_id': 'test-bundle'}
+        decision = _evaluate_ecoa(data, release=release)
+        facts = {x['field']: x['value'] for x in decision['facts_used']}
+        self.assertEqual(facts['foundation_bundle_id'], 'test-bundle')
+        self.assertEqual(facts['ecoa.action_notice_timing.row'], 'test-row')
+        self.assertEqual(facts['ecoa.action_notice_timing.completed_application_days'], 30)
+        timing = lambda d: next(r['outcome'] for r in d['rule_results'] if r['rule_id'] == 'ECOA-NOTICE-TIMING')
+        self.assertEqual(timing(decision), 'satisfied')
+        self.assertEqual(timing(_evaluate_ecoa(data, release={**release, 'days': 29})), 'not_satisfied')
+        self.assertEqual(timing(_evaluate_ecoa(data)), 'satisfied')
+        self.assertEqual(path, 'compliance_mcp/ecoa/rules.py')
