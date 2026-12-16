@@ -72,7 +72,7 @@
       "readers": [
         "compliance_mcp/hpml/current.py:review_lender_policies"
       ],
-      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+      "basis": "The dated HPML policy independently checks that the documented product matches the recorded APOR product and that the table date is usable at rate set. This proof commits only to the recorded selectors. Missing verified APOR or spread authority keeps the quantitative result held."
     },
     "lender.d10.consummation_principal": {
       "setting": "lender.d10.consummation_principal",
@@ -104,7 +104,7 @@
       "readers": [
         "compliance_mcp/hpml/current.py:review_lender_policies"
       ],
-      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+      "basis": "The dated HPML policy matches the caller’s exact annual FHFA county schedule source and amount to the authenticated rate-set county and unit object and its pinned source index. Missing, unsupported or conflicting source, date, area or amount remains under review. The national baseline and broader APOR verification are separate."
     },
     "lender.d17.documented_portfolio_qm": {
       "setting": "lender.d17.documented_portfolio_qm",

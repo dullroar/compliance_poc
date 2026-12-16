@@ -72,41 +72,51 @@
       "setting": "lender.d21.class_retention",
       "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
       "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
         "compliance_mcp/records/current.py:evaluate_committee_record"
       ],
-      "basis": "D21 committee record review selects dated policy; missing or unsupported policy holds the record review."
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
     },
     "lender.d21.holds_and_loan_life": {
       "setting": "lender.d21.holds_and_loan_life",
       "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
       "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
         "compliance_mcp/records/current.py:evaluate_committee_record"
       ],
-      "basis": "D21 committee record review selects dated policy; missing or unsupported policy holds the record review."
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
     },
     "lender.d21.longest_legal_floor": {
       "setting": "lender.d21.longest_legal_floor",
       "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
       "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
         "compliance_mcp/records/current.py:evaluate_committee_record"
       ],
-      "basis": "D21 committee record review selects dated policy; missing or unsupported policy holds the record review."
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
     },
     "lender.d21.missing_trigger_review": {
       "setting": "lender.d21.missing_trigger_review",
       "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
       "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
         "compliance_mcp/records/current.py:evaluate_committee_record"
       ],
-      "basis": "D21 committee record review selects dated policy; missing or unsupported policy holds the record review."
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
     },
     "lender.d21.no_automatic_purge": {
       "setting": "lender.d21.no_automatic_purge",
       "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
       "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
         "compliance_mcp/records/current.py:evaluate_committee_record"
       ],
-      "basis": "D21 committee record review selects dated policy; missing or unsupported policy holds the record review."
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
     },
     "lender.d23.inquiry_context": {
       "setting": "lender.d23.inquiry_context",
@@ -203,6 +213,16 @@
         "compliance_mcp/mla/current.py:review_status"
       ],
       "basis": "D24 status review selects event-date policy; missing or unsupported text leaves coverage undetermined and safe harbor unestablished."
+    },
+    "policy.native.retention_class_anchors": {
+      "setting": "policy.native.retention_class_anchors",
+      "status": "bound",
+      "reader": "compliance_mcp/records/current.py:evaluate_atr_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record"
+      ],
+      "basis": "The adopted continuity row maps an origination snapshot to the loan-ownership-ended trigger. The ATR review uses that class anchor and holds when the row is missing or unsupported. An applicable retention period requires separate attested evidence.",
+      "counsel_review_required_before_production": true
     }
   }
 }

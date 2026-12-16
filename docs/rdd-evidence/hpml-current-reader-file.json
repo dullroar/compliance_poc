@@ -1,9 +1,9 @@
 {
+  "basis": "The current reader authenticates local release selectors, the opt-in March spread assumption and the dated county table lookup. HPML-001 commits the independently matched recorded product and table date without authenticating APOR or changing a held spread. HPML-002 verifies only the exact caller-supplied annual official county source and amount against the released rate-set object, area and units. Missing or mismatched source evidence and unsupported policy windows remain held.",
+  "identities": 212,
+  "multiset_sha256": "78fa55f0c687786ddef57c2613152d0b857a8b3a9fca908a1a5c41f2dc295ed9",
+  "occurrences": 316,
   "path": "compliance_mcp/hpml/current.py",
-  "multiset_sha256": "c9a10b79ce868987870006c5e40f36cc623f275042f636159bc36b5f036636d9",
-  "source_step": "04b-hpml",
-  "identities": 183,
-  "occurrences": 259,
-  "role": "HPML authenticated sources and scoped policy review",
-  "basis": "Reviewed verified release and dated selections, opt-in synthetic March spread, APOR acquisition hold, authenticated FHFA county lookup and input bounds, and D09/D10 policy selection and distinct evidence holds. Source selection does not establish legal compliance or independently verify borrower facts."
+  "role": "Authenticated HPML rate-set evidence and dated mortgage settings",
+  "source_step": "11a-issues"
 }

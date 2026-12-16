@@ -1,9 +1,9 @@
 {
+  "basis": "The current reader retains the dated approval, valuation and counteroffer reviews and the independently attested request and revenue branches. The optional response review checks request and recipient identity, dates, response method and written confirmation evidence. It compares the general response against 30 days only in the authenticated October 7, 2026 snapshot. A linked, independently attested receipt of a written confirmation request has its own snapshot comparison. Other timing and legal response scope remain on review.",
+  "identities": 663,
+  "multiset_sha256": "2d52052d67ba232eb7896061513dda9618ec0bd5a029a21041e786497a5e960b",
+  "occurrences": 1243,
   "path": "compliance_mcp/ecoa/current.py",
-  "multiset_sha256": "9c191473229feb76802caf8ad06b032cd2526985e41dda1073f50e12805eee68",
-  "source_step": "10e-notice-readers",
-  "identities": 599,
-  "occurrences": 1120,
-  "role": "Dated ECOA approval, valuation-copy and D03 policy review with separate native continuity thresholds",
-  "basis": "Reviewed release and source-window guards; scoped approval notice, valuation scope, notice and copy calendars, version and delivery evidence, consent and waiver branches; D03 counteroffer policy and independent legal-clock review; dated native thresholds and fail-closed boundaries. Representative tests exercise supported outcomes, changed selections and missing evidence. This receipt records reviewed code roles, not legal completeness or independent verification of third-party, calendar, recipient or delivery evidence. The 11 amendment adds separate attested reasons-request and preceding fiscal-period revenue reviews; their records are not joined to the historical case and legal applicability and response remain unevaluated."
+  "role": "Dated ECOA notice and reason-response evidence review",
+  "source_step": "11a-issues"
 }

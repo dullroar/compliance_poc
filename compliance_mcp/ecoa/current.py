@@ -509,7 +509,7 @@ def evaluate_valuation_copies(evidence):
     return finish()
 
 
-def review_ecoa_current(native_case, valuation_evidence, *, reason_evidence=None, revenue_evidence=None):
+def review_ecoa_current(native_case, valuation_evidence, *, reason_evidence=None, revenue_evidence=None, response_evidence=None):
     """Run the historical ECOA decision and the independent local copy review."""
     from .rules import evaluate_ecoa
     result = {"historical_native_decision": evaluate_ecoa(native_case),
@@ -522,6 +522,9 @@ def review_ecoa_current(native_case, valuation_evidence, *, reason_evidence=None
                                                'legal_applicability': 'not_evaluated', 'legal_response': 'not_evaluated'}
         else:
             result['reason_request_review'] = review_reason_request(reason_evidence)
+    if response_evidence is not None:
+        scoped_request = reason_evidence if result.get('reason_request_review', {}).get('window') == 'within' else None
+        result['reason_response_review'] = review_reason_response(scoped_request, response_evidence)
     if revenue_evidence is not None:
         if known_nonbusiness:
             result['business_revenue_review'] = {'comparison': 'review', 'reason': 'case_scope_conflict',
@@ -724,6 +727,86 @@ def review_reason_request(evidence):
                 'branch': branch, 'setting': selected, 'evidence': 'attested_not_independently_verified',
                 'legal_applicability': 'not_evaluated', 'legal_response': 'not_evaluated'}
     except (KeyError, TypeError, ValueError, ArithmeticError):
+        return hold
+
+
+def _reason_response_snapshot(day):
+    """Authenticate the pinned response text for the exact release snapshot day."""
+    if day.isoformat() != '2026-10-07':
+        return False
+    snapshot = _reason_selection('ecoa.reason_notice.request_window', day.isoformat(),
+                                 'ecoa_reason_notice', 'day')
+    source = ROOT / 'compliance_mcp/ecoa/pack/sources/12-cfr-1002-9.xml'
+    return bool(snapshot and snapshot.get('source') == 'foundation'
+                and hashlib.sha256(source.read_bytes()).hexdigest() ==
+                '34cbda7be6c3f3479a6b020be68b823f7a340fb47cc30be800ce78e96d40a5c0')
+
+
+def review_reason_response(request, evidence):
+    """Record linked response evidence without inventing an effective response clock."""
+    hold = {'status': 'review', 'timing': 'not_evaluated',
+            'confirmation': 'not_evaluated', 'legal_response': 'not_evaluated'}
+    try:
+        if not isinstance(request, dict) or not isinstance(evidence, dict):
+            return hold
+        selected = review_reason_request(request)
+        if selected.get('window') != 'within':
+            return hold
+        refs = ('response_ref', 'response_request_ref', 'response_recipient_ref')
+        if (not all(_ref(evidence.get(k)) for k in refs)
+                or evidence['response_request_ref'] != request.get('request_ref')
+                or evidence['response_recipient_ref'] != request.get('recipient_ref')
+                or evidence.get('response_verified') is not True
+                or evidence.get('response_method') not in ('oral', 'written')):
+            return hold
+        request_date, response_date, review_date = (_reason_day(x) for x in
+            (request['request_date'], evidence['response_date'], request['review_date']))
+        # Same-day ordering needs event-level proof and is not inferred from dates.
+        if not request_date < response_date <= review_date:
+            return hold
+        if selected.get('branch') == 'large_business_written' and evidence['response_method'] != 'written':
+            return hold
+        result = {'status': 'recorded_not_independently_verified', 'timing': 'review',
+                  'confirmation': 'not_applicable' if evidence['response_method'] == 'written' else 'review',
+                  'legal_response': 'not_evaluated', 'response_method': evidence['response_method'],
+                  'reason': 'dated_response_authority_not_selected'}
+        # The release authenticates only the source snapshot on this trigger day.
+        # Continuity for the separate request window does not establish a response clock.
+        if selected.get('branch') == 'general_disclosure' and _reason_response_snapshot(request_date):
+            result['timing'] = 'within_30_days' if (response_date - request_date).days <= 30 else 'after_30_days'
+            result['reason'] = 'pinned_general_response_snapshot'
+        if evidence['response_method'] == 'oral' and evidence.get('confirmation') is not None:
+            confirmation = evidence['confirmation']
+            if not isinstance(confirmation, dict):
+                return hold
+            names = ('request_ref', 'request_response_ref', 'request_recipient_ref',
+                     'confirmation_ref', 'confirmation_request_ref', 'confirmation_recipient_ref')
+            if (not all(_ref(confirmation.get(k)) for k in names)
+                    or confirmation['request_response_ref'] != evidence['response_ref']
+                    or confirmation['request_recipient_ref'] != request['recipient_ref']
+                    or confirmation['confirmation_request_ref'] != confirmation['request_ref']
+                    or confirmation['confirmation_recipient_ref'] != request['recipient_ref']
+                    or confirmation.get('request_written') is not True
+                    or confirmation.get('request_verified') is not True
+                    or confirmation.get('confirmation_written') is not True
+                    or confirmation.get('confirmation_verified') is not True):
+                return hold
+            confirmation_request, confirmed = (_reason_day(confirmation[k]) for k in
+                                               ('request_date', 'confirmation_date'))
+            if not response_date < confirmation_request < confirmed <= review_date:
+                return hold
+            result['confirmation'] = 'recorded_timing_review'
+            if (confirmation.get('receipt_verified') is True and confirmation.get('receipt_date') is not None
+                    and _ref(confirmation.get('receipt_ref'))
+                    and confirmation.get('receipt_request_ref') == confirmation['request_ref']):
+                receipt = _reason_day(confirmation['receipt_date'])
+                if not confirmation_request <= receipt < confirmed:
+                    return hold
+                if selected.get('branch') == 'general_disclosure' and _reason_response_snapshot(receipt):
+                    result['confirmation'] = ('within_30_days' if (confirmed - receipt).days <= 30
+                                              else 'after_30_days')
+        return result
+    except (KeyError, TypeError, ValueError, ArithmeticError, OSError):
         return hold
 
 

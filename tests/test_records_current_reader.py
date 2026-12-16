@@ -61,3 +61,56 @@ class CommitteeRecordTests(unittest.TestCase):
             return raw
         with patch('compliance_mcp.records.current.verify_release', return_value={'bundle_id': 'test'}), patch.object(Path, 'read_bytes', altered):
             self.assertIsNone(evaluate_committee_record(case()))
+
+
+class ATRRecordTests(unittest.TestCase):
+    def evidence(self):
+        return {'record_class': 'origination_snapshot', 'record_purpose': 'atr_determination',
+                'event_date': '2027-03-03', 'trigger_kind': 'loan_ownership_ended',
+                'trigger_date': '2027-03-03', 'trigger_ref': 'ref-payoff',
+                'trigger_version': 'ref-v1', 'floor_inventory_complete': True,
+                'legal_hold': False, 'later_floors': [
+                    {'date': '2030-03-03', 'source_ref': 'ref-floor', 'source_version': 'ref-v1'},
+                    {'date': '2034-05-01', 'source_ref': 'ref-later', 'source_version': 'ref-v2'}]}
+
+    def test_atr_attested_longest_floor_and_no_legal_or_purge_claim(self):
+        from compliance_mcp.records.current import evaluate_atr_record
+        result = evaluate_atr_record(self.evidence())
+        self.assertEqual((result['status'], result['review_date']), ('review_scheduled', '2034-05-01'))
+        self.assertEqual(result['floor_inventory'], 'attested_not_independently_verified')
+        self.assertEqual(result['legal_minimum'], 'not_verified')
+        self.assertEqual(result['destruction_authorization'], 'not_authorized')
+        data = self.evidence(); data['later_floors'][1]['date'] = '2029-04-01'
+        self.assertEqual(evaluate_atr_record(data)['review_date'], '2030-03-03')
+
+    def test_atr_missing_mismatched_and_active_hold_never_schedule(self):
+        from compliance_mcp.records.current import evaluate_atr_record
+        for key, value in [('trigger_date', None), ('trigger_date', '2027-03-02'),
+                           ('trigger_kind', 'committee_decision_made'), ('trigger_ref', ''),
+                           ('record_class', 'committee_disposition'), ('floor_inventory_complete', False),
+                           ('legal_hold', None), ('legal_hold', True), ('later_floors', []),
+                           ('event_date', '2027-03-02')]:
+            data = self.evidence(); data[key] = value
+            with self.subTest(key=key, value=value):
+                result = evaluate_atr_record(data)
+                self.assertEqual(result['status'], 'hold')
+                self.assertEqual(result['destruction_authorization'], 'not_authorized')
+        data = self.evidence(); data['later_floors'][0]['date'] = '2027-03-02'
+        self.assertEqual(evaluate_atr_record(data)['reason'], 'floor_before_trigger')
+        data = self.evidence(); data['later_floors'][0]['source_version'] = ''
+        self.assertEqual(evaluate_atr_record(data)['status'], 'hold')
+
+    def test_atr_changed_or_missing_policy_and_class_anchor_hold(self):
+        from compliance_mcp.records.current import evaluate_atr_record, select_setting_with_continuity
+        for target in ('lender.d21.class_retention', 'lender.d21.no_automatic_purge',
+                       'policy.native.retention_class_anchors'):
+            def changed(root, key, day):
+                found = select_setting_with_continuity(root, key, day)
+                return None if key == target else found
+            with self.subTest(target=target), patch('compliance_mcp.records.current.select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(evaluate_atr_record(self.evidence())['status'], 'hold')
+        def changed_value(root, key, day):
+            found = select_setting_with_continuity(root, key, day)
+            return dict(found, value='unsupported') if key == 'lender.d21.longest_legal_floor' else found
+        with patch('compliance_mcp.records.current.select_setting_with_continuity', side_effect=changed_value):
+            self.assertEqual(evaluate_atr_record(self.evidence())['status'], 'hold')

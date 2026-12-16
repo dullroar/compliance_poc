@@ -1,9 +1,9 @@
 {
+  "basis": "Preserves the pinned authority and scoped seller assurance, historical policy and flood notice boundaries. The documented S-1 mapping distinguishes a confirmed special flood hazard area and a failed FEMA servicer identity or borrower notice from missing notice evidence. The issue proof exercises both verified failure and missing-evidence outcomes of the unchanged native evaluator.",
+  "identities": 13,
+  "multiset_sha256": "510c9f067a45e7d6998ac56a027d89658fe96cfc98c611ebd3402f3b069eabb2",
+  "occurrences": 13,
   "path": "specs/regimes/fzd.md",
-  "multiset_sha256": "4853a8666c17e00a5fc2dee13140ba15bed5bc27d9972b374c917847d9cbfbd2",
-  "source_step": "06a-valuation-flood",
-  "identities": 4,
-  "occurrences": 4,
-  "role": "Snapshot exception, notice and seller assurance evidence with open legal scope.",
-  "basis": "Reviewed all exact residual contexts for Snapshot exception, notice and seller assurance evidence with open legal scope. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+  "role": "Scoped flood notice and S-1 mapping evidence",
+  "source_step": "11a-issues"
 }

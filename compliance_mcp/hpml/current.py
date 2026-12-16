@@ -134,6 +134,50 @@ def county_limit(settings, when: date, state: str, county: str, units: int):
 
 
 
+def _recorded_apor_product_and_date(case):
+    """Check recorded selectors only; this does not authenticate an APOR value."""
+    from .rules import _apor, _current_apor_product
+
+    try:
+        rate_set = date.fromisoformat(case['rate_set_date'])
+        if rate_set.isoformat() != case['rate_set_date']:
+            return False
+        return _apor(case, rate_set, []) and _current_apor_product(case, [], [])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def _verified_county_source(case, native_facts, limit_source):
+    """Match the caller's source and amount to the authenticated county object."""
+    if limit_source != 'released_county' or case.get('applicable_conforming_limit') is None:
+        return False
+    found = [item.get('value') for item in native_facts if item.get('field') == 'fhfa_county_limit']
+    if len(found) != 1 or not isinstance(found[0], dict):
+        return False
+    item = found[0]
+    try:
+        day = date.fromisoformat(case['rate_set_date'])
+        if day.isoformat() != case['rate_set_date']:
+            return False
+        request_id = f'fhfa-county-{day.year}'
+        index = json.loads((ROOT / 'suite_data/authorities/index.json').read_bytes())
+        matches = [r for r in index['requests'] if r.get('request_id') == request_id]
+        if len(matches) != 1:
+            return False
+        source = matches[0]
+        expected_url = ('https://www.fhfa.gov/document/d/cll/'
+                        f'fullcountyloanlimitlist{day.year}_hera-based_final_flat.xlsx')
+        return (source.get('status') == 'acquired'
+                and source.get('issuer') == 'Federal Housing Finance Agency'
+                and source.get('url') == expected_url and case.get('conforming_limit_source') == expected_url
+                and source.get('legal_effective_date') == f'{day.year}-01-01'
+                and item.get('row') == request_id and source.get('sha256') == item.get('sha256')
+                and index.get('aliases', {}).get(request_id) == item.get('sha256')
+                and case['applicable_conforming_limit'] == item.get('value'))
+    except (KeyError, TypeError, ValueError, OSError):
+        return False
+
+
 def review_lender_policies(case, native_facts, limit_source):
     """Return scoped, evidence-based policy facts and holds for current review."""
     from compliance_common.rdd_continuity import select_setting_with_continuity
@@ -161,11 +205,17 @@ def review_lender_policies(case, native_facts, limit_source):
         'lender.d09.independent_exception_support': (exemption == 'none' or independent, 'dated independent exception support is missing'),
         'lender.d09.qm_separate': (False, 'separate QM determination is not provided by this input'),
         'lender.d09.historic_replay': (False, 'historical scenario validity is not established by this input'),
-        'lender.d10.apor_product_date': ({'pricing_product', 'apor', 'apor_reference'} <= present, 'usable comparable APOR and dated product evidence is missing'),
+        'lender.d10.apor_product_date': (
+            _recorded_apor_product_and_date(case),
+            'recorded APOR product or table date is missing or inconsistent'),
         'lender.d10.property_area_units': ('fhfa_county_limit' in present, 'verified county and unit evidence is missing'),
         'lender.d10.rate_set_limit': (limit_source in ('released_county', 'released_baseline'), 'accepted rate-set limit evidence is missing or conflicts'),
         'lender.d10.consummation_principal': (False, 'principal at consummation lacks dated provenance'),
-        'lender.d10.verified_sources': (False, 'accepted rate-set limit evidence is missing or conflicts' if limit_source not in ('released_county', 'released_baseline') else 'independent annual source verification is not established by this input'),
+        'lender.d10.verified_sources': (
+            _verified_county_source(case, native_facts, limit_source),
+            'accepted rate-set limit evidence is missing or conflicts'
+            if limit_source not in ('released_county', 'released_baseline')
+            else 'independent annual source verification is not established by this input'),
     }
     facts, missing = [], []
     for key, clock, expected in policies:
@@ -185,6 +235,10 @@ def review_lender_policies(case, native_facts, limit_source):
             reason = evidence[key][1]
         value = {'status': 'review' if reason else 'supported', 'event_field': clock,
                  'event_date': case.get(clock), 'row': selected['row'] if selected else None}
+        if not reason and key == 'lender.d10.apor_product_date':
+            value['evidence_scope'] = 'recorded_product_and_date_not_verified_apor'
+        if not reason and key == 'lender.d10.verified_sources':
+            value['evidence_scope'] = 'matched_released_county_schedule'
         if reason:
             value['reason'] = reason
             missing.append({'field': key, 'reason': reason})

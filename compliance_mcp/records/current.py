@@ -107,3 +107,68 @@ def evaluate_committee_record(evidence):
                 'scope': 'committee_disposition_records_only'}
     except (ValueError, TypeError, KeyError, OverflowError):
         return None
+
+
+def evaluate_atr_record(evidence):
+    """Review an ATR origination snapshot using attested dates, never a legal minimum.
+
+    The caller attests that its floor inventory is complete. The released class
+    anchor identifies the event, but supplies no ATR-specific retention period.
+    """
+    hold = {'status': 'hold', 'legal_minimum': 'not_verified',
+            'destruction_authorization': 'not_authorized'}
+    try:
+        required = {'record_class', 'record_purpose', 'event_date', 'trigger_kind',
+                    'trigger_date', 'trigger_ref', 'trigger_version', 'later_floors',
+                    'floor_inventory_complete', 'legal_hold'}
+        if (not isinstance(evidence, dict) or set(evidence) != required
+                or evidence['record_class'] != 'origination_snapshot'
+                or evidence['record_purpose'] != 'atr_determination'
+                or evidence['trigger_kind'] != 'loan_ownership_ended'
+                or not _ref(evidence['trigger_ref']) or not _ref(evidence['trigger_version'])
+                or evidence['floor_inventory_complete'] is not True
+                or type(evidence['legal_hold']) is not bool):
+            return dict(hold, reason='missing_or_unsupported_evidence')
+        event, trigger = _date(evidence['event_date']), _date(evidence['trigger_date'])
+        if trigger != event:
+            return dict(hold, reason='trigger_mismatch')
+        if evidence['legal_hold']:
+            return dict(hold, reason='active_legal_hold')
+        floors = evidence['later_floors']
+        if not isinstance(floors, list) or not 1 <= len(floors) <= 100:
+            return dict(hold, reason='missing_or_unsupported_floor')
+        dates, references = [], set()
+        for floor in floors:
+            if (not isinstance(floor, dict) or set(floor) != {'date', 'source_ref', 'source_version'}
+                    or not _ref(floor['source_ref']) or not _ref(floor['source_version'])
+                    or floor['source_ref'] in references):
+                return dict(hold, reason='missing_or_unsupported_floor')
+            references.add(floor['source_ref'])
+            floor_date = _date(floor['date'])
+            if floor_date < trigger:
+                return dict(hold, reason='floor_before_trigger')
+            dates.append(floor_date)
+        policies = {
+            'lender.d21.class_retention': 'select schedule by record class and actual trigger',
+            'lender.d21.longest_legal_floor': 'preserve longest applicable minimum',
+            'lender.d21.holds_and_loan_life': 'preserve legal holds and loan-life triggers',
+            'lender.d21.no_automatic_purge': 'true',
+            'lender.d21.missing_trigger_review': 'Escalate a missing trigger or unsupported period and retain the record.',
+        }
+        selected = {key: select_setting_with_continuity(ROOT, key, event.isoformat()) for key in policies}
+        if any(selected[key] is None or selected[key].get('value') != value for key, value in policies.items()):
+            return dict(hold, reason='policy_unavailable')
+        anchors = select_setting_with_continuity(ROOT, 'policy.native.retention_class_anchors', event.isoformat())
+        expected = {'record_type': 'origination_snapshot', 'runtime_anchor': 'loan_ownership_ended',
+                    'native_runs_from': 'payoff', 'period_parameter': 'retention_policy_years_after_payoff'}
+        if not anchors or not isinstance(anchors.get('value'), list) or anchors['value'].count(expected) != 1:
+            return dict(hold, reason='class_anchor_unavailable')
+        lock = verify_release(ROOT)
+        return {'status': 'review_scheduled', 'review_date': max(dates).isoformat(),
+                'basis': 'caller_attested_floor_dates', 'bundle_id': lock['bundle_id'],
+                'floor_inventory': 'attested_not_independently_verified',
+                'legal_minimum': 'not_verified', 'legal_hold': 'attested_inactive',
+                'destruction_authorization': 'not_authorized',
+                'scope': 'atr_determination_origination_snapshot'}
+    except (ValueError, TypeError, KeyError, OverflowError):
+        return dict(hold, reason='invalid_or_unavailable_evidence')

@@ -178,3 +178,91 @@ class HPMLPolicyTests(unittest.TestCase):
         self.assertEqual(conflict['lender.d10.rate_set_limit']['status'], 'review')
         self.assertIn('conflicts', conflict['lender.d10.verified_sources']['reason'])
         self.assertIn('independent annual source', accepted['lender.d10.verified_sources']['reason'])
+
+    def test_held_march_apor_can_prove_recorded_product_and_date(self):
+        from copy import deepcopy
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from test_hpml_evaluator import case
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05',
+                    units=1, pricing_product={'amortization_type': 'fixed', 'term_years': 30},
+                    apor_reference={'table_date': '2027-02-26', 'product': '30-year fixed',
+                                    'source': 'synthetic'})
+        key = 'lender.d10.apor_product_date'
+        def fact(record):
+            return next(item['value'] for item in record['facts_used'] if item['field'] == key)
+        base = evaluate_hpml_current(data)
+        from pathlib import Path
+        self.assertTrue((Path(__file__).resolve().parents[1] / 'compliance_mcp/hpml/current.py').is_file())
+        self.assertEqual(fact(base)['status'], 'supported')
+        self.assertEqual(fact(base)['evidence_scope'], 'recorded_product_and_date_not_verified_apor')
+        self.assertEqual(base['final_classification'], 'Unable To Determine')
+        spread = next(x['outcome'] for x in base['rule_results'] if x['rule_id'] == 'HPML-SPREAD')
+        self.assertEqual(spread, 'unable_to_determine')
+        self.assertFalse({'apor', 'apor_reference', 'apr'} & {x['field'] for x in base['facts_used']})
+        for changed in ({'pricing_product': {'amortization_type': 'fixed', 'term_years': 15}},
+                        {'apor_reference': {'table_date': '2027-02-24', 'product': '30-year fixed',
+                                            'source': 'synthetic'}}):
+            with self.subTest(changed=changed):
+                candidate = deepcopy(data)
+                candidate.update(changed)
+                self.assertEqual(fact(evaluate_hpml_current(candidate))['status'], 'review')
+        for mode in ('missing', 'changed'):
+            def select(root, setting, day):
+                row = select_setting_with_continuity(root, setting, day)
+                if setting == key:
+                    return None if mode == 'missing' else dict(row, value='unsupported')
+                return row
+            with self.subTest(mode=mode), patch(
+                'compliance_common.rdd_continuity.select_setting_with_continuity', side_effect=select
+            ):
+                self.assertEqual(fact(evaluate_hpml_current(data))['status'], 'review')
+
+    def test_county_source_requires_exact_released_official_record(self):
+        from copy import deepcopy
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from compliance_mcp.hpml.current import _verified_county_source
+        from test_hpml_evaluator import case
+        url = 'https://www.fhfa.gov/document/d/cll/fullcountyloanlimitlist2027_hera-based_final_flat.xlsx'
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05',
+                    principal_obligation=900000, units=1,
+                    property_state_fips='15', property_county_fips='003',
+                    applicable_conforming_limit=1283100, conforming_limit_source=url)
+        key = 'lender.d10.verified_sources'
+        def fact(record):
+            return next(item['value'] for item in record['facts_used'] if item['field'] == key)
+        base = evaluate_hpml_current(data)
+        from pathlib import Path
+        self.assertTrue((Path(__file__).resolve().parents[1] / 'compliance_mcp/hpml/current.py').is_file())
+        self.assertEqual(fact(base)['status'], 'supported')
+        self.assertEqual(fact(base)['evidence_scope'], 'matched_released_county_schedule')
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        for mode in ('missing', 'changed'):
+            def select(root, setting, day):
+                row = select_setting_with_continuity(root, setting, day)
+                if setting == key:
+                    return None if mode == 'missing' else dict(row, value='unsupported')
+                return row
+            with self.subTest(policy=mode), patch(
+                'compliance_common.rdd_continuity.select_setting_with_continuity', side_effect=select
+            ):
+                self.assertEqual(fact(evaluate_hpml_current(data))['status'], 'review')
+        for changes in ({'conforming_limit_source': ''},
+                        {'conforming_limit_source': 'https://private.example/file.xlsx'},
+                        {'applicable_conforming_limit': 1000000}, {'property_county_fips': '999'},
+                        {'units': 2}, {'rate_set_date': '2028-03-03'}):
+            candidate = deepcopy(data)
+            candidate.update(changes)
+            with self.subTest(changes=changes):
+                self.assertEqual(fact(evaluate_hpml_current(candidate))['status'], 'review')
+        baseline = deepcopy(data)
+        for field in ('property_state_fips', 'property_county_fips',
+                      'applicable_conforming_limit', 'conforming_limit_source'):
+            baseline.pop(field, None)
+        baseline['principal_obligation'] = 35000
+        self.assertEqual(fact(evaluate_hpml_current(baseline))['status'], 'review')
+        county = next(x for x in base['facts_used'] if x['field'] == 'fhfa_county_limit')
+        changed = deepcopy(county)
+        changed['value']['sha256'] = '0' * 64
+        self.assertFalse(_verified_county_source(data, [changed], 'released_county'))
+        self.assertFalse(_verified_county_source(data, [], 'released_county'))

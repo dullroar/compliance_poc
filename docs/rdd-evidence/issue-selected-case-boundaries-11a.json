@@ -1,0 +1,12 @@
+{
+  "HPML-004": {
+    "domain": "hpml",
+    "injections": [{"path": ["escrow_exemption"], "value": "insured_depository"}],
+    "scope": "The insured-depository or insured-credit-union exemption is outside the fictional ACA case. The qualifying acquirer condition is separate. A cooperative exception proof does not establish the institution's legal status."
+  },
+  "HMDA-014": {
+    "domain": "hmda",
+    "injections": [{"path": ["lar_context", "guarantor_demographics"], "value": {}}, {"path": ["lar_context", "applicant_collection_notice"], "value": true}],
+    "scope": "Appendix B paragraphs 1, 2 and 4 concerning applicant collection notice and guarantors are outside this selected case. D23 inquiry policy is evidenced in VMI, not an HMDA collection-duty pass. The synthetic-field test does not exclude every encoding."
+  }
+}

@@ -37,7 +37,15 @@ The pinned text applies to a transaction date of 2019-07-01 or later. This is th
 
 ## Mapping of the outcomes to the result
 
-Suite convention S-1 applies. FZD-APPLICABILITY is the coverage rule: it decides whether the loan is a designated loan. A recorded failure is a violation only when the record shows that the duty exists. When a rule is `not_satisfied` and FZD-APPLICABILITY is `unable_to_determine`, or the fact that decides the coverage is not recorded, the compliance result is Potential Issue and the status is Unable To Determine. It is not Non-Compliant. The exception is FZD-NOTICE, which is due when `sfha.in_sfha` is true even if FZD-APPLICABILITY gives `does_not_apply` or `unable_to_determine` for the availability of insurance. When the SFHA status is recorded as true and FZD-NOTICE is `not_satisfied`, the result is Non-Compliant. The issue file names the old mapping.
+Suite convention S-1 applies. FZD-APPLICABILITY decides whether the loan
+is a designated loan. When coverage is undetermined, a recorded failure
+normally gives Potential Issue with the status Unable To Determine.
+FZD-NOTICE and FZD-SERVICER-IDENTITY apply when the record establishes
+that the property is in a special flood hazard area, including when
+insurance availability is unknown. A recorded failure of either notice
+duty gives Non-Compliant. A notice rule with a necessary fact missing
+returns `unable_to_determine`.
+The issue file records the older mapping.
 
 Suite convention S-3 does not apply. No requirement of this regime has the mark P or S, so each `not_satisfied` rule has the basis `regulatory`.
 

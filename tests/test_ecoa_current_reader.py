@@ -102,3 +102,101 @@ class CurrentECOAProcessTests(unittest.TestCase):
                 self.assertEqual(result.stdout, b'')
                 self.assertEqual(result.stderr, b'ECOA clock unavailable.\n')
                 self.assertNotIn(b'private-case-id', result.stderr)
+
+class ECOAReasonResponseEvidenceTests(unittest.TestCase):
+    def request(self):
+        return {'branch':'general_disclosure', 'branch_verified':True, 'notice_ref':'ref-notice',
+                'request_ref':'ref-request', 'request_notice_ref':'ref-notice', 'recipient_ref':'ref-person',
+                'notice_recipient_ref':'ref-person', 'request_recipient_ref':'ref-person',
+                'notice_verified':True, 'request_verified':True, 'notice_date':'2026-10-07',
+                'request_date':'2026-10-08', 'review_date':'2026-11-20'}
+
+    def response(self):
+        return {'response_ref':'ref-response', 'response_request_ref':'ref-request',
+                'response_recipient_ref':'ref-person', 'response_verified':True,
+                'response_method':'oral', 'response_date':'2026-10-09'}
+
+    def test_response_and_written_confirmation_are_separate_from_request_window(self):
+        from compliance_mcp.ecoa.current import review_ecoa_current
+        case = test_ecoa_evaluator.case()
+        valuation = test_ecoa_evaluator.ECOAValuationCurrentTests().evidence()
+        request, response = self.request(), self.response()
+        old = review_ecoa_current(case, valuation, reason_evidence=request)
+        result = review_ecoa_current(case, valuation, reason_evidence=request, response_evidence=response)
+        self.assertEqual(result['reason_request_review'], old['reason_request_review'])
+        self.assertEqual(result['reason_request_review']['window'], 'within')
+        self.assertEqual((result['reason_response_review']['status'], result['reason_response_review']['timing'],
+                          result['reason_response_review']['confirmation'], result['reason_response_review']['legal_response']),
+                         ('recorded_not_independently_verified', 'review', 'review', 'not_evaluated'))
+        response['confirmation'] = {'request_ref':'ref-confirm-request', 'request_response_ref':'ref-response',
+            'request_recipient_ref':'ref-person', 'confirmation_ref':'ref-confirmation',
+            'confirmation_request_ref':'ref-confirm-request', 'confirmation_recipient_ref':'ref-person',
+            'request_written':True, 'request_verified':True, 'confirmation_written':True,
+            'confirmation_verified':True, 'request_date':'2026-10-10', 'confirmation_date':'2026-10-11'}
+        review = review_ecoa_current(case, valuation, reason_evidence=request, response_evidence=response)
+        self.assertEqual(review['reason_response_review']['confirmation'], 'recorded_timing_review')
+        self.assertEqual(review['reason_response_review']['legal_response'], 'not_evaluated')
+        self.assertEqual({k:v for k,v in old['historical_native_decision'].items() if k != 'evaluation_timestamp'},
+                         {k:v for k,v in review['historical_native_decision'].items() if k != 'evaluation_timestamp'})
+
+    def test_response_identity_chronology_and_scope_fail_closed(self):
+        from compliance_mcp.ecoa.current import review_reason_response, review_reason_request
+        request = self.request()
+        for field, value in (('response_request_ref','ref-other'), ('response_recipient_ref','ref-other'),
+                             ('response_verified',False), ('response_date','2026-10-08'),
+                             ('response_date','2026-11-21'), ('response_method','email')):
+            with self.subTest(field=field):
+                response = self.response(); response[field] = value
+                self.assertEqual(review_reason_response(request, response)['status'], 'review')
+        request['branch'] = 'large_business_written'; request['request_written'] = True
+        self.assertEqual(review_reason_request(request)['window'], 'within')
+        self.assertEqual(review_reason_response(request, self.response())['status'], 'review')
+        response = self.response(); response['response_method'] = 'written'
+        self.assertEqual(review_reason_response(request, response)['confirmation'], 'not_applicable')
+        request['request_date'] = '2027-01-01'; request['review_date'] = '2027-01-03'
+        self.assertEqual(review_reason_response(request, response)['status'], 'review')
+
+    def test_snapshot_response_boundary_and_unverified_future_hold(self):
+        from compliance_mcp.ecoa.current import review_reason_response
+        request = self.request()
+        request.update(request_date='2026-10-07', sequence_verified=True, sequence_source_ref='ref-sequence',
+                       sequence_notice_ref='ref-notice', sequence_request_ref='ref-request',
+                       sequence_recipient_ref='ref-person', notice_sequence=1, request_sequence=2)
+        response = self.response(); response['response_date'] = '2026-11-06'
+        self.assertEqual(review_reason_response(request, response)['timing'], 'within_30_days')
+        response['response_date'] = '2026-11-07'
+        result = review_reason_response(request, response)
+        self.assertEqual((result['timing'], result['legal_response']), ('after_30_days', 'not_evaluated'))
+        request['request_date'] = '2026-10-08'; response['response_date'] = '2026-11-07'
+        self.assertEqual(review_reason_response(request, response)['timing'], 'review')
+        request['branch'] = 'large_business_written'; request['request_written'] = True
+        response['response_method'] = 'written'
+        self.assertEqual(review_reason_response(request, response)['timing'], 'review')
+
+    def test_confirmation_clock_uses_verified_receipt_snapshot(self):
+        from compliance_mcp.ecoa.current import review_reason_response
+        request = self.request(); request.update(notice_date='2026-10-01', request_date='2026-10-02')
+        response = self.response(); response['response_date'] = '2026-10-03'
+        response['confirmation'] = {'request_ref':'ref-confirm-request', 'request_response_ref':'ref-response',
+            'request_recipient_ref':'ref-person', 'confirmation_ref':'ref-confirmation',
+            'confirmation_request_ref':'ref-confirm-request', 'confirmation_recipient_ref':'ref-person',
+            'request_written':True, 'request_verified':True, 'confirmation_written':True,
+            'confirmation_verified':True, 'request_date':'2026-10-06', 'receipt_date':'2026-10-07',
+            'receipt_verified':True, 'receipt_ref':'ref-receipt', 'receipt_request_ref':'ref-confirm-request',
+            'confirmation_date':'2026-11-06'}
+        confirmation = response['confirmation']
+        self.assertEqual(review_reason_response(request, response)['confirmation'], 'within_30_days')
+        confirmation['confirmation_date'] = '2026-11-07'
+        result = review_reason_response(request, response)
+        self.assertEqual((result['confirmation'], result['legal_response']), ('after_30_days', 'not_evaluated'))
+        confirmation['receipt_verified'] = False
+        self.assertEqual(review_reason_response(request, response)['confirmation'], 'recorded_timing_review')
+        confirmation.pop('receipt_date'); confirmation['receipt_verified'] = True
+        self.assertEqual(review_reason_response(request, response)['confirmation'], 'recorded_timing_review')
+        confirmation['receipt_date'] = '2026-10-08'
+        self.assertEqual(review_reason_response(request, response)['confirmation'], 'recorded_timing_review')
+        confirmation['receipt_request_ref'] = 'ref-other'
+        self.assertEqual(review_reason_response(request, response)['confirmation'], 'recorded_timing_review')
+        confirmation['receipt_request_ref'] = 'ref-confirm-request'
+        confirmation['receipt_date'] = '2026-10-05'
+        self.assertEqual(review_reason_response(request, response)['status'], 'review')
