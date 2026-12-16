@@ -2020,3 +2020,272 @@ class FrozenMlaThreeValuedStructuralProof(unittest.TestCase):
         self.assertIs(rules._any(False, None), None)
         self.assertIs(rules._any(True, None), True)
         self.assertIs(rules._not(None), None)
+
+class ScopedLOSDutyLedgerTests(unittest.TestCase):
+    def check_trace_entries(self, entries, domain_tagged):
+        from compliance_common.suite_data import verify_release
+
+        verify_release(ROOT)
+        rows = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_text())['rows']
+        indexed = {f"los:{row['id']}": row for row in rows if row['repository'] == 'los'}
+        fields = ('domain', 'domain_assignment', 'kind', 'source_disposition', 'duty_facets',
+                  'spec', 'test_paths', 'fact_and_timing_text', 'code_or_data')
+        for key, entry in entries.items():
+            with self.subTest(trace=key):
+                row = indexed[key]
+                self.assertEqual((entry['repository'], entry['id']), ('los', row['id']))
+                self.assertEqual(row['kind'], 'native_trace_row')
+                self.assertEqual(row['domain'] is not None, domain_tagged)
+                self.assertEqual(entry['catalog'], {field: row[field] for field in fields})
+                self.assertIn(entry['status'], {'different_scope', 'non_duty_artifact',
+                                                'one_sided', 'deferred_boundary'})
+                self.assertIn(f"Pinned trace {row['id']} describes", entry['basis'])
+
+    def test_scoped_los_origination_artifacts(self):
+        entries = json.loads((ROOT / 'docs/rdd-evidence/los-origination-artifacts-ledger.json').read_text())['entries']
+        self.assertEqual(len(entries), 276)
+        self.check_trace_entries(entries, domain_tagged=False)
+        self.assertEqual(entries['los:002']['status'], 'non_duty_artifact')
+        self.assertEqual(entries['los:057']['status'], 'different_scope')
+        self.assertEqual(entries['los:081']['status'], 'deferred_boundary')
+        self.assertEqual(entries['los:RR-1']['status'], 'one_sided')
+        SettingReaderEvidenceTests('test_nine_hmda_identity_settings_are_los_only_unknown').test_nine_hmda_identity_settings_are_los_only_unknown()
+
+    def test_scoped_los_domain_duties(self):
+        from test_ecoa_current_reader import CurrentECOAClockTests
+
+        entries = json.loads((ROOT / 'docs/rdd-evidence/los-domain-duties-ledger.json').read_text())['entries']
+        self.assertEqual(len(entries), 64)
+        self.check_trace_entries(entries, domain_tagged=True)
+        self.assertEqual(entries['los:DL-13']['status'], 'different_scope')
+        self.assertEqual(entries['los:AR-05']['status'], 'different_scope')
+        CurrentECOAClockTests('test_real_released_row_boundary_and_provenance').test_real_released_row_boundary_and_provenance()
+
+
+class ScopedComplianceDutyLedgerTests(unittest.TestCase):
+    def test_scoped_compliance_duties(self):
+        from compliance_common.suite_data import verify_release
+        from test_atr_evaluator import AbilityTests
+        from test_fzd_evaluator import FZDNoticeEscrowAndMonitoringTests
+        verify_release(ROOT)
+        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_bytes())['rows']
+        entries = json.loads((ROOT / 'docs/rdd-evidence/compliance-duties-ledger.json').read_bytes())['entries']
+        indexed = {(r['repository'], r['id']): r for r in catalog}
+        self.assertEqual(len(entries), 350)
+        for key, entry in entries.items():
+            with self.subTest(key=key):
+                row = indexed['compliance', entry['id']]
+                self.assertEqual(key, 'compliance:' + row['id'])
+                self.assertEqual(entry['catalog'], row)
+                self.assertEqual(row['kind'], 'requirement')
+                self.assertTrue(row['spec']['path'].startswith('specs/regimes/'))
+                if not row['test_paths']:
+                    self.assertIn('no native test path', entry['basis'])
+                self.assertTrue(all((ROOT / path).is_file() for path in row['test_paths']))
+                peers = sorted(r['id'] for r in catalog if r['repository'] == 'los' and r['domain'] == row['domain'])
+                self.assertEqual(entry['los_domain_trace_ids'], peers)
+                self.assertTrue(peers)
+                self.assertEqual(entry['status'], 'one_sided' if row['id'] == 'FZD-FORCE-PLACEMENT' else 'different_scope')
+        AbilityTests('test_determination').test_determination()
+        FZDNoticeEscrowAndMonitoringTests('test_force_placement_after_a_lapse').test_force_placement_after_a_lapse()
+
+
+class ScopedDatedSettingsProof(unittest.TestCase):
+    def test_scoped_dated_settings(self):
+        from unittest.mock import patch
+        from compliance_common.suite_data import verify_release
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from scripts.check_rdd_coverage import readers_for_settings
+
+        verify_release(ROOT)
+        keys = (
+            'atr.qm.small_creditor.transfer_count',
+            'atr.repayment.income_assets_evidence',
+            'elig.processing_marketing.direct_extension',
+            'elig.processing_marketing.ownership',
+            'esign.prior_consent.exception',
+            'fcra.multiple_consumers.notice',
+            'fcra.risk_pricing.notice_timing',
+            'hmda.business_purpose.nonexcluded_purposes',
+            'hmda.institution.origination_thresholds',
+            'hmda.tract.county_population',
+            'hvcre.definition.conditions',
+            'hvcre.fca.implementation_guidance',
+            'lender.d11.model_content_review',
+            'llim.related_borrower.attribution',
+            'llim.transition.pre_effective_commitment',
+            'mla.compliance_dates',
+            'mla.consumer_credit.installments',
+            'respa.escrow.calculation_fractions',
+            'respa.initial_escrow_statement.timing',
+            'respa.temporary_and_vacant.coverage',
+            'terr.chartered_territory.conditions',
+            'trid.revision.aggregate_changed_circumstance',
+            'trid.revision.construction_delay',
+        )
+        ledger = json.loads((ROOT / "docs/rdd-evidence/scoped-dated-settings-ledger.json").read_text())["entries"]
+        readers = readers_for_settings(ROOT, keys)
+        self.assertEqual(set(ledger), set(keys))
+        for key in keys:
+            with self.subTest(key=key):
+                entry = ledger[key]
+                self.assertEqual((entry['setting'], entry['status']), (key, 'bound'))
+                self.assertTrue(entry['counsel_review_required_before_production'])
+                self.assertEqual(set(entry['readers']), readers[key])
+                self.assertIn(entry['reader'], readers[key])
+                if len(readers[key]) > 1:
+                    self.assertTrue(entry['duplicate_reader_reason'])
+                if key != 'hvcre.fca.implementation_guidance':
+                    self.assertIsNotNone(select_setting_with_continuity(ROOT, key, '2027-03-03'))
+                self.assertIsNone(select_setting_with_continuity(ROOT, key, '1900-01-01'))
+        from compliance_mcp.hvcre import current
+        self.assertIsNone(select_setting_with_continuity(ROOT, 'hvcre.fca.implementation_guidance', '2027-03-03'))
+        selected = current.review_risk_weight('2027-03-03', True)
+        self.assertEqual((selected['outcome'], selected['guidance_row'], selected['guidance_reference']),
+                         ('applies', 'hvcre-fca-guidance-2026', 'hvcre-memo'))
+        self.assertEqual(current.review_risk_weight('1900-01-01', True),
+                         {'outcome': 'review', 'reason': 'source_unavailable'})
+        lock, settings = current._release()
+        settings = dict(settings)
+        settings['hvcre.fca.implementation_guidance'] = dict(settings['hvcre.fca.implementation_guidance'], rows=[])
+        with patch.object(current, '_release', return_value=(lock, settings)):
+            self.assertEqual(current.review_risk_weight('2027-03-03', True),
+                             {'outcome': 'review', 'reason': 'guidance_unavailable'})
+        from compliance_mcp.atr import continuity as atr
+        from compliance_mcp.elig import current as elig
+        from compliance_mcp.esign import current as esign
+        from compliance_mcp.hmda import current as hmda
+        from compliance_mcp.mla import current as mla
+        from compliance_mcp.respa import current as respa
+        from test_mla_evaluator import good_case as mla_case
+        from test_respa_evaluator import good_case as respa_case
+        for key in ('atr.repayment.income_assets_evidence', 'atr.qm.small_creditor.transfer_count'):
+            with self.subTest(key=key):
+                self.assertIsNotNone(atr.select_atr_rule_settings('2027-03-03')[key])
+                self.assertIsNone(atr.select_atr_rule_settings('1900-01-01'))
+        for key in ('hmda.institution.origination_thresholds', 'hmda.business_purpose.nonexcluded_purposes', 'hmda.tract.county_population'):
+            with self.subTest(key=key):
+                self.assertIsNotNone(hmda.continuity_reference('2027-03-03')['settings'][key])
+                self.assertIsNone(hmda.continuity_reference('1900-01-01')['settings'][key])
+        evidence = {'event_date':'2027-03-03', 'borrowers_complete':True, 'borrowers':[{'id':'b'}]}
+        for key in ('elig.processing_marketing.ownership', 'elig.processing_marketing.direct_extension'):
+            with self.subTest(key=key):
+                self.assertIsNotNone(elig.evaluate_d15_screen(evidence)['legal_settings'][key])
+                self.assertIsNone(elig.evaluate_d15_screen(dict(evidence, event_date='1900-01-01'))['legal_settings'][key])
+        evidence = {'review_at':'2027-03-03T12:00:00Z', 'document_kind':'ordinary_disclosure', 'delivery_method':'electronic', 'delivery_verified':True, 'delivery_at':'2027-03-03T10:00:00Z', 'consent_at':'2027-03-03T09:00:00Z', 'consent_verified':True, 'withdrawal_history_complete':True}
+        self.assertEqual(esign.evaluate_current_trigger(evidence)['delivery'], 'consent_and_delivery_recorded')
+        self.assertEqual(esign.evaluate_current_trigger(dict(evidence, review_at='1900-01-01T12:00:00Z'))['disposition'], 'review')
+        mcase = mla_case()
+        mcase.update(obligation_date='2027-03-03', application_date='2027-03-03', review_date='2027-03-03')
+        rcase = respa_case()
+        rcase['review_date'] = '2027-03-03'
+        for module, case, keys in ((mla, mcase, ('mla.compliance_dates', 'mla.consumer_credit.installments')), (respa, rcase, ('respa.escrow.calculation_fractions', 'respa.initial_escrow_statement.timing', 'respa.temporary_and_vacant.coverage'))):
+            evaluate = module.evaluate_mla_continuity if module is mla else module.evaluate_respa_continuity
+            self.assertIsNotNone(evaluate(case))
+            original = module.select_setting_with_continuity
+            for key in keys:
+                def missing(root, requested, day):
+                    return None if requested == key else original(root, requested, day)
+                with self.subTest(key=key), patch.object(module, 'select_setting_with_continuity', side_effect=missing):
+                    self.assertIsNone(evaluate(case))
+        from compliance_mcp.fcra import current as fcra
+        from compliance_mcp.hvcre import current as hvcre
+        from compliance_mcp.fzd import current as fzd
+        from test_fzd_evaluator import FZDCurrentExceptionTests
+        keys = ('fcra.multiple_consumers.notice', 'fcra.risk_pricing.notice_timing')
+        current = {'review_at':'2027-03-03T12:00:00Z', 'consumers_complete':True, 'consumers':[]}
+        for key in keys:
+            with self.subTest(key=key):
+                self.assertIsNotNone(fcra.evaluate_current_consumers(current)['settings'][key])
+                self.assertIsNone(fcra.evaluate_current_consumers(dict(current, review_at='1900-01-01T12:00:00Z'))['settings'][key])
+        result = hvcre.review_transition('2027-03-03', '2027-03-03', False)
+        self.assertTrue(result['rows'])
+        held = hvcre.review_transition('1900-01-01', '1900-01-01', False)
+        self.assertEqual(held['outcome'], 'review_required')
+        evidence = FZDCurrentExceptionTests().current_evidence()
+        self.assertEqual(fzd.evaluate_current_evidence('2027-03-03', '2027-03-11', evidence)['outcome'], 'supported')
+        self.assertEqual(fzd.evaluate_current_evidence('2027-03-02', '2027-03-11', evidence)['outcome'], 'review_required')
+        from compliance_mcp.llim import current as llim
+        from compliance_mcp.terr import current as terr
+        from compliance_mcp.trid import current as trid
+        from test_llim_current_reader import CurrentLimitReader
+        from test_terr_current_reader import case as terr_case
+        from test_trid_evaluator import case as trid_case
+        fixture = CurrentLimitReader()
+        loan, evidence = fixture.case(), fixture.evidence()
+        self.assertEqual(llim.evaluate_llim_current(loan, evidence)['rule']['outcome'], 'satisfied')
+        original = llim.select_setting_with_continuity
+        for key in ('llim.related_borrower.attribution', 'llim.transition.pre_effective_commitment'):
+            def missing(root, requested, day):
+                return None if requested == key else original(root, requested, day)
+            with self.subTest(key=key), patch.object(llim, 'select_setting_with_continuity', side_effect=missing):
+                self.assertIsNone(llim.evaluate_llim_current(loan, evidence))
+        evidence = terr_case()
+        self.assertEqual(terr.evaluate_d05_policy(evidence)['required_peer_action'], 'written_notice')
+        original = terr.select_setting_with_continuity
+        def missing_territory(root, requested, day):
+            return None if requested == 'terr.chartered_territory.conditions' else original(root, requested, day)
+        with patch.object(terr, 'select_setting_with_continuity', side_effect=missing_territory):
+            self.assertIsNone(terr.evaluate_d05_policy(evidence))
+        loan = trid_case(application_received_date='2027-03-03', consummation_date='2027-04-09')
+        for key in ('trid.revision.aggregate_changed_circumstance', 'trid.revision.construction_delay'):
+            with self.subTest(key=key):
+                self.assertIsNotNone(trid.review_trid_current(loan)['settings'][key])
+                original = trid.select_setting_with_continuity
+                def missing_trid(root, requested, day):
+                    return None if requested == key else original(root, requested, day)
+                with patch.object(trid, 'select_setting_with_continuity', side_effect=missing_trid):
+                    self.assertIsNone(trid.review_trid_current(loan)['settings'][key])
+        from compliance_mcp.atr import continuity as atr_wrapper
+        from compliance_mcp.trid import current as trid_wrapper
+        from compliance_mcp.elig import current as elig_wrapper
+        from compliance_mcp.hmda import current as hmda_wrapper
+        from compliance_mcp.hvcre import current as hvcre_wrapper
+        from compliance_mcp.fcra import current as fcra_wrapper
+        from test_elig_evaluator import rural
+        from test_hmda_evaluator import case as hmda_case
+        from test_hvcre_evaluator import case as hvcre_case
+        from test_fcra_current_person_notice import case as fcra_case, notice
+        for module, keys in ((atr_wrapper, ('atr.repayment.income_assets_evidence', 'atr.qm.small_creditor.transfer_count')), (trid_wrapper, ('trid.revision.aggregate_changed_circumstance', 'trid.revision.construction_delay'))):
+            _, settings = module.release_settings()
+            for key in keys:
+                with self.subTest(reader=key):
+                    self.assertIsNotNone(module._row(settings, key, '2027-03-03'))
+                    self.assertIsNone(module._row(settings, key, '1900-01-01'))
+        case = rural(transaction_date='2027-03-03')
+        self.assertIsNotNone(elig_wrapper.evaluate_elig_current(case))
+        original = elig_wrapper.select_setting_with_continuity
+        for key in ('elig.processing_marketing.ownership', 'elig.processing_marketing.direct_extension'):
+            def missing(root, requested, day):
+                return None if requested == key else original(root, requested, day)
+            with self.subTest(reader=key), patch.object(elig_wrapper, 'select_setting_with_continuity', side_effect=missing):
+                self.assertIsNone(elig_wrapper.evaluate_elig_current(case))
+        case = hmda_case(action_taken_date='2027-03-03', amount=500, prior_year_originations={'closed_end':[499,499]})
+        self.assertEqual(hmda_wrapper.evaluate_continuity_case(case)['coverage'], 'Covered')
+        original = hmda_wrapper.select_setting_with_continuity
+        def missing_hmda(root, requested, day):
+            return None if requested == 'hmda.business_purpose.nonexcluded_purposes' else original(root, requested, day)
+        with patch.object(hmda_wrapper, 'select_setting_with_continuity', side_effect=missing_hmda):
+            self.assertEqual(hmda_wrapper.evaluate_continuity_case(case)['coverage'], 'review')
+        case = hvcre_case(loan_date='2027-03-03')
+        result = hvcre_wrapper.review_hvcre_current(case, '2027-03-03')
+        self.assertTrue(result['transition_review']['rows'])
+        case['loan_date'] = '1900-01-01'
+        self.assertEqual(hvcre_wrapper.review_hvcre_current(case, '1900-01-01')['transition_review']['outcome'], 'review_required')
+        data = fcra_case()
+        data['consumers'][1]['notice'] = notice('b', 'residential_score')
+        purpose = [{'request_ref':'ref-request','person_ref':p['id'],'purpose':'credit_transaction','verified':True,'source_ref':'ref-purpose','source_version':'ref-v1','report_ref':p['report_ref'],'report_version':p['report_version'],'verified_at':'2027-03-03T07:00:00Z','access_at':'2027-03-03T08:00:00Z'} for p in data['consumers']]
+        value = {'notice_evidence':data, 'purpose_records':purpose}
+        self.assertEqual(fcra_wrapper.review_authenticated_use(value)['disposition'], 'evidence_recorded')
+        import compliance_common.rdd_continuity as selector_module
+        original = selector_module.select_setting_with_continuity
+        for key in ('fcra.multiple_consumers.notice', 'fcra.risk_pricing.notice_timing'):
+            def missing(root, requested, day):
+                return None if requested == key else original(root, requested, day)
+            with self.subTest(reader=key), patch.object(selector_module, 'select_setting_with_continuity', side_effect=missing):
+                result = fcra_wrapper.review_authenticated_use(value)
+                self.assertIn('legal_settings', [gap['field'] for gap in result['evidence_gap']])
+        from test_fcra_evaluator import CurrentD18Tests
+        d18 = CurrentD18Tests()
+        self.assertEqual(fcra_wrapper.evaluate_d18_case(d18.evidence('2026-12-07'))['legal_notice_snapshot'], 'fcra-multiple-consumers-snapshot')
+        self.assertIsNone(fcra_wrapper.evaluate_d18_case(d18.evidence('2027-03-03'))['legal_notice_snapshot'])

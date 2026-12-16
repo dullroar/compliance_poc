@@ -1,0 +1,222 @@
+{
+  "kind": "grouped_evidence",
+  "category": "policy_cohort",
+  "entries": {
+    "0087b6731aee5a075875326c1899dd955dae90081261862d4c7f07d5cb693e74": {
+      "cohort": "0087b6731aee5a075875326c1899dd955dae90081261862d4c7f07d5cb693e74",
+      "candidate_digest": "f5dfd178f92a25620997086816792b260735dcc562807fc1e6023c936144a101",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/vmi/pack/manifest.yaml",
+      "baseline_blob": "4905f64300822c5aa058175fc7ffbdc12f649dc3"
+    },
+    "17071c3ffe95c9f7047be61cf2160cbcf3f95611c7b49211fb3d0cb0972bf338": {
+      "cohort": "17071c3ffe95c9f7047be61cf2160cbcf3f95611c7b49211fb3d0cb0972bf338",
+      "candidate_digest": "973a6d3a5bb7bfe7c9f1e5f1b553442130270224cc64c73349167dd74fdee5d4",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/brr/pack/manifest.yaml",
+      "baseline_blob": "0f1399c90bb50769173ce05019c9ff4a7c3ff6da"
+    },
+    "23666423f5812c96eabb90a7f0e72ad8d6b2ccae83c088539b643c269a31d4b5": {
+      "cohort": "23666423f5812c96eabb90a7f0e72ad8d6b2ccae83c088539b643c269a31d4b5",
+      "candidate_digest": "7b352753aa8db8dd62aaf50a112d5c8528cb3f9478168d5e76d5fbf69e5faca8",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/ecoa/pack/manifest.yaml",
+      "baseline_blob": "577968cc5270f0811347c0068678e9d0ecc49819"
+    },
+    "35c859decf5d875493f7bbf582f133bcdcd3ad69482371840538a165b3eea091": {
+      "cohort": "35c859decf5d875493f7bbf582f133bcdcd3ad69482371840538a165b3eea091",
+      "candidate_digest": "4d2133b82f4b5ae902401501d3a1607ce196cd5fee41e900f7b800cd6a79b120",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/fcra/pack/manifest.yaml",
+      "baseline_blob": "9308858d6cdfb4e5472671400840830a356ac09a"
+    },
+    "3df99e049b865f4d8652b60551baecfcb03d0622f74c8c5e86c712ce5f528fe1": {
+      "cohort": "3df99e049b865f4d8652b60551baecfcb03d0622f74c8c5e86c712ce5f528fe1",
+      "candidate_digest": "c69647a0e20f17d8c605366328e479e51c0de3ecec97681e03ddf57255e19617",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/hpml/pack/manifest.yaml",
+      "baseline_blob": "84a7427ed79e8c0c47e3d9dc7e524cf5838e0932"
+    },
+    "45eb1ac5730df1d290b58e4375bdaae25176d27fbaf048cd471b2dc749745fcd": {
+      "cohort": "45eb1ac5730df1d290b58e4375bdaae25176d27fbaf048cd471b2dc749745fcd",
+      "candidate_digest": "6d1ab4a4c0b0f7dce1d5b4b52bbdcf9dcc3e3ab6562a6f8192131521cbb46c9b",
+      "role": "Historical pack thresholds record native configured values.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/ybs/pack/thresholds.yaml",
+      "baseline_blob": "cacca7bb90f06ac5a48d501e886516cf14e2d662"
+    },
+    "53fdf8ff70c8428330082777b76770f0076492c067668796e1c3b87cd87a3298": {
+      "cohort": "53fdf8ff70c8428330082777b76770f0076492c067668796e1c3b87cd87a3298",
+      "candidate_digest": "64e0378f930051212541a0d1b09b84320d2ba971cf6f9a6e06b71dd4ce89d718",
+      "role": "Historical pack thresholds record native configured values.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/vmi/pack/thresholds.yaml",
+      "baseline_blob": "9a1f7475a659903b8fe9dfc37d36989ba93fdfd4"
+    },
+    "6ce34730dafefda8f778d30739ec854008ba5ff6fbf206f15210eec30c2d2dec": {
+      "cohort": "6ce34730dafefda8f778d30739ec854008ba5ff6fbf206f15210eec30c2d2dec",
+      "candidate_digest": "87bd25ad99955a1d10088f2d92a03eadb4bd6d3adbe0a5ad8cc7bdf13bbb4e77",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/terr/pack/manifest.yaml",
+      "baseline_blob": "12980aac005adfd43cd2dffae14a4c3f84ca5e57"
+    },
+    "80e385d24eb78f457ae1c49e02f7ce6e8d2bae66eac294aee43fd416208d9931": {
+      "cohort": "80e385d24eb78f457ae1c49e02f7ce6e8d2bae66eac294aee43fd416208d9931",
+      "candidate_digest": "ecb670140d049f99a2bcd0e3576bf195d76f973257cbb66c636f50ee273010c8",
+      "role": "Historical pack thresholds record native configured values.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/trid/pack/thresholds.yaml",
+      "baseline_blob": "435879f8ae2de4a50edd5d523477141af8a656b2"
+    },
+    "91bd772c2eb2a106a6d1c259a1f123b4c4076f9d5d4d638a207fad3502a6fc02": {
+      "cohort": "91bd772c2eb2a106a6d1c259a1f123b4c4076f9d5d4d638a207fad3502a6fc02",
+      "candidate_digest": "85456199d88373e815c11dd77cfbb2fffb4ca5220187ec85dd685dbab07db6e6",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/elig/pack/manifest.yaml",
+      "baseline_blob": "1c9521d013ad8947211e097ee56504a92456993f"
+    },
+    "972845c4d17ca38a4330dc96d6bf18612b8980aaeeccd35df85e6a8d761ca1f2": {
+      "cohort": "972845c4d17ca38a4330dc96d6bf18612b8980aaeeccd35df85e6a8d761ca1f2",
+      "candidate_digest": "db6c91a9e255c3786c4a038c84d32c50984e8d31efcd0f70d7db4aaac2188627",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/respa/pack/manifest.yaml",
+      "baseline_blob": "ecfce0a27ade96f4a9093b288950c9b8cb828351"
+    },
+    "ba6eeb49c83bb6a1407fc1124f1d7622132e8f755a3dea75fe9e1a979480f753": {
+      "cohort": "ba6eeb49c83bb6a1407fc1124f1d7622132e8f755a3dea75fe9e1a979480f753",
+      "candidate_digest": "092a68601685a64ae6681650a733dfd49ae604eba462833e07d72a43a2b77d06",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/mla/pack/manifest.yaml",
+      "baseline_blob": "10cad5180e15bdcc1414e443a41b1d40d5f50221"
+    },
+    "bfb8b33f0d77fb4490bf0a0fa6bae93cdbe68023e557d2c9add9df9383373f27": {
+      "cohort": "bfb8b33f0d77fb4490bf0a0fa6bae93cdbe68023e557d2c9add9df9383373f27",
+      "candidate_digest": "9762364b22f1b1138301f63f8f6c30562cfc02263e3ee5ea040eb3c427cd6bb6",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/hvcre/pack/manifest.yaml",
+      "baseline_blob": "9d7b87eba0f99d6b9b282ae72377cc7a3062551e"
+    },
+    "c16f859775c9e433cf1a1ce4ac7076c833a48f2a68a4dfaa5c27b6d18b0937a6": {
+      "cohort": "c16f859775c9e433cf1a1ce4ac7076c833a48f2a68a4dfaa5c27b6d18b0937a6",
+      "candidate_digest": "983695c72a77844ba734f261a8046ee547b62e544ae7482eefac5891d5cc1088",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/esign/pack/manifest.yaml",
+      "baseline_blob": "1c0923c81063708a806c56d50b39da37628df9de"
+    },
+    "c8bee46343a5b97c21d0d569c0060f82738cc6eb6c659ffabcf5e95dfb15f9e7": {
+      "cohort": "c8bee46343a5b97c21d0d569c0060f82738cc6eb6c659ffabcf5e95dfb15f9e7",
+      "candidate_digest": "76972001122f0051a40997fe6ff447651f2fb40714ca5806284699d67a379694",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/atr/pack/manifest.yaml",
+      "baseline_blob": "ccc2104e04a1359906bfb91b31fb6f7c3f707059"
+    },
+    "cba46774f1af3053c0f6859169f19cdfd5bdc4315702dda6ed2a9492ac817ac0": {
+      "cohort": "cba46774f1af3053c0f6859169f19cdfd5bdc4315702dda6ed2a9492ac817ac0",
+      "candidate_digest": "716983e3168789ee5dac7580ccda6c5967dccad7d401f3423b7e957f35e5c1f1",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/cev/pack/manifest.yaml",
+      "baseline_blob": "0497f3aedb381ba7fa43c3487ca36c0636ee3f6f"
+    },
+    "d14c9a831cdad2be8b281e077e1d58b59ab1e4fddc60bf61ea94145fcf4aa5fd": {
+      "cohort": "d14c9a831cdad2be8b281e077e1d58b59ab1e4fddc60bf61ea94145fcf4aa5fd",
+      "candidate_digest": "82c6f08c8006e22851b1bc626f1e424725603c367ce3e7de209df23fd443805f",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/llim/pack/manifest.yaml",
+      "baseline_blob": "e74693ad70f00464483ae301ca68736f07d60ddf"
+    },
+    "d281c98eae5b09a70d0ba2633fa90ffc9cebddd48b5a2e0ae3d8993166032d40": {
+      "cohort": "d281c98eae5b09a70d0ba2633fa90ffc9cebddd48b5a2e0ae3d8993166032d40",
+      "candidate_digest": "10e77c97cc385631006debe3317ae58b48717e69edbbabb743198826a1e923ac",
+      "role": "Historical pack thresholds record native configured values.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/hpml/pack/thresholds.yaml",
+      "baseline_blob": "8a57862f4bd891dab4a539a3ea2976ae3dbff1ad"
+    },
+    "e2bbdf104dd588a9501b65d255bc162c1c65e3c7cf595b9fe9623140f7f95993": {
+      "cohort": "e2bbdf104dd588a9501b65d255bc162c1c65e3c7cf595b9fe9623140f7f95993",
+      "candidate_digest": "fd42c2543bf8f61942dcf8ca242b094e81418f133dbc5395a57a7325d661315c",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/trid/pack/manifest.yaml",
+      "baseline_blob": "459add56c4e23bfaf363fc824dfabd93f6bea023"
+    },
+    "e68d8553d704a55862b7bdb06594b5d1556f2fb8b3aac933da1b303f3e63dec6": {
+      "cohort": "e68d8553d704a55862b7bdb06594b5d1556f2fb8b3aac933da1b303f3e63dec6",
+      "candidate_digest": "003ef9a55f8c0fa2077c5d85a0828a35c89a53449efa8697a7c3964d45d7c1b6",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/hmda/pack/manifest.yaml",
+      "baseline_blob": "2f9d21504676fbcae023cb1d4df23496fc69d55f"
+    },
+    "e6bf2f36014b98de8ff2bc7b8d93ad2f0839466ec1b6daef7bd2ea976579c761": {
+      "cohort": "e6bf2f36014b98de8ff2bc7b8d93ad2f0839466ec1b6daef7bd2ea976579c761",
+      "candidate_digest": "13b1e1b05622437c3fd32a016051df1d0b7a7e1f41d7403885797c23f716fe2a",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/fzd/pack/manifest.yaml",
+      "baseline_blob": "952fe91603467f5812e151220cf4ddda2135e4c1"
+    },
+    "e91b99ff781f5cba82060155ec0920daca94fa3204b5bb3d3c0920afec6ee4e3": {
+      "cohort": "e91b99ff781f5cba82060155ec0920daca94fa3204b5bb3d3c0920afec6ee4e3",
+      "candidate_digest": "fe37af0a00917ee5026c1ead8af18b0b7ede8a0035bc8c49573774a3edeba23b",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/auditor/pack/manifest.yaml",
+      "baseline_blob": "7b8c2525a9b242db34b7bfaf6de5199afcf1af0d"
+    },
+    "f2a3fc86ef995875f7f4e4dda381e94eae3993550cb610dafdb454a851835dad": {
+      "cohort": "f2a3fc86ef995875f7f4e4dda381e94eae3993550cb610dafdb454a851835dad",
+      "candidate_digest": "1d774c48555893f4a0b68af7eff631e1c621422b982f8da94456ab52caf9be0a",
+      "role": "Historical pack thresholds record native configured values.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/fzd/pack/thresholds.yaml",
+      "baseline_blob": "7a60aaeb6f9158be83aef9ead05cdd2f794f2ed5"
+    },
+    "f470f0d89a02a42019b276ffd999fda44a964393c158ca2fe91d8a31a2584d4d": {
+      "cohort": "f470f0d89a02a42019b276ffd999fda44a964393c158ca2fe91d8a31a2584d4d",
+      "candidate_digest": "ac60388bf8d73192a19334b7134d9c56a1f83dccc873b16ce96ba84e7242a9d7",
+      "role": "Historical pack manifest declares the pack and pinned components.",
+      "basis": "Baseline 2878a0cb records this source cohort and its candidate values. This is historical inventory evidence; it does not establish that every candidate executes or that a historical value applies to a current event. Current settings and continuity decisions require their own dated source and reader evidence.",
+      "proof_test": "test_frozen_policy_ledger",
+      "path": "compliance_mcp/ybs/pack/manifest.yaml",
+      "baseline_blob": "374e751177740be8559c13db41f1ed56a21d95a7"
+    }
+  }
+}

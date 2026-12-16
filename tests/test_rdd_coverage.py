@@ -311,6 +311,7 @@ class CoverageTest(unittest.TestCase):
         with mapping.open(newline="") as stream:
             reader = csv.DictReader(stream)
             rows, fields = list(reader), reader.fieldnames
+        proofs = set()
         with mapping.open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
@@ -332,11 +333,12 @@ class CoverageTest(unittest.TestCase):
                 if has_duty_proof or has_candidate_proof:
                     # Keep the existing dispositions verifiable while these tests
                     # mutate unrelated candidates in the synthetic source tree.
-                    for path in (row["evidence"], row["test"]):
-                        target = self.root / path
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copyfile(ROOT / path, target)
+                    proofs.update((row["evidence"], row["test"]))
             writer.writerows(row for row in rows if row["type"] not in {"current_delta", "current_delta_cohort"})
+        for path in sorted(proofs):
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, target)
         # The mutations invalidate the seal; the release verifier has its own tests.
         verifier = patch("compliance_common.suite_data.verify_release")
         verifier.start()
@@ -413,6 +415,12 @@ class CoverageTest(unittest.TestCase):
             rows, fields = list(reader), reader.fieldnames
         row = next(row for row in rows if row["type"] == "duty" and row["repository"] == "compliance")
         los = [row["id"] for row in rows if row["type"] == "duty" and row["repository"] == "los"]
+        if row["evidence"]:
+            path_to_proof = self.root / row["evidence"]
+            proof = json.loads(path_to_proof.read_text())
+            if proof.get("kind") == "grouped_evidence":
+                del proof["entries"]["compliance:" + row["id"]]
+                path_to_proof.write_text(json.dumps(proof))
         row.update(status="resolved", reference=los[1], evidence="proof.json", test="proof.py")
         (self.root / "proof.json").write_text(json.dumps({
             "id": row["id"], "repository": "compliance", "status": "resolved",
@@ -649,10 +657,30 @@ class FileDeltaCohortTest(unittest.TestCase):
             step.unlink()
             with self.assertRaisesRegex(ValueError, 'unknown or ambiguous source step'):
                 verify_current_delta_cohort(root, row, available, Counter(), structural)
-            step.write_text('---\nid: 10b\nstatus: pending\ndepends_on: []\ntouches: [compliance_common/example.py]\nlane: none\ngate: test\n---\n')
-            with self.assertRaisesRegex(ValueError, 'not complete'):
+            prerequisite = steps / '09.md'
+            prior = ('---\nid: 09\nstatus: {}\ndepends_on: []\n'
+                     'touches: []\nlane: none\ngate: test\n---\n')
+            active = ('---\nid: 10b\nstatus: {}\ndepends_on: [09]\n'
+                      'touches: [{}]\nlane: none\ngate: test\n---\n')
+            step.write_text(active.format('pending', source))
+            with self.assertRaisesRegex(ValueError, 'unknown or ambiguous source step'):
                 verify_current_delta_cohort(root, row, available, Counter(), structural)
-            step.write_text(step.read_text().replace('status: pending', 'status: done'))
+            prerequisite.write_text(prior.format('pending'))
+            with self.assertRaisesRegex(ValueError, 'not complete or ready'):
+                verify_current_delta_cohort(root, row, available, Counter(), structural)
+            prerequisite.write_text(prior.format('done'))
+            for status in ('pending', 'in_progress', 'done'):
+                with self.subTest(status=status):
+                    step.write_text(active.format(status, source))
+                    self.assertEqual(verify_current_delta_cohort(root, row, available, Counter(), structural),
+                                     members)
+            step.write_text(active.format('blocked', source))
+            with self.assertRaisesRegex(ValueError, 'not complete or ready'):
+                verify_current_delta_cohort(root, row, available, Counter(), structural)
+            step.write_text(active.format('pending', 'compliance_common/other.py'))
+            with self.assertRaisesRegex(ValueError, 'does not touch path'):
+                verify_current_delta_cohort(root, row, available, Counter(), structural)
+            step.write_text(active.format('done', source))
             for changed in (available + Counter({(source, 'python_literal', digest(46)): 1}),
                             available + members, structural):
                 with self.assertRaises(ValueError):
@@ -3789,3 +3817,71 @@ class MlaSpecCurrentLineProof(unittest.TestCase):
         rollover = MLARolloverAndPreemptionTest()
         rollover.test_rollover_requires_matched_covered_credit()
         rollover.test_preemption_keeps_missing_state_law_open()
+
+class FrozenGroupedCohortProof(unittest.TestCase):
+    def check_frozen_entries(self, category, entries, expected_count):
+        from collections import defaultdict
+        from scripts.check_rdd_coverage import read_rows, verify_cohorts
+        data = ROOT / 'suite_data/inventory'
+        sites = {r['site_id']: r for r in read_rows(data / 'candidates.csv')}
+        dispositions = {r['site_id']: r for r in read_rows(data / 'dispositions.csv')}
+        policy = read_rows(data / 'policy.csv')
+        groups, _ = verify_cohorts(sites, dispositions, policy)
+        if category != 'cohort':
+            groups = defaultdict(list)
+            records, states = ((read_rows(data / 'regulatory.csv'), {'unresolved', 'policy_review'})
+                               if category == 'regulatory_cohort' else
+                               (policy, {'native_binding_review', 'loader_declared_only', 'direct_file_access', 'unknown'}))
+            for record in records:
+                if record['site_id'] and record['disposition'] in states:
+                    row = sites[record['site_id']]
+                    group = tuple(row[k] for k in ('repository', 'path', 'kind', 'owner'))
+                    groups[group].append((record['site_id'], row['value_sha256']))
+        scoped = {digest(g): (g, m) for g, m in groups.items()
+                  if g[0] == 'compliance' and g[1].startswith(('compliance_mcp/', 'compliance_common/', 'orchestrator/', 'intake/'))}
+        self.assertEqual(len(entries), expected_count)
+        manifest = json.loads((ROOT / 'suite_data/manifest.json').read_text())
+        baseline = manifest['core']['native_pins']['compliance']
+        self.assertTrue(baseline.startswith('2878a0cb'))
+        blobs = {}
+        if (ROOT / '.git').exists():
+            tree = subprocess.run(['git', 'ls-tree', '-r', baseline], cwd=ROOT,
+                                  capture_output=True, text=True, check=False)
+            if tree.returncode == 0:
+                blobs = {line.split('\t', 1)[1]: line.split()[2] for line in tree.stdout.splitlines()}
+        for identity, entry in entries.items():
+            group, members = scoped[identity]
+            self.assertEqual(entry['cohort'], identity)
+            self.assertEqual(entry['candidate_digest'], digest(sorted(members)))
+            self.assertEqual(entry['path'], group[1])
+            self.assertRegex(entry['baseline_blob'], r'^[a-f0-9]{40}$')
+            if blobs:
+                self.assertEqual(entry['baseline_blob'], blobs[group[1]])
+            self.assertTrue(entry['role'].startswith('Historical '))
+            if group[1].endswith('/manifest.yaml'):
+                self.assertIn('manifest', entry['role'])
+            elif group[1].endswith('/thresholds.yaml'):
+                self.assertIn('thresholds', entry['role'])
+            elif group[1].endswith('/rules.py'):
+                self.assertIn('evaluator', entry['role'])
+            self.assertIn('2878a0cb', entry['basis'])
+            self.assertIn('does not establish that every candidate executes', entry['basis'])
+            self.assertIn('dated source and reader evidence', entry['basis'])
+
+    def test_frozen_review_ledger(self):
+        obj = json.loads((ROOT / 'docs/rdd-evidence/frozen-review-cohorts-ledger.json').read_text())
+        self.assertEqual(obj['category'], 'cohort')
+        self.check_frozen_entries('cohort', obj['entries'], 715)
+        LiteralEvaluatorProof('test_exported_trid_fixture_uses_verified_calendar').test_exported_trid_fixture_uses_verified_calendar()
+
+    def test_frozen_regulatory_ledger(self):
+        obj = json.loads((ROOT / 'docs/rdd-evidence/frozen-regulatory-cohorts-ledger.json').read_text())
+        self.assertEqual(obj['category'], 'regulatory_cohort')
+        self.check_frozen_entries('regulatory_cohort', obj['entries'], 1222)
+        LiteralEvaluatorProof('test_llim_released_limit_changes_native_ceiling').test_llim_released_limit_changes_native_ceiling()
+
+    def test_frozen_policy_ledger(self):
+        obj = json.loads((ROOT / 'docs/rdd-evidence/frozen-policy-cohorts-ledger.json').read_text())
+        self.assertEqual(obj['category'], 'policy_cohort')
+        self.check_frozen_entries('policy_cohort', obj['entries'], 24)
+        MissingD15PolicyProof('test_threshold_mutations_change_actual_screen').test_threshold_mutations_change_actual_screen()

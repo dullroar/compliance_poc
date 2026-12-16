@@ -491,20 +491,34 @@ def row_evidence(root, row, groups):
 
 
 def validate_delta_source_step(root, step_id, path):
-    """Require an unambiguous completed RDD step authorized for this path."""
-    if not isinstance(step_id, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', step_id):
-        raise ValueError('invalid source step ID')
+    """Require a completed or ready RDD step authorized for this path."""
     if __package__:
         from scripts.plan_preflight import parse_step
     else:
         from plan_preflight import parse_step
+
     roots = (root / 'plans/rdd-review/steps', root / 'plans/archive/rdd-review/steps')
-    matches = [base / (step_id + '.md') for base in roots if (base / (step_id + '.md')).is_file()]
-    if len(matches) != 1 or matches[0].is_symlink():
-        raise ValueError('unknown or ambiguous source step')
-    step = parse_step(matches[0].read_text(encoding='utf-8'))
-    if step.id != step_id or step.status != 'done' or not any(fnmatchcase(path, pattern) for pattern in step.touches):
-        raise ValueError('source step is not complete or does not touch path')
+
+    def load_step(sid):
+        if not isinstance(sid, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', sid):
+            raise ValueError('invalid source step ID')
+        matches = [base / (sid + '.md') for base in roots if (base / (sid + '.md')).is_file()]
+        if len(matches) != 1 or matches[0].is_symlink():
+            raise ValueError('unknown or ambiguous source step')
+        step = parse_step(matches[0].read_text(encoding='utf-8'))
+        if step.id != sid:
+            raise ValueError('source step ID differs from its file name')
+        return step
+
+    step = load_step(step_id)
+    if not any(fnmatchcase(path, pattern) for pattern in step.touches):
+        raise ValueError('source step does not touch path')
+    if step.status == 'done':
+        return
+    if (step.status not in ('pending', 'in_progress')
+            or any(load_step(dep).status != 'done' for dep in step.depends_on)):
+        raise ValueError('source step is not complete or ready')
+
 
 def verify_current_delta_cohort(root, row, available, used, structural=None):
     """Verify explicit, individually evidenced additions without inferring roles."""
