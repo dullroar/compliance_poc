@@ -5,6 +5,8 @@ depends_on: [11a-issues, 15a-poc-offline]
 touches:
   - orchestrator/los_review.py
   - compliance_common/review.py
+  - docs/rdd-mapping.csv
+  - docs/rdd-evidence/**
   - tests/test_review_engine.py
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_review_engine
@@ -42,3 +44,7 @@ rejects incomplete, duplicate or unregistered rule results before dispatch
 can claim evaluation. The [standalone vector replay](../../../docs/rdd-native-replay.md)
 records 36 matching results and 18 withheld inputs. Both evidence paths
 leave the release-wide current-reader and strict requirements open.
+
+### Coverage continuity · 2026-12-15
+
+Because `orchestrator/los_review.py` and `compliance_common/review.py` are scanned by `scripts/check_rdd_coverage.py`, after editing either file refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and any affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "12-engine"` and `test: "tests/test_review_engine.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 so `15-offline` stays green.

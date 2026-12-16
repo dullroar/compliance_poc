@@ -5,6 +5,8 @@ depends_on: [11-reconcile]
 touches:
   - docs/rdd-issues.csv
   - docs/rdd-issues.md
+  - docs/rdd-mapping.csv
+  - docs/rdd-evidence/**
   - docs/kickoff.md
   - scripts/check_rdd_issues.py
   - scripts/AGENTS.md
@@ -43,3 +45,4 @@ Apply Section 6 of [regulatory-decisions.md](../reference/regulatory-decisions.m
 - Close `Decision` seeds as `policy_implemented` with their changed-value tests; close `Boundary` seeds as `excluded_boundary_verified`; close proved `Proof`/`Trace` seeds; and record explicit `wire_scope_limit` metadata for `Build` seeds intentionally limited by the minimized v1.1 wire.
 - Record the `AUD-SHARED-GAP-*` APOR field-split decision from Section 4.7 of `regulatory-decisions.md` in `specs/regimes/issues/auditor.md` (preserving field-specific `apor_table_date` / `apor_product` behavior and noting that splitting the raw `apor_reference` key in pinned `audit-policy.yaml` waits for a future Foundation release).
 - Do NOT block waiting for pre-production counsel sign-off or a new Foundation release. Run the exact gate and mark this step done when green.
+- Because `specs/regimes/issues/*.md` is scanned by `scripts/check_rdd_coverage.py`, refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and the affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "11a-issues"` and `test: "tests/test_rdd_issues.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 before finishing.

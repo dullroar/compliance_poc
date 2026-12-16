@@ -8,6 +8,8 @@ touches:
   - compliance_common/templates/report.py
   - compliance_common/templates/loan_officer.py
   - compliance_common/templates/examiner.py
+  - docs/rdd-mapping.csv
+  - docs/rdd-evidence/**
   - tests/test_review_views.py
   - tests/test_review_process.py
 lane: none
@@ -42,3 +44,7 @@ loan officer. The synthetic booked auditor receives all evaluated siblings
 and accounts for held inputs. Active evaluator failures and held inputs
 retain separate native dispositions. The original gate still owns the
 full role and domain matrix.
+
+### Coverage continuity · 2026-12-15
+
+Because `orchestrator/los_review.py`, `compliance_common/review_views.py`, and `compliance_common/templates/*.py` are scanned by `scripts/check_rdd_coverage.py`, after editing those files refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and any affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "13-views"` and `test: "tests/test_review_views.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 so `15-offline` stays green.
