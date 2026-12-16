@@ -3032,3 +3032,120 @@ class ECOARulesCurrentReleaseFileProof(unittest.TestCase):
         self.assertEqual(timing(_evaluate_ecoa(data, release={**release, 'days': 29})), 'not_satisfied')
         self.assertEqual(timing(_evaluate_ecoa(data)), 'satisfied')
         self.assertEqual(path, 'compliance_mcp/ecoa/rules.py')
+
+
+class MarchDiagnosticFileProof(unittest.TestCase):
+    def test_march_diagnostic_pinned_synthetic_scope(self):
+        from compliance_mcp.march_diagnostic import load_scenario, evaluate
+        from test_march_diagnostic import MarchDiagnosticTests
+        path = 'compliance_mcp/march_diagnostic.py'
+        self.assertTrue((ROOT / path).is_file())
+        scenario = load_scenario(ROOT, expected_revision='af2ac41293de11b5ca9efdbb37f753f1e1826935',
+                                 expected_lock_sha256='9cb23b7a47e86d4ea260634ff69b21ecdff5207c5ab7271e383309c3b189f020')
+        test = MarchDiagnosticTests()
+        test.scenario, test.bundle = scenario, ROOT
+        test.revision = 'af2ac41293de11b5ca9efdbb37f753f1e1826935'
+        test.digest = '9cb23b7a47e86d4ea260634ff69b21ecdff5207c5ab7271e383309c3b189f020'
+        test.test_trust_pin_and_source_binding()
+        test.test_normal_changed_and_missing_facts()
+        test.test_designation_boundary_and_scope()
+        test.test_sale_evidence_and_coverage_are_required()
+        self.assertEqual(evaluate(scenario, review_date='2027-03-01')['status'], 'synthetic_assumption')
+
+class YbsWireFileProof(unittest.TestCase):
+    def test_minimized_ybs_wire_and_person_projection(self):
+        from test_ybs_wire import YbsWireTests
+        from test_ybs_owner_projection import MultiOwnerProjectionTests
+        from compliance_common.suite_data import verify_release
+        path = 'compliance_mcp/ybs/wire.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        YbsWireTests.setUpClass()
+        checks = YbsWireTests()
+        checks.test_actual_evaluator_and_canonical_amount()
+        checks.test_scoped_hold_and_release_mismatch()
+        checks.test_native_owner_and_source_mapping_through_wire()
+        checks.test_young_missing_from_wire_is_not_described_as_missing_in_native_record()
+        checks.test_registry_bytes_are_rechecked_after_release_verification()
+        projection = MultiOwnerProjectionTests()
+        projection.test_same_and_different_outcomes_keep_the_native_record_and_visible_hold()
+        projection.test_nonperson_mismatch_duplicate_subject_and_unscoped_top_rule_still_fail()
+
+
+class TridPreciseCalendarMembersProof(unittest.TestCase):
+    def test_each_reviewed_candidate_and_calendar_behavior(self):
+        from scripts.check_rdd_coverage import python_candidates
+        from test_trid_released_precise_calendar import ReleasedPreciseCalendarTests
+        path = "compliance_mcp/trid/precise_calendar.py"
+        expected = {
+            ('python_comparison', '0c06205133ea5e6abee4a188a76516a793900dd9ff01dfd9c56a06087bff9bc9'): 1,
+            ('python_comparison', '1002f259ff7baf7d4699de5fdd258132b8511448b27aaa9b1c7eb9c02c5f158d'): 1,
+            ('python_comparison', '11ffcf4827be29a7026834f96ff81b049b6de56715500804bbb0c2d74eb99fec'): 1,
+            ('python_comparison', '13071954c49e589cb7ab232e01f55fad8fff9e3526953dfeaa0f34669e22288a'): 1,
+            ('python_comparison', '1d2203ab9836996df9c1c636e30a25de4a63a7a54e28610099be425ae1bc48ed'): 1,
+            ('python_comparison', '283b691f83653c46435c4618a382e5ce59cdb985a0b280ee2e693d9794be6814'): 1,
+            ('python_comparison', '2d101481237a9de8766a9ec97c86e5d740f73c2fdb2cf8459810bfa51aa747be'): 1,
+            ('python_comparison', '387681ab88aa2439534315e8933b3474d77bf3d99ee4235911400a1d205666c1'): 1,
+            ('python_comparison', '4e27aaa361b411bfa5c3813a526fe170478ca1748956c305e93b6e56f4e53ad1'): 1,
+            ('python_comparison', '4e2c204d686528450d25cbb1955685aa085bb5a486e1fedcdc7c70dd22d9fc48'): 1,
+            ('python_comparison', '5182fb2374140217a49d1dad1ac1fc99b8708a722856aad755c6c3998c296ab9'): 1,
+            ('python_comparison', '5a0333cf956e8ea38cfcdfe235c76a340b1087ae4ffec4320622c8f00a1a01ef'): 1,
+            ('python_comparison', '60fad92c642d7dbef97d2959e04281edcf67c2a007c5c80a2d0fdfa081e42d87'): 1,
+            ('python_comparison', '6ad4c11c63d6b1c534d8305c435d5a3c91d09bf13ec0886c28a9bb9f639966b4'): 2,
+            ('python_comparison', '7140baea56695768414ab169d916a9de91b27cd95204ff663d49ce0e19a32619'): 1,
+            ('python_comparison', 'a0908f7eaa014cfa71f4e0f1f805d04d8ec4b35fb0f8de712bd4b49f61f4822f'): 1,
+            ('python_comparison', 'ab95ad8b282a08340a8946a259d14d57b05c8e69745db382330de8fd7b519102'): 1,
+            ('python_comparison', 'c499923f1e136b614de2a44cf7b0171f5b8810c0d59043669f8c438ca3e3e79e'): 1,
+            ('python_comparison', 'cc7826f60a841f9c1de15d31081cfcd8cd4da1d80b2249a362db0defc5d55573'): 1,
+            ('python_comparison', 'd707a8f1f6d9be6e36c76cb227665b07cfc3d3e1da1e13e31ac38668a9ceaca1'): 1,
+            ('python_comparison', 'dd5d4fb025cd869a0089064f5110252c093f45777506f593530ee3da6f135a90'): 1,
+            ('python_comparison', 'fb752f953acdadba218bcf9d40f679303deb76650ee443cf96fb844145be85f9'): 1,
+            ('python_fallback', '1c8b56a00f178a7c0c0d0965a720a4298f92d69064fe10bc2b3756dc1bf7f443'): 1,
+            ('python_literal', '004fbb3dc9b46367c2c2deeb8b93fb8e57c20115758b6019f79497aac528ac4d'): 1,
+            ('python_literal', '17478dc8ab20b5f1372bcffea24eecdae5f233d1483c2a1bcca592d4542848b4'): 1,
+            ('python_literal', '187673f8eb22c1fc429cd39adedf1cb1160877b51f0253fb49c41d1534e1bf3d'): 1,
+            ('python_literal', '1a3157a6ab26ec45bc8cf7878774027d59b5a5751ef536cda7736b4f8fdad837'): 1,
+            ('python_literal', '24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0'): 3,
+            ('python_literal', '25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a'): 1,
+            ('python_literal', '275d18ec32ad7d241f192b896a42344c63b6872a5d48f3b7e7a657d1e348aa3b'): 1,
+            ('python_literal', '2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b'): 2,
+            ('python_literal', '2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601'): 1,
+            ('python_literal', '30a0924a3360be687d1df9fcbbfdff62c01bc0fd14036ab9076cf7f451568666'): 1,
+            ('python_literal', '35a05fb6ea950b104272bb727e10a7c9955096317feabde5f4fcac14295e9f9e'): 1,
+            ('python_literal', '38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3'): 1,
+            ('python_literal', '403b8c7cfec849d83e6306684146a6754eb475715c05f4ab6ee92f4b9770d2e3'): 1,
+            ('python_literal', '4249940d1aa423ea376e34e3ffa3399dabdd3257a3a160c78ac10ad9a92fa0f8'): 1,
+            ('python_literal', '5de1abdf8d19df7d778067843a4654b4b5bf05407213fcf2a52736540dc573d0'): 1,
+            ('python_literal', '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9'): 8,
+            ('python_literal', '64f26ff0919ac44689930f2f07f444ca22a7be26265c68736d2bdb5f11495ff4'): 1,
+            ('python_literal', '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b'): 8,
+            ('python_literal', '744930b259df60b007f8642b05aa7f2d6ad94bcd95bfe70a47186d06f0f57d9b'): 1,
+            ('python_literal', '8444d1389d5de80c5f0417a867ce7fe87d9af61c1e649abae0bf596cad53d640'): 1,
+            ('python_literal', '86a3d4125c91d4621cfc34f7d2ac1f2fb7df908cae63aef232d0b9e0713171db'): 2,
+            ('python_literal', '97cdabca76704e463253cf979673e1dd6c6816a88bdcb927e13d5f336468f4e2'): 2,
+            ('python_literal', '9c43d16723f8edfa6928ca45110685cdaf59cc6a2407dc290891d8cf67923924'): 1,
+            ('python_literal', '9db962f7b5d6b6eef75b61a160e5d0aa289b28e452992573bcc6ff3d4624ad03'): 1,
+            ('python_literal', 'a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1'): 1,
+            ('python_literal', 'a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae'): 2,
+            ('python_literal', 'aeda63a77ff2f84c5158082feee429dd1d50dd2818c62bfb28883c53448300f1'): 2,
+            ('python_literal', 'b799d4f6c2f56e4c7460ed677ee0bcf32eb24243477050edc07bd56250e33974'): 1,
+            ('python_literal', 'badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59'): 1,
+            ('python_literal', 'c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189'): 2,
+            ('python_literal', 'cb5935d87ff4757894d82d38506c9bc11df4c9ab49e15d1f00e6b17d1a417323'): 1,
+            ('python_literal', 'cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51'): 1,
+            ('python_literal', 'd0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274'): 1,
+            ('python_literal', 'e5146006460d5071c7a3c478c6f10c7ca04b80db26f11e32b65a7ea389497f3c'): 1,
+            ('python_literal', 'e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683'): 1,
+            ('python_literal', 'f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444'): 1,
+            ('python_literal', 'f98ab5b9260d592b8aa2b733e72f0620121964e26f64d525b0f09dfaba9b7dd7'): 1,
+        }
+        observed = python_candidates(path, (ROOT / path).read_text())
+        for (kind, value_hash), count in expected.items():
+            with self.subTest(kind=kind, digest=value_hash):
+                self.assertGreaterEqual(observed[(path, kind, value_hash)], count)
+        ReleasedPreciseCalendarTests.setUpClass()
+        checks = ReleasedPreciseCalendarTests()
+        checks.test_released_holiday_is_not_shifted_to_an_office_closure()
+        checks.test_march_booked_native_timing_records_the_row_that_it_uses()
+        checks.test_cross_year_deadline_uses_both_rows_and_holds_without_a_year()
+        checks.test_authorized_date_change_reaches_the_native_wait()

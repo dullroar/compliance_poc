@@ -1689,3 +1689,72 @@ class FZDSingleBuildingEvidenceProof(unittest.TestCase):
         mismatch = current.review_fzd_current(case, {}, coverage_amount_evidence=self.evidence('2027-03-03'))
         self.assertEqual(mismatch['coverage_amount_review']['reason'], 'case_date_conflict')
         self.assertEqual(mismatch['coverage_amount_review']['legal_coverage'], 'not_evaluated')
+
+class FrozenECOAIncompleteNoticeProof(unittest.TestCase):
+    def test_frozen_ecoa_incomplete_notice_literals(self):
+        import ast, csv, re
+        from scripts.check_rdd_coverage import digest, validate_frozen_cohort_evidence
+        from compliance_common.suite_data import verify_release
+        ledger = json.loads((ROOT/'docs/rdd-evidence/ecoa-frozen-incomplete-literals.json').read_text())['entries']
+        self.assertEqual(len(ledger), 1)
+        identity, entry = next(iter(ledger.items()))
+        manifest = json.loads((ROOT/'suite_data/manifest.json').read_text())
+        self.assertEqual(manifest['core']['native_pins']['compliance'], entry['native_revision'])
+        verify_release(ROOT)
+        tree = ast.parse((ROOT/entry['path']).read_text())
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_incomplete_notices')
+        self.assertEqual(digest(ast.dump(fn, include_attributes=False)), entry['function_ast_sha256'])
+        literals = {(n.lineno-fn.lineno+entry['frozen_function_line'],n.col_offset,digest(n.value))
+                    for n in ast.walk(fn) if isinstance(n,ast.Constant)}
+        with (ROOT/'suite_data/inventory/candidates.csv').open() as f:
+            sites = {r['site_id']:r for r in csv.DictReader(f)}
+        with (ROOT/'suite_data/inventory/regulatory.csv').open() as f:
+            records = list(csv.DictReader(f))
+        group = ('compliance',entry['path'],'python_literal','_incomplete_notices')
+        self.assertEqual(identity,digest(group))
+        selected = [(r,sites[r['site_id']]) for r in records if r['disposition'] in ('unresolved','policy_review')
+                    and tuple(sites[r['site_id']][k] for k in ('repository','path','kind','owner')) == group]
+        self.assertEqual(len(selected),166)
+        self.assertEqual(digest(sorted((r['site_id'],c['value_sha256']) for r,c in selected)),entry['candidate_digest'])
+        for _, candidate in selected:
+            match = re.fullmatch(r'L(\d+):C(\d+)',candidate['locator'])
+            self.assertIsNotNone(match)
+            self.assertIn((int(match[1]),int(match[2]),candidate['value_sha256']),literals)
+        validate_frozen_cohort_evidence(identity,entry,'',True,entry['candidate_digest'])
+        self.assertIn('does not establish legal completeness',entry['basis'])
+
+class FrozenPythonStructuralCohortsProof(unittest.TestCase):
+    def test_frozen_python_structural_only_cohorts(self):
+        import csv
+        from scripts.check_rdd_coverage import digest, python_candidates, structural_python_candidates, validate_frozen_cohort_evidence
+        from compliance_common.suite_data import verify_release
+        ledger = json.loads((ROOT/'docs/rdd-evidence/frozen-python-structural-cohorts.json').read_text())['entries']
+        self.assertEqual(len(ledger),33)
+        manifest = json.loads((ROOT/'suite_data/manifest.json').read_text())
+        verify_release(ROOT)
+        with (ROOT/'suite_data/inventory/candidates.csv').open() as f:
+            sites = {r['site_id']:r for r in csv.DictReader(f)}
+        with (ROOT/'suite_data/inventory/regulatory.csv').open() as f:
+            records = list(csv.DictReader(f))
+        cache = {}; total = 0
+        for identity, entry in ledger.items():
+            path = entry['path']; group = ('compliance',path,entry['kind'],entry['owner'])
+            self.assertEqual(identity,digest(group))
+            self.assertEqual(manifest['core']['native_pins']['compliance'],entry['native_revision'])
+            raw = (ROOT/path).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),entry['source_sha256'])
+            if path not in cache:
+                text = raw.decode('utf-8')
+                cache[path] = (python_candidates(path,text),structural_python_candidates(path,text))
+            actual,structural = cache[path]
+            selected = [(r,sites[r['site_id']]) for r in records if r['disposition'] in ('unresolved','policy_review')
+                        and tuple(sites[r['site_id']][k] for k in ('repository','path','kind','owner')) == group]
+            self.assertEqual(digest(sorted((r['site_id'],c['value_sha256']) for r,c in selected)),entry['candidate_digest'])
+            self.assertEqual(len(selected),len(entry['members']))
+            for _, candidate in selected:
+                key = (path,candidate['kind'],candidate['value_sha256'])
+                self.assertGreater(actual[key],0)
+                self.assertEqual(actual[key],structural[key])
+            validate_frozen_cohort_evidence(identity,entry,'',True,entry['candidate_digest'])
+            total += len(selected)
+        self.assertEqual(total,71)
