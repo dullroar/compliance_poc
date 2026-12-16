@@ -1,6 +1,6 @@
 ---
 id: 13-views
-status: pending
+status: done
 depends_on: [12-engine]
 touches:
   - orchestrator/los_review.py
@@ -15,9 +15,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_review_views && PYTHONPATH=tests python3 -m unittest -v test_review_process && PYTHONPATH=tests python3 scripts/check_wording.py --all
 requirements: [R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex
+claimed_at: "2026-12-16T02:41:36Z"
+evidence: Exact offline view gate passed 4 view tests, 11 real process tests and all 19 wording checks on 3e4a5714. Strict coverage passed.
 ---
 
 # Return only the requested narrative
@@ -48,3 +48,22 @@ full role and domain matrix.
 ### Coverage continuity · 2026-12-15
 
 Because `orchestrator/los_review.py`, `compliance_common/review_views.py`, and `compliance_common/templates/*.py` are scanned by `scripts/check_rdd_coverage.py`, after editing those files refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and any affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "13-views"` and `test: "tests/test_review_views.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 so `15-offline` stays green.
+
+### Verified role views
+
+The sealed v1.1 wire carries the full ordered domain disposition list,
+a separate auditor, bounded role summaries, grounded examiner findings
+and generic officer actions. The local child tests verify the role
+projections, source-backed HPML finding, exact input and output
+commitments, held domains and sanitized invalid requests.
+
+Use `build_report(results, include_directory=True)` for the expandable
+standalone roster. It verifies the sealed directory, honors requested
+subsets and gives a primary authority link, recorded result and
+explicit finding overflow for each included regime. The policy auditor
+appears separately. The existing default report layout and findings
+assembly are preserved.
+
+The exact view, child process and wording gate and strict coverage
+passed on `3e4a5714`. The protected standalone report assembly
+tests also passed during focused verification.
