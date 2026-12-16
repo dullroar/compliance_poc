@@ -5,6 +5,12 @@ depends_on: [14-guides]
 touches:
   - docs/suite.md
   - tests/test_rdd_coverage.py
+  - compliance_common/review.py
+  - compliance_common/review_views.py
+  - compliance_mcp/auditor/march_wire.py
+  - tests/test_review_engine.py
+  - docs/rdd-mapping.csv
+  - docs/rdd-evidence/**
 lane: none
 gate: python3 scripts/import_rdd.py --check && python3 scripts/project_rdd.py --check && python3 scripts/check_rdd_coverage.py --strict && python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --matrix --check && python3 -m builders.build verify-prompts && python3 scripts/check_rdd_docs.py && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py && python3 scripts/check_rdd_issues.py
 requirements: [R4]
@@ -158,3 +164,12 @@ assertion and verify its timestamp explicitly.
 Install the exact MCP lock from available local package artifacts in an
 isolated test environment. Verify every lock version before running the
 header gate and serial suite with the network namespace isolated.
+
+### Preserve the protected dispatch proof
+
+The first integrated serial run found exact candidate-count regressions.
+Both booked and decision auditors use the same input preparation. Place
+that shared behavior with the existing March auditor routes and retain
+the dispatch checks, evaluator outcomes and protected test assertions.
+Refresh the applicable 12-engine and 13-views receipts, then rerun the
+exact acceptance commands against the repaired revision.
