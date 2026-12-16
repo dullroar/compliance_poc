@@ -11,6 +11,7 @@ touches:
   - scripts/check_rdd_issues.py
   - scripts/AGENTS.md
   - specs/regimes/issues/*.md
+  - specs/regimes/fzd.md
   - tests/test_rdd_issues.py
   - compliance_mcp/ecoa/current.py
   - tests/test_ecoa_current_reader.py
@@ -72,3 +73,12 @@ their reader boundaries.
 
 Refresh the audited candidate receipts for the native source changes. Preserve
 the frozen issue records, exact gates and offline execution controls.
+
+### Verified FZD-020 specification alignment · 2026-12-15
+
+Align the FZD S-1 mapping prose with the native distinction already
+supported by the pinned servicer notice authority. With SFHA established
+and insurance availability unknown, a recorded failed FEMA servicer notice
+remains a failure. An unrecorded notice stays undetermined. Add the
+reproducible issue proof and refresh the FZD specification receipt. Keep
+the native evaluator, authority quotations and exact header gate unchanged.
