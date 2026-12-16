@@ -1,0 +1,644 @@
+{
+  "basis": "Exact flood amount reconstruction members introduced during step 11; source contexts reviewed with amount comparison, separate building and pledged contents, missing facts and source-window tests. Insurance and case facts remain attested; legal applicability and policy validity remain separate.",
+  "members": [
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "0015da32997566521de7bb7d97ac62b599d2fbc46a25611b834f8f1641bc86fa",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: balance <= 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "0b3f3eefa433d28534691710649d712fbb47fbd4eac8898ba83f83736b95e59e",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: building <= 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "0cfa13c7ea5a5dd4b6e5dc6d5cb461a73bf5f53f2c0ac999f68d0ababf2a9add",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: det.get(\"standard_form_used\") is True",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1d3d54339e1ff4c125e8fffa15636753648e90517ac8cc0535e295fa18cf3765",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: determined > transaction",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "3d4ee6bf6b416035a3218cc23655482ee721e6e65cf4bca53db12a43039ee255",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: sfha.get(\"flood_insurance_available\") is True",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "4ea6b2ef005d3a5a345caf09e7bfd56d867a951642abe2de230f1aedb7c31171",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: building_max <= 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "52c22c44be036b362a5ba08ca9afb1dd244acdd728a43aac5dc105c63e839f2a",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: number < 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5b3a5e380d84e0f8ce5617c82fc62429a614cb34082b26335446bde8a88da537",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: det.get(\"completed\") is True",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5e2b28a7c2d912b2a060ea7ad25fda3ddb702211f31265ee41dc2513bce99c60",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: building > building_max",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "6e130db2d677e86c376addb7a3e3a9f1ba345211f5b258aa09690fe2b4220662",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: contents > contents_max",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7764393e28deef3fde2678c23e3ce78ade59aafd5d925368b6374affde06fd84",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: start <= transaction <= end",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7ab7fe9d19c904439f9afc3ab9c4c2aaa54d014ccf4d01210f3380da0d27c66d",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: ins.get(\"type\") == \"nfip\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "853891ed0403923b21aa1efd06263c87d273c63de1d09949ba5725841cf814f6",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: contents <= 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "9e4710aa16287be854efc84cb96bb61fd412a8616c5aca3000358d3000275644",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: sfha.get(\"in_sfha\") is True",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a1e97806f3d527bf094f83b8c0ae901b523578cf1f5670f3a42611c643fb28e6",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: number != number.quantize(Decimal(\"0.01\"))",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a2bb52676dad5abf245f455d2b0d198b6538b43c6c6030d0ce9ff562e6bc95b5",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: collateral.get(\"structure\") in (\"building\", \"mobile_home\")",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "aa8c51a097aec90303c60952489cbc14d2b0f4847f77b00e25c9d243d27b114b",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: collateral.get(\"personal_property\") is True",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "aef8c546b5e14f39f88535d406e6caea962a1a87b91812a8c1a986a1858573f5",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: threshold_record(_pack().files[\"thresholds\"], transaction) is None",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "bb839cab3d5c321a1651c2ff8a224272bcd7016e9db8f8f797ab8580f9c451d3",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: ins.get(\"in_force\") is True",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ea7046b39f78f9f05aae8fe8afef617783877a22673bfb644034a8a19261e249",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: building + contents >= threshold",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_comparison",
+      "candidate_digest": "fad823027ac2348ae2cf81a9074b8beb3aab36b26b328c0420691bfdd3ed7f2b",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: contents_max <= 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "00b358fe0f2cd0c9b3af6e02ecdc92d5a114262afedb1665f901c454037ebc17",
+      "count": 2,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.coverage_amount\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "00c9c1f12216e13de8f485858db97d5f3ef940aeec3a79ff2bdecc253f498c22",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"personal_property_coverage_amount\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "01a47ad6f54baa96e015192dc373217019c7132b7cbb4d616eeb51c0a2f04e9a",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.type\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "02e3c9d9e7e614a9e6b0796afbb8d588fb7bec1302b5e606cfe811de30675f53",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"sfha.in_sfha\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "0afc75935d8f29003564553e23ae9809bb1e19451a1810d18a56273d89112b67",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"structure\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "0c7296e59c1a72fe2c3b1d9baa838c5699db2b3fe9410d7be20fa882cd169002",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"amount_met\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "0df00b7496da3d1ea3288623e33aebfa52f831a61dfe4e9317bb93c8d9b192ae",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"coverage_amount\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "0e371801a3883349bec59aba4a7e3c8c11a1e2f8ffacb4d22e8850209fe3b21b",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"determination.date\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "0e70cabe76339a2f5b75e7ad55c02e2eb7df1711c5145e3d9ef5c71023aedea5",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"coverage_exceeds_recorded_category_maximum\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "14367acec27b756086b02ed1896fe68624524040ab4bdcb4229ff05bb144f517",
+      "count": 2,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.max_available_coverage\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "1c7e6d8a682327371d353b1e68b9b07754659d9aca3bf1cdce7998ffbb775dd8",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"flood_insurance_available\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "1fc58b1f28b6ea289d4f367e54244226d7a779f2723b61adb157b37ae7614a38",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"amount_shortfall\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "220f7ba5d222bea53760c84b1fa196b571709969744420f1db435fe09b438470",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"personal_property_max_available_coverage\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "227f2e152e58a184c03265f9a2f346911e517342e05ec4f677152854232baa2d",
+      "count": 2,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.personal_property_coverage_amount\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "2700c0a2874045ff97372b04b9d7863eddd2f0969980a9d7cd542c44bbdf84a0",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"in_sfha\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "397bf1a2f0adfc07bc55ea25e82850557d5f44da0596c7e2539340ed4d4b49ca",
+      "count": 2,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.personal_property_max_available_coverage\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "3f24f7d06089475d649e6f56e7dd82aae27834d8219512c75d75bbec3d13706a",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.policy_period\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "4f4d62ecd004290d36c5ada85474c680fc40cc4f78b0af5635279253ad9af76e",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"max_available_coverage\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "5104da6454176151fa63768e3f6c9b50cae6bc5c4ef009aa7a22cdd14c2ee3ff",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"effective_date\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 6,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: 0",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "602413216ca051b342f0e431a5bcc6b858f49f61b73fc8864e5eb4d768bd8409",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"determination.standard_form_used\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "60bfe087e18005789fb430734d0967a4548bff906b2a08380a5dc8bab3cf4e4c",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"collateral.structure\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "636622f1876a410b0402eaf1aff333130e71a70e00125dff3307b00eacadb170",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance.in_force\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "63d6aeecdac2f6215955c1eaca982fb28245cc8adc4a47f042644d7792179851",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"collateral\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "66357187db169cbb60fe9c331ece0346cb650d5ddcdc7c2d0da853c9beb1b275",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"standard_form_used\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "6d759f8c2fc28d0a361935a3729383dbeefc6524993d130376c85a2129cb7950",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"0.01\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "6ee0197724c996fccd8f960ef03d1ebbb6c60cfbf0dfa49cb803b8f9639091e7",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "7093fda846e50b267da144f7b3683ee1dd8838506939f6052b7370dd01fa2ad0",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"completed\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "70fcebe2807170ac7ce123222e2461f2fc68ccd204c58132a671a2c4a12560c1",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"mobile_home\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "7b014fd6f197cb13d2c005b8b2c5e9a15d69bcf3002380b1965e6a793b8ef093",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"positive_separate_amounts\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "88b734aade662d686632abe45fbebfd0772f6cd6c5c685411907e3e4e1240e24",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"sfha.flood_insurance_available\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "8a5baee2e45538bc52e46ead6c0f237282de6bccd26811477a2596f31c931839",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"thresholds\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "97f7dd246aa3e53932897610e3cd01475f3ae2c30f21699b7f9b5de68419338f",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"sfha\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "a82a080b2931e379f4e36521c5ecc9593f2f31ec0f69d4500c2b73f31f053bb1",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"in_force\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "a91f3221b0bccb03226c2555ed7a7368d19841cadbf1988e2475bffc22ceeda1",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"transaction_date\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "abf04728d2990f8bb8bad074bf0f1aa5ffcdf091ab4caae4a47934355cedaca4",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"canonical FZD input\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "aebef0396f4b69e01e1c648f293fad64e64ad06f6f9c2a1c71a86e14c43a7792",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"collateral.personal_property\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "b6f4be53319ba6cc6c956d89a54e5ed9e0868b58c6e0a917c70592c6561a2d3c",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"nfip\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "b9c6486d0a92bdde3aa5f483a11609fa6a0977f8baf6236dca3714330ee98564",
+      "count": 3,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"loan_balance\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "bf3d2be90581753b27aa56c45b4262605e4fec2d96163943b139e3afd74c297f",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"amount comparison only; policy validity and legal applicability remain separate\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "d0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"type\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "e3313a73e97cbf065c477580dc872eaf5a6d59b78cf8f8800f588fe228bb22ca",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"determination\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "e590b2dcaa7f4ce7b7e11f30cf0b5d0ebbd86a14eca3d9a63c6b1b39a621d340",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"personal_property\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "e9a1b6946539eafb0979c6151fc2848d28154453cac162b73845b2a28144c7b4",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"date\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "ea12b3f96e43d706a9e56c55a8cffd923bb343893236425c0361e77cd8fcaecb",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"determination.completed\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "eac12c3db05bdefddb5a6d9467d64a5f8c022c05da48850b20d5923594cf004e",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"expiration_date\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "f5482bfd5d99c51dc2759159009f4900e37f4f3590b2da22a93b6a5968939282",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"transaction_date.outside_pack_window\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "f8a229f89873dd14af16556ac4337782e4b602c9db0da0dfc3297a25481c957b",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"insurance_or_determination_date\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "fcd86ac6b458c22662f923d21c3e8ae570dee43713fdaedc2a1e3ba47f95992b",
+      "count": 3,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"held\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    },
+    {
+      "path": "compliance_mcp/fzd/amounts.py",
+      "kind": "python_literal",
+      "candidate_digest": "ff7055e74fca93c10668e94bba14beff3477e9838e1ce53c50830d8185fda3d0",
+      "count": 1,
+      "source": "compliance_mcp/fzd/amounts.py",
+      "role": "reconstruct_amount: \"building\"",
+      "basis": "Reviewed source context and bounded amount met, one-cent shortfall, missing facts and source-window hold tests. Insurance and case facts are attested; policy validity and legal applicability remain separate."
+    }
+  ]
+}

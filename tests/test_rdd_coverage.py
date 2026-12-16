@@ -3149,3 +3149,170 @@ class TridPreciseCalendarMembersProof(unittest.TestCase):
         checks.test_march_booked_native_timing_records_the_row_that_it_uses()
         checks.test_cross_year_deadline_uses_both_rows_and_holds_without_a_year()
         checks.test_authorized_date_change_reaches_the_native_wait()
+
+class FloodAmountAndAdoptionReceiptTests(unittest.TestCase):
+    def test_flood_amount_recorded_facts(self):
+        from decimal import Decimal
+        from compliance_mcp.fzd import amounts
+        from test_fzd_amount_reconstruction import example
+        reviewed = (
+            '0015da32997566521de7bb7d97ac62b599d2fbc46a25611b834f8f1641bc86fa',
+            '0b3f3eefa433d28534691710649d712fbb47fbd4eac8898ba83f83736b95e59e',
+            '0cfa13c7ea5a5dd4b6e5dc6d5cb461a73bf5f53f2c0ac999f68d0ababf2a9add',
+            '1d3d54339e1ff4c125e8fffa15636753648e90517ac8cc0535e295fa18cf3765',
+            '3d4ee6bf6b416035a3218cc23655482ee721e6e65cf4bca53db12a43039ee255',
+            '4ea6b2ef005d3a5a345caf09e7bfd56d867a951642abe2de230f1aedb7c31171',
+            '52c22c44be036b362a5ba08ca9afb1dd244acdd728a43aac5dc105c63e839f2a',
+            '5b3a5e380d84e0f8ce5617c82fc62429a614cb34082b26335446bde8a88da537',
+            '5e2b28a7c2d912b2a060ea7ad25fda3ddb702211f31265ee41dc2513bce99c60',
+            '6e130db2d677e86c376addb7a3e3a9f1ba345211f5b258aa09690fe2b4220662',
+            '7764393e28deef3fde2678c23e3ce78ade59aafd5d925368b6374affde06fd84',
+            '7ab7fe9d19c904439f9afc3ab9c4c2aaa54d014ccf4d01210f3380da0d27c66d',
+            '853891ed0403923b21aa1efd06263c87d273c63de1d09949ba5725841cf814f6',
+            '9e4710aa16287be854efc84cb96bb61fd412a8616c5aca3000358d3000275644',
+            'a1e97806f3d527bf094f83b8c0ae901b523578cf1f5670f3a42611c643fb28e6',
+            'a2bb52676dad5abf245f455d2b0d198b6538b43c6c6030d0ce9ff562e6bc95b5',
+            'aa8c51a097aec90303c60952489cbc14d2b0f4847f77b00e25c9d243d27b114b',
+            'aef8c546b5e14f39f88535d406e6caea962a1a87b91812a8c1a986a1858573f5',
+            'bb839cab3d5c321a1651c2ff8a224272bcd7016e9db8f8f797ab8580f9c451d3',
+            'ea7046b39f78f9f05aae8fe8afef617783877a22673bfb644034a8a19261e249',
+            'fad823027ac2348ae2cf81a9074b8beb3aab36b26b328c0420691bfdd3ed7f2b',
+            '00b358fe0f2cd0c9b3af6e02ecdc92d5a114262afedb1665f901c454037ebc17',
+            '00c9c1f12216e13de8f485858db97d5f3ef940aeec3a79ff2bdecc253f498c22',
+            '01a47ad6f54baa96e015192dc373217019c7132b7cbb4d616eeb51c0a2f04e9a',
+            '02e3c9d9e7e614a9e6b0796afbb8d588fb7bec1302b5e606cfe811de30675f53',
+            '0afc75935d8f29003564553e23ae9809bb1e19451a1810d18a56273d89112b67',
+            '0c7296e59c1a72fe2c3b1d9baa838c5699db2b3fe9410d7be20fa882cd169002',
+            '0df00b7496da3d1ea3288623e33aebfa52f831a61dfe4e9317bb93c8d9b192ae',
+            '0e371801a3883349bec59aba4a7e3c8c11a1e2f8ffacb4d22e8850209fe3b21b',
+            '0e70cabe76339a2f5b75e7ad55c02e2eb7df1711c5145e3d9ef5c71023aedea5',
+            '14367acec27b756086b02ed1896fe68624524040ab4bdcb4229ff05bb144f517',
+            '1c7e6d8a682327371d353b1e68b9b07754659d9aca3bf1cdce7998ffbb775dd8',
+            '1fc58b1f28b6ea289d4f367e54244226d7a779f2723b61adb157b37ae7614a38',
+            '220f7ba5d222bea53760c84b1fa196b571709969744420f1db435fe09b438470',
+            '227f2e152e58a184c03265f9a2f346911e517342e05ec4f677152854232baa2d',
+            '2700c0a2874045ff97372b04b9d7863eddd2f0969980a9d7cd542c44bbdf84a0',
+            '397bf1a2f0adfc07bc55ea25e82850557d5f44da0596c7e2539340ed4d4b49ca',
+            '3f24f7d06089475d649e6f56e7dd82aae27834d8219512c75d75bbec3d13706a',
+            '4f4d62ecd004290d36c5ada85474c680fc40cc4f78b0af5635279253ad9af76e',
+            '5104da6454176151fa63768e3f6c9b50cae6bc5c4ef009aa7a22cdd14c2ee3ff',
+            '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9',
+            '602413216ca051b342f0e431a5bcc6b858f49f61b73fc8864e5eb4d768bd8409',
+            '60bfe087e18005789fb430734d0967a4548bff906b2a08380a5dc8bab3cf4e4c',
+            '636622f1876a410b0402eaf1aff333130e71a70e00125dff3307b00eacadb170',
+            '63d6aeecdac2f6215955c1eaca982fb28245cc8adc4a47f042644d7792179851',
+            '66357187db169cbb60fe9c331ece0346cb650d5ddcdc7c2d0da853c9beb1b275',
+            '6d759f8c2fc28d0a361935a3729383dbeefc6524993d130376c85a2129cb7950',
+            '6ee0197724c996fccd8f960ef03d1ebbb6c60cfbf0dfa49cb803b8f9639091e7',
+            '7093fda846e50b267da144f7b3683ee1dd8838506939f6052b7370dd01fa2ad0',
+            '70fcebe2807170ac7ce123222e2461f2fc68ccd204c58132a671a2c4a12560c1',
+            '7b014fd6f197cb13d2c005b8b2c5e9a15d69bcf3002380b1965e6a793b8ef093',
+            '88b734aade662d686632abe45fbebfd0772f6cd6c5c685411907e3e4e1240e24',
+            '8a5baee2e45538bc52e46ead6c0f237282de6bccd26811477a2596f31c931839',
+            '97f7dd246aa3e53932897610e3cd01475f3ae2c30f21699b7f9b5de68419338f',
+            'a82a080b2931e379f4e36521c5ecc9593f2f31ec0f69d4500c2b73f31f053bb1',
+            'a91f3221b0bccb03226c2555ed7a7368d19841cadbf1988e2475bffc22ceeda1',
+            'abf04728d2990f8bb8bad074bf0f1aa5ffcdf091ab4caae4a47934355cedaca4',
+            'aebef0396f4b69e01e1c648f293fad64e64ad06f6f9c2a1c71a86e14c43a7792',
+            'b6f4be53319ba6cc6c956d89a54e5ed9e0868b58c6e0a917c70592c6561a2d3c',
+            'b9c6486d0a92bdde3aa5f483a11609fa6a0977f8baf6236dca3714330ee98564',
+            'bf3d2be90581753b27aa56c45b4262605e4fec2d96163943b139e3afd74c297f',
+            'd0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274',
+            'e3313a73e97cbf065c477580dc872eaf5a6d59b78cf8f8800f588fe228bb22ca',
+            'e590b2dcaa7f4ce7b7e11f30cf0b5d0ebbd86a14eca3d9a63c6b1b39a621d340',
+            'e9a1b6946539eafb0979c6151fc2848d28154453cac162b73845b2a28144c7b4',
+            'ea12b3f96e43d706a9e56c55a8cffd923bb343893236425c0361e77cd8fcaecb',
+            'eac12c3db05bdefddb5a6d9467d64a5f8c022c05da48850b20d5923594cf004e',
+            'f5482bfd5d99c51dc2759159009f4900e37f4f3590b2da22a93b6a5968939282',
+            'f8a229f89873dd14af16556ac4337782e4b602c9db0da0dfc3297a25481c957b',
+            'fcd86ac6b458c22662f923d21c3e8ae570dee43713fdaedc2a1e3ba47f95992b',
+            'ff7055e74fca93c10668e94bba14beff3477e9838e1ce53c50830d8185fda3d0',
+        )
+        self.assertEqual(len(set(reviewed)), 71)
+        self.assertTrue(amounts.__file__.endswith('compliance_mcp/fzd/amounts.py'))
+        case = example()
+        self.assertEqual(amounts.reconstruct_amount(case)['state'], 'amount_met')
+        case['insurance']['personal_property_coverage_amount'] = Decimal('49999.99')
+        self.assertEqual(amounts.reconstruct_amount(case)['state'], 'amount_shortfall')
+        del case['insurance']['max_available_coverage']
+        self.assertEqual(amounts.reconstruct_amount(case)['state'], 'held')
+
+    def test_adoption_date_scoped_record(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from compliance_mcp.hvcre import current_adoption
+        reviewed = (
+            '03a9561a92a9532096279aacd5ff20e7e23a5e03828a1f7cf6c9637de0fffa52',
+            '041595a4b06dc5710c2d111087d832bf6eb596c0bcd1871e21500a11ca8586c3',
+            '047a1454ebe0f8e041273050611c6b01770dbacaf3397eca4bb77425576aa5fc',
+            '07b76463e3cd62a904009676f0631c82eb52f29067e49338890344e4bb0030bb',
+            '2d101481237a9de8766a9ec97c86e5d740f73c2fdb2cf8459810bfa51aa747be',
+            '31f53fcafe2b242a76a9305a6950ae4015261ef487cc8740015753f53e313c5c',
+            '43de7af76ca3ee11211e45366ddb3821b86b3185765b2c03641ba7d1385d421b',
+            '4760141cb53c60e02d64bfb1a6db3d32210471a3b5ee9f5d993ff0c86159e2dc',
+            '55351072df5ad0d62bb99d53188817f1bacda4985aa6ff8352fc1ab19646514b',
+            '6b7d8d2b5ec99e92f78571ba1b337b2595c46fc6dfcd68d335ccb663c3b828aa',
+            '6f73485e694f96dfcbebd6a0f54eafb659504a8c276fb86a4c911e3ffa7d28ce',
+            '7e129a996730b56ce62951f3823bb3aef831be3f64f490745f0441c0319e1b56',
+            '7ee2654befb34bff9c2bd119a00464d68c76a00e4823efec1f193ac2be5ca198',
+            '8703cd0bfe0374af493b500454df4899f0b35349cc7d49862f10af0284ab40df',
+            '946bc7083ed10b23ed4ac3dfc997cd66ab119108c980c8ac3b17cc1056c30535',
+            '9c144e75db06b749c9be76cb796af39fe0f23509cee9445a12ecc1b9b4bc3aa1',
+            'af72e28d2282dfb8cdfb6fb0f2c2c6bc4bf2ba3ffd823238c1a3323b83e53336',
+            'cec2080c683e999457298c7f3a7256b73f0fa24cc287ab5dbe3436f363a8b43d',
+            'd84614bf7508fa3d37bd07f277f6662a06e30ae191a09faa797e221ba56db795',
+            'f7123a1cbb0e16128ba07a03cca43b4671818786d1d1b6610e96f0b8f84ff91d',
+            'ff65d97a479fe7529e93bcb3c37d9fe73d319ce84e32471ca152bc71e540dfe5',
+            '066cd36d1714c1c28030fabe1366e280c439d444a5ea5816799eff346a0cc324',
+            '544c7deafd223d1474cc26471e410e95264d93be7d53fdefc27e7d41c00cb284',
+            '1a3157a6ab26ec45bc8cf7878774027d59b5a5751ef536cda7736b4f8fdad837',
+            '1bdf2d696bdabcbf147badd8e9a6459de65aeae09e779d16d89095d35db772ae',
+            '1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75',
+            '1e1d0f251d3a76fa2b1bfc81164078572623403887db02988b504b0492e9f076',
+            '24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0',
+            '25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a',
+            '2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b',
+            '2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601',
+            '30a0924a3360be687d1df9fcbbfdff62c01bc0fd14036ab9076cf7f451568666',
+            '38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3',
+            '403b8c7cfec849d83e6306684146a6754eb475715c05f4ab6ee92f4b9770d2e3',
+            '5ad934a2525d8aac906f008e901bb36bcc6f0c44cf98b047c816be7a3852e54a',
+            '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9',
+            '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
+            '6f84385a5a80b3e569a278b71644693873914cdbd23ff157419d34b380347ca2',
+            '71accc39fcd099cb78242245aad34f6300371adc44314f5a8c53de71776762c9',
+            '86a3d4125c91d4621cfc34f7d2ac1f2fb7df908cae63aef232d0b9e0713171db',
+            '8b3342674e7c18d479ee832ad030ae8da64b6c2accb0d661bd422baf99e5bb9f',
+            '92a3f522c89ee24b0e2812a44bc2279a525bbf70c6dd745cd014d74c97e840c2',
+            '97cdabca76704e463253cf979673e1dd6c6816a88bdcb927e13d5f336468f4e2',
+            '9db962f7b5d6b6eef75b61a160e5d0aa289b28e452992573bcc6ff3d4624ad03',
+            'a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1',
+            'a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae',
+            'aeda63a77ff2f84c5158082feee429dd1d50dd2818c62bfb28883c53448300f1',
+            'b799d4f6c2f56e4c7460ed677ee0bcf32eb24243477050edc07bd56250e33974',
+            'badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59',
+            'c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189',
+            'cb5935d87ff4757894d82d38506c9bc11df4c9ab49e15d1f00e6b17d1a417323',
+            'cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51',
+            'd0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274',
+            'd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35',
+            'de6b1ed10bd15eb9819c6856106bbb05c453861e4bac5ce5f56c96323b79910c',
+            'f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444',
+            'f98ab5b9260d592b8aa2b733e72f0620121964e26f64d525b0f09dfaba9b7dd7',
+            'fa0831fb377bfbabb77d5bd8f5beb41024ae4ac2fea9847f8b1e0b71e16c6a85',
+            'fb5f4fc74d7f517214a72b03d820a97490d75139e6d8bbb3bd418a19ef54b341',
+            'fc9ce82f0c5b1015bb4b39db0dd09fc216eafa394aab161a5f8e32b7f42bd490',
+        )
+        self.assertEqual(len(set(reviewed)), 60)
+        self.assertTrue(current_adoption.__file__.endswith('compliance_mcp/hvcre/current_adoption.py'))
+        self.assertEqual(current_adoption.review_adoption_date('2027-03-03')['adoption_result'], 'applies')
+        lock, setting = current_adoption.release_adoption_setting()
+        changed = deepcopy(setting)
+        changed['rows'][0]['value'] = '2026-02-01'
+        with patch.object(current_adoption, 'release_adoption_setting', return_value=(lock, changed)):
+            result = current_adoption.review_adoption_date('2026-01-15', False)
+            self.assertEqual(result['adoption_result'], 'does_not_apply')
+            self.assertEqual(result['hvcre_classification'], 'not_evaluated')
+            self.assertEqual(current_adoption.review_adoption_date('2026-01-15', True, '2026-02-01')['adoption_result'], 'applies')
+            changed['rows'].clear()
+            self.assertIsNone(current_adoption.review_adoption_date('2027-03-03'))
