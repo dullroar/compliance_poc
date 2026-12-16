@@ -516,5 +516,105 @@
     "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
     "counsel_review_required_before_production": true,
     "remaining_scope": "Verify field-specific FIG edits and distinguish institution-imposed upper bounds."
+  },
+  "ELIG-003": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "Agricultural land is pinned and the native evaluator consumes a recorded land fact; separate agricultural products, purpose, aquatic products and regular-production definitions remain unpinned.",
+    "authority": "12 CFR 619.9025",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-619.9025",
+    "native_scope": "specs/regimes/issues/elig.md:29",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Establish the missing term sources and case facts before production."
+  },
+  "ELIG-009": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The case records section 1.7(a) status and holds a home relying on section 8.0; the referenced Act text is not pinned.",
+    "authority": "12 CFR 613.3020(c), 613.3030(a)(4)(i)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-613.3020",
+    "native_scope": "specs/regimes/issues/elig.md:114",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Obtain and review the Act sources; do not infer the recorded facts."
+  },
+  "ELIG-014": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The current population continuity window is tested; the publication date in the historical pack does not establish every provision effective date.",
+    "authority": "12 CFR 613.3000, 613.3010",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-613.3010",
+    "native_scope": "specs/regimes/issues/elig.md:248",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Verify the historical effective dates independently before production."
+  },
+  "LLIM-006": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The native rule follows the paragraph text for a guarantee and separately records commingling; Table 1 and economic-survival interpretation require counsel.",
+    "authority": "12 CFR 614.4359(a), (c)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-614.4359",
+    "native_scope": "specs/regimes/issues/llim.md:173",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Resolve the table/text interpretation and verify commingling facts; no unrelated liability exclusion is assumed."
+  },
+  "MLA-013": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The federal preemption reader holds without the relevant state-law source; it does not decide a state-law comparison.",
+    "authority": "32 CFR 232.7; 10 USC 987(d)",
+    "authority_url": "https://www.ecfr.gov/current/title-32/section-232.7",
+    "native_scope": "specs/regimes/issues/mla.md:184",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Obtain applicable state law and counsel comparison before reliance."
+  },
+  "TERR-009": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The native rule uses financed operations under a more restrictive interpretation; the difference from borrower-wide operations remains a legal interpretation.",
+    "authority": "12 CFR 614.4070(c)(1)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-614.4070",
+    "native_scope": "specs/regimes/issues/terr.md:135",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Counsel must resolve interpretation and the borrower and financed-operation facts."
+  },
+  "VMI-009": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The rule holds a claimed excluded-transaction permission because the institutional conditions are not evaluated by the native case.",
+    "authority": "12 CFR 1002.5(a)(4)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-1002.5",
+    "native_scope": "specs/regimes/issues/vmi.md:149",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Verify institutional conditions and legal permission; missing facts are not a pass."
+  },
+  "BRR-007": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "Native tests apply the adverse-decision rule to recorded denial and reduced amount without a completeness date; the separate non-amount terms and incomplete-application interpretation require counsel.",
+    "authority": "12 CFR 617.7000",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-617.7000",
+    "native_scope": "specs/regimes/issues/brr.md:114",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Do not infer an adverse decision on unmodeled terms or a completed application."
+  },
+  "BRR-017": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The native case records recipients of an original or copy but does not distinguish a designated original recipient. The named synthetic fields are rejected by native validation.",
+    "authority": "12 CFR 617.7300",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-617.7300",
+    "native_scope": "specs/regimes/issues/brr.md:253",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Obtain actual designated-recipient and original/copy evidence separately; no delivery is assumed."
+  },
+  "FZD-004": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The native case accepts recorded compliant private coverage and checks its conditions and amount. It cannot observe a refused offer; the named synthetic refusal field is rejected.",
+    "authority": "12 CFR 614.4930(c)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-614.4930",
+    "native_scope": "specs/regimes/issues/fzd.md:106",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Mandatory acceptance of an offered or refused policy remains off-file; no compliance with that duty is claimed."
   }
 }

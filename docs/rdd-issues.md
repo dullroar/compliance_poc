@@ -2,10 +2,10 @@
 
 The Foundation issue JSON preserves 323 frozen seeds and their original rationale.
 The live CSV adds evidence candidates, residuals, next proof and counsel flags.
-181 seeds have scoped behavior evidence and retain their
+162 seeds have scoped behavior evidence and retain their
 separate residual questions. 75 decisions have scoped implemented
-policy evidence with residuals. 49 issues are deferred legal
-boundaries with counsel review required, and 2 have scoped
+policy evidence with residuals. 59 issues are deferred legal
+boundaries with counsel review required, and 11 have scoped
 reconciled authority evidence. 5 institution or servicing
 boundaries have native scope and schema evidence. 6 trace groups
 account for pinned LOS pointers; 3 have partial trace proof.
@@ -38,22 +38,22 @@ All policy implementations and behavior proofs remain bounded by each row's resi
 
 | Domain | Baseline open | Baseline deferred | Policy | Scoped behavior | Legal boundary | Authority | Excluded | Trace | Partial trace | Wire |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| atr | 15 | 12 | 6 | 14 | 7 | 0 | 0 | 0 | 0 | 0 |
+| atr | 15 | 12 | 6 | 13 | 7 | 1 | 0 | 0 | 0 | 0 |
 | auditor | 14 | 1 | 9 | 5 | 0 | 0 | 0 | 0 | 1 | 0 |
-| brr | 8 | 13 | 6 | 10 | 3 | 2 | 0 | 0 | 0 | 0 |
+| brr | 8 | 13 | 6 | 8 | 5 | 2 | 0 | 0 | 0 | 0 |
 | cev | 12 | 6 | 3 | 10 | 5 | 0 | 0 | 0 | 0 | 0 |
 | ecoa | 16 | 10 | 6 | 13 | 6 | 0 | 0 | 1 | 0 | 0 |
-| elig | 7 | 9 | 3 | 11 | 0 | 0 | 1 | 0 | 0 | 1 |
-| esign | 12 | 4 | 3 | 12 | 1 | 0 | 0 | 0 | 0 | 0 |
-| fcra | 4 | 9 | 3 | 3 | 6 | 0 | 0 | 1 | 0 | 0 |
-| fzd | 10 | 10 | 4 | 13 | 1 | 0 | 0 | 1 | 1 | 0 |
-| hmda | 1 | 15 | 5 | 8 | 1 | 0 | 0 | 1 | 0 | 1 |
+| elig | 7 | 9 | 3 | 8 | 3 | 0 | 1 | 0 | 0 | 1 |
+| esign | 12 | 4 | 3 | 11 | 1 | 1 | 0 | 0 | 0 | 0 |
+| fcra | 4 | 9 | 3 | 2 | 6 | 1 | 0 | 1 | 0 | 0 |
+| fzd | 10 | 10 | 4 | 12 | 2 | 0 | 0 | 1 | 1 | 0 |
+| hmda | 1 | 15 | 5 | 5 | 1 | 3 | 0 | 1 | 0 | 1 |
 | hpml | 4 | 12 | 3 | 8 | 3 | 0 | 1 | 1 | 0 | 0 |
 | hvcre | 11 | 0 | 1 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
-| llim | 2 | 4 | 2 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| mla | 13 | 10 | 2 | 15 | 6 | 0 | 0 | 0 | 0 | 0 |
-| respa | 7 | 6 | 0 | 10 | 2 | 0 | 1 | 0 | 0 | 0 |
-| terr | 3 | 13 | 6 | 7 | 2 | 0 | 1 | 0 | 0 | 0 |
+| llim | 2 | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| mla | 13 | 10 | 2 | 13 | 7 | 1 | 0 | 0 | 0 | 0 |
+| respa | 7 | 6 | 0 | 9 | 2 | 1 | 1 | 0 | 0 | 0 |
+| terr | 3 | 13 | 6 | 5 | 3 | 1 | 1 | 0 | 0 | 0 |
 | trid | 13 | 9 | 2 | 15 | 3 | 0 | 0 | 1 | 1 | 0 |
-| vmi | 9 | 5 | 3 | 9 | 2 | 0 | 0 | 0 | 0 | 0 |
+| vmi | 9 | 5 | 3 | 8 | 3 | 0 | 0 | 0 | 0 | 0 |
 | ybs | 12 | 2 | 8 | 5 | 0 | 0 | 1 | 0 | 0 | 0 |

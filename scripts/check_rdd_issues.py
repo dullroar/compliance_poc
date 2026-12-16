@@ -65,7 +65,7 @@ def check_document(root):
     with (root / "docs/rdd-mapping.csv").open(newline="", encoding="utf-8") as stream:
         settings = {r["id"]: r for r in csv.DictReader(stream) if r["type"] == "setting"}
     legal_boundaries = json.loads((root / "docs/rdd-evidence/issue-legal-boundaries-11a.json").read_text())
-    if set(legal_boundaries) != {"ATR-015", "ATR-026", "CEV-003", "CEV-004", "FCRA-008", "HPML-008", "TRID-005", "FZD-016", "FCRA-003", "FCRA-004", "FCRA-006", "ATR-006", "ATR-007", "ATR-016", "CEV-002", "MLA-011", "MLA-014", "TERR-011", "TERR-015", 'BRR-001', 'BRR-012', 'HPML-016', 'MLA-019', "CEV-008", "ECOA-010", "FCRA-007", "ECOA-002", "ECOA-007", 'BRR-021', 'TRID-006', 'VMI-011', 'VMI-014', 'HMDA-012', "ESIGN-012", "FCRA-002", 'ATR-001', 'ATR-008', 'HPML-006', 'LLIM-003', 'ECOA-011', 'ECOA-012', 'ECOA-013', 'CEV-005', 'MLA-001', 'MLA-003', 'MLA-004', 'RESPA-001', 'RESPA-003', 'TRID-018'}:
+    if set(legal_boundaries) != {"ATR-015", "ATR-026", "CEV-003", "CEV-004", "FCRA-008", "HPML-008", "TRID-005", "FZD-016", "FCRA-003", "FCRA-004", "FCRA-006", "ATR-006", "ATR-007", "ATR-016", "CEV-002", "MLA-011", "MLA-014", "TERR-011", "TERR-015", 'BRR-001', 'BRR-012', 'HPML-016', 'MLA-019', "CEV-008", "ECOA-010", "FCRA-007", "ECOA-002", "ECOA-007", 'BRR-021', 'TRID-006', 'VMI-011', 'VMI-014', 'HMDA-012', "ESIGN-012", "FCRA-002", 'ATR-001', 'ATR-008', 'HPML-006', 'LLIM-003', 'ECOA-011', 'ECOA-012', 'ECOA-013', 'CEV-005', 'MLA-001', 'MLA-003', 'MLA-004', 'RESPA-001', 'RESPA-003', 'TRID-018', 'ELIG-003', 'ELIG-009', 'ELIG-014', 'LLIM-006', 'MLA-013', 'TERR-009', 'VMI-009', 'BRR-007', 'BRR-017', 'FZD-004'}:
         raise ValueError("legal boundary inventory differs")
     wire_scopes = json.loads((root / "docs/rdd-evidence/issue-wire-scope-11a.json").read_text())["records"]
     if set(wire_scopes) != {"ELIG-007", "ELIG-008", "FZD-010", "TERR-016", "YBS-013", "RESPA-002", "ECOA-008"}:
@@ -73,6 +73,8 @@ def check_document(root):
     los_traces = json.loads((root / "docs/rdd-evidence/issue-los-traces-11a.json").read_text())
     if set(los_traces) != {"ECOA-023", "FCRA-013", "FZD-011", "HMDA-016", "HPML-009", "TRID-022"}:
         raise ValueError("LOS trace issue inventory differs")
+    reconciled = json.loads((root / "docs/rdd-evidence/issue-reconciled-authorities-11a.json").read_text())
+    authority_index = json.loads((data / "authorities/index.json").read_text())["records"]
     method_cache = {}
     proved = {"YBS-007": "test_age_35_and_364_days_is_young_and_the_36th_birthday_is_not",
               "YBS-008": "test_combined_small_income_cent_boundaries_and_order",
@@ -487,10 +489,14 @@ def check_document(root):
     for row in rows:
         if set(row) != baseline_fields | live_fields:
             raise ValueError("invalid live issue fields")
+        if row["planned_route"] == "Authority" and row["live_disposition"] not in {"reconciled_authority", "deferred_legal_boundary"}:
+            raise ValueError("authority issue lacks canonical disposition")
+        if row["planned_route"] == "Decision" and row["live_disposition"] not in {"policy_implemented", "wire_scope_limit", "excluded_boundary_verified"}:
+            raise ValueError("decision issue lacks canonical disposition")
         expected_disposition = ("trace_partial_verified" if row["id"] in {"AUDITOR-001", "FZD-003", "TRID-021"} else
                                 "excluded_boundary_verified" if row["id"] == "HPML-004" else
                                 "wire_scope_limit" if row["id"] == "HMDA-014" else
-                                "reconciled_authority" if row["id"] in {"BRR-008", "BRR-018"} else
+                                "reconciled_authority" if row["id"] in {"BRR-008", "BRR-018", "RESPA-004", "HMDA-013", "MLA-006", 'ATR-014', 'ESIGN-002', 'FCRA-001', 'HMDA-003', 'HMDA-004', 'TERR-013'} else
                                 "wire_scope_limit" if row["id"] == "ELIG-007" else
                                 "trace_reconciled" if row["id"] in los_traces else
                                 "policy_implemented" if row["id"] in promoted_policies else
@@ -592,6 +598,32 @@ def check_document(root):
             raise ValueError("servicing issue lacks bounded behavior test")
         if row["id"] in targeted_proofs and targeted_proofs[row["id"]] not in references:
             raise ValueError("targeted issue lacks scoped behavior proof")
+        if row["id"] in {"BRR-008", "BRR-018", "RESPA-004", "HMDA-013", "MLA-006", 'ATR-014', 'ESIGN-002', 'FCRA-001', 'HMDA-003', 'HMDA-004', 'TERR-013'}:
+            artifact = "docs/rdd-evidence/issue-reconciled-authorities-11a.json"
+            if artifact not in references:
+                raise ValueError("reconciled authority lacks continuity evidence")
+            references.remove(artifact)
+            entry = reconciled.get(row["id"], {})
+            if (not entry.get("scope") or entry.get("counsel_review_required_before_production") is not True
+                    or not urlparse(entry.get("source_url", "")).hostname
+                    or not urlparse(entry["source_url"]).hostname.endswith(".gov")):
+                raise ValueError("reconciled authority lacks scoped government source")
+            if "authority_id" in entry and not any(
+                    item["source"]["id"] == entry["authority_id"] and item["sha256"] == entry.get("authority_sha256")
+                    for item in authority_index):
+                raise ValueError("reconciled authority differs from pinned source")
+            if "continuity_key" in entry:
+                overlay = json.loads((root / "docs/rdd-continuity-decisions.json").read_text())["entries"]
+                matching = [candidate for candidate in overlay if candidate.get("key") == entry["continuity_key"]
+                            and candidate.get("effective_start", "9999") <= "2027-03-03"
+                            and (candidate.get("effective_end") == "ongoing" or candidate.get("effective_end", "") > "2027-03-03")]
+                if len(matching) != 1:
+                    raise ValueError("reconciled authority lacks its continuity selection")
+            native_required = ("VacantLandTests.test_outcomes@tests/test_respa_evaluator.py" if row["id"] == "RESPA-004"
+                        else "FZDCitationScope.test_hmda_supplied_amount_and_mla_recorded_rollover_scope@tests/test_rdd_issues.py"
+                        if row["id"] in {"HMDA-013", "MLA-006"} else None)
+            if native_required and native_required not in references:
+                raise ValueError("reconciled authority lacks native behavior proof")
         if row["id"] in respa_scope_proof and respa_scope_proof[row["id"]] not in references:
             raise ValueError("RESPA issue lacks scoped behavior test")
         if row["id"] in brr_scope_proofs and brr_scope_proofs[row["id"]] not in references:
@@ -615,7 +647,7 @@ def check_document(root):
         if row["id"] in extra_proved and extra_proved[row["id"]] not in references:
             raise ValueError("proved issue lacks its qualified behavior test")
         if required and not any(ref.startswith(required + "@") for ref in references):
-            raise ValueError("proved issue lacks its required behavior test")
+            raise ValueError(f"proved issue lacks its required behavior test: {row['id']}")
         for ref in references:
             method, name = ref.split("@", 1)
             path = root / name

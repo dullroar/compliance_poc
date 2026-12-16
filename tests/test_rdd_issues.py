@@ -749,3 +749,91 @@ class FZDCitationScope(unittest.TestCase):
         for method in ('test_held_march_apor_can_prove_recorded_product_and_date',
                        'test_county_source_requires_exact_released_official_record'):
             getattr(HPMLPolicyTests(method), method)()
+
+    def test_respa_vacant_land_continuity_and_native_scope(self):
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from test_respa_evaluator import VacantLandTests
+        entry = json.loads((ROOT / 'docs/rdd-evidence/issue-reconciled-authorities-11a.json').read_text())['RESPA-004']
+        selected = select_setting_with_continuity(ROOT, entry['continuity_key'], '2027-03-03')
+        self.assertEqual(selected['value']['vacant_land_years'], '2')
+        self.assertTrue(entry['counsel_review_required_before_production'])
+        VacantLandTests('test_outcomes').test_outcomes()
+
+    def test_brr_flood_off_file_scope_and_recorded_behavior(self):
+        import copy
+        from compliance_common import review_wire as wire
+        from test_brr_evaluator import BRRTests
+        from test_fzd_evaluator import FZDInsuranceTests
+        lock = wire.verify_release(ROOT)
+        validators = wire._wire_contract(lock['contract_version'])
+        vectors = wire.loads((wire.DATA / 'vectors/domain-cases.json').read_bytes())['domains']
+        for domain, path, value in (('brr', ('decision_notice', 'designated_applicant'), 'ref-applicant'),
+                                    ('brr', ('decision_notice', 'original_or_copy'), 'original'),
+                                    ('fzd', ('insurance', 'private_policy_offer_refused'), True)):
+            with self.subTest(domain=domain, path=path):
+                case = copy.deepcopy(next(x['complete']['case'] for x in vectors if x['domain'] == domain))
+                wire._validate(domain, case, validators)
+                target = case
+                for part in path[:-1]:
+                    target = target.setdefault(part, {})
+                target[path[-1]] = value
+                with self.assertRaises(wire.ContractError):
+                    wire._validate(domain, case, validators)
+        from compliance_mcp.brr import evaluate_brr
+        from compliance_mcp.brr.current import evaluate_brr_current
+        from test_brr_evaluator import case as brr_case, outcomes as brr_outcomes
+        for changes, expected in (({'decision': 'denied'}, 'applies'),
+                                  ({'approved_amount': 90000}, 'applies'), ({}, 'does_not_apply')):
+            native = brr_case(**changes)
+            self.assertFalse(any('complet' in key for key in native))
+            self.assertEqual(brr_outcomes(evaluate_brr(native))['BRR-ADVERSE-DECISION'], expected)
+            native.update(application_date='2027-03-05', decision_date='2027-03-20', review_date='2027-04-05')
+            policy = evaluate_brr_current(native, {})['policy']
+            self.assertEqual((policy['decision_target'], policy['outer_control']),
+                             ('unable_to_determine', 'unable_to_determine'))
+        for method in ('test_adverse_decision', 'test_current_policy_changes_use_release_value'):
+            getattr(BRRTests(method), method)()
+        name = 'test_private_and_mutual_aid_policies_need_their_conditions'
+        getattr(FZDInsuranceTests(name), name)()
+        from compliance_mcp.fzd import evaluate_fzd
+        from test_fzd_evaluator import case as fzd_case, outcomes as fzd_outcomes
+        coverage = fzd_case()
+        coverage['insurance']['type'] = 'private_compliant'
+        self.assertEqual(fzd_outcomes(evaluate_fzd(coverage))['FZD-INSURANCE'], 'satisfied')
+        coverage['insurance']['coverage_amount'] = 249999.99
+        self.assertEqual(fzd_outcomes(evaluate_fzd(coverage))['FZD-INSURANCE'], 'not_satisfied')
+
+    def test_hmda_supplied_amount_and_mla_recorded_rollover_scope(self):
+        from compliance_mcp.hmda import evaluate_hmda
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from test_hmda_evaluator import case, items
+        from test_mla_evaluator import ProhibitionTests, MLARolloverAndPreemptionTest
+        for action in ('originated', 'purchased'):
+            for reported, expected in ((425000, 'satisfied'), (425001, 'not_satisfied')):
+                with self.subTest(action=action, reported=reported):
+                    native = case(action_taken=action)
+                    native['lar']['loan_amount'] = reported
+                    self.assertEqual(items(evaluate_hmda(native))['7'], expected)
+            missing = case(action_taken=action)
+            del missing['lar']['loan_amount']
+            self.assertEqual(items(evaluate_hmda(missing))['7'], 'unable')
+        self.assertIsNotNone(select_setting_with_continuity(ROOT, 'hmda.lar.native_item_table', '2027-03-03'))
+        self.assertIsNotNone(select_setting_with_continuity(ROOT, 'mla.compliance_dates', '2027-03-03'))
+        ProhibitionTests('test_rollover').test_rollover()
+        method = 'test_rollover_requires_matched_covered_credit'
+        getattr(MLARolloverAndPreemptionTest(method), method)()
+
+    def test_reconciled_authority_source_pins_and_scope(self):
+        from compliance_common.suite_data import verify_release
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        verify_release(ROOT)
+        entries = json.loads((ROOT / 'docs/rdd-evidence/issue-reconciled-authorities-11a.json').read_text())
+        records = json.loads((ROOT / 'suite_data/authorities/index.json').read_text())['records']
+        for seed, entry in entries.items():
+            with self.subTest(seed=seed):
+                self.assertTrue(entry['counsel_review_required_before_production'])
+                self.assertIn('.gov/', entry['source_url'])
+                if 'authority_id' in entry:
+                    self.assertTrue(any(r['source']['id'] == entry['authority_id'] and r['sha256'] == entry['authority_sha256'] for r in records))
+                if 'continuity_key' in entry:
+                    self.assertIsNotNone(select_setting_with_continuity(ROOT, entry['continuity_key'], '2027-03-03'))
