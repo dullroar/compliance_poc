@@ -6,10 +6,12 @@ from compliance_common.decision import rule, seal
 from compliance_common.pack import EvaluatorValidationError, as_date
 from .rules import _pack
 import json
+import re
 from pathlib import Path
 
 from compliance_common.suite_data import verify_release
 from compliance_common.rdd_continuity import select_setting_with_continuity
+from .prompt_evidence import _ref
 
 ROOT = Path(__file__).resolve().parents[2]
 KEY = "ecoa.action_notice_timing"
@@ -507,11 +509,26 @@ def evaluate_valuation_copies(evidence):
     return finish()
 
 
-def review_ecoa_current(native_case, valuation_evidence):
+def review_ecoa_current(native_case, valuation_evidence, *, reason_evidence=None, revenue_evidence=None):
     """Run the historical ECOA decision and the independent local copy review."""
     from .rules import evaluate_ecoa
-    return {"historical_native_decision": evaluate_ecoa(native_case),
-            "valuation_review": evaluate_valuation_copies(valuation_evidence)}
+    result = {"historical_native_decision": evaluate_ecoa(native_case),
+              "valuation_review": evaluate_valuation_copies(valuation_evidence)}
+    # Optional records are independent attestations; no person or case join is inferred.
+    known_nonbusiness = isinstance(native_case, dict) and native_case.get('business_credit') is False
+    if reason_evidence is not None:
+        if known_nonbusiness and isinstance(reason_evidence, dict) and reason_evidence.get('branch') == 'large_business_written':
+            result['reason_request_review'] = {'window': 'review', 'reason': 'case_scope_conflict',
+                                               'legal_applicability': 'not_evaluated', 'legal_response': 'not_evaluated'}
+        else:
+            result['reason_request_review'] = review_reason_request(reason_evidence)
+    if revenue_evidence is not None:
+        if known_nonbusiness:
+            result['business_revenue_review'] = {'comparison': 'review', 'reason': 'case_scope_conflict',
+                                                  'legal_applicability': 'not_evaluated'}
+        else:
+            result['business_revenue_review'] = review_business_revenue(revenue_evidence)
+    return result
 
 
 def review_counteroffer_policy(evidence):
@@ -626,3 +643,118 @@ def evaluate_ecoa_continuity(case):
     except (TypeError, ValueError, KeyError):
         return None
     return _evaluate_ecoa(case, current_thresholds=values)
+
+
+REASON_MONEY = re.compile(r'(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?\Z')
+
+
+def _reason_day(value):
+    if not isinstance(value, str):
+        raise ValueError('date unavailable')
+    day = _day(value, 'evidence date')
+    if day.isoformat() != value:
+        raise ValueError('noncanonical date')
+    return day
+
+
+def _reason_selection(key, day, scope, unit):
+    selected = select_setting_with_continuity(ROOT, key, day)
+    if not isinstance(selected, dict) or not isinstance(selected.get('row'), dict):
+        return None
+    value = selected.get('value')
+    if not isinstance(value, str) or selected['row'].get('value') != value:
+        return None
+    valid_value = REASON_MONEY.fullmatch(value) if unit == 'USD' else re.fullmatch(r'[0-9]+', value)
+    if valid_value is None:
+        return None
+    if selected.get('source') == 'foundation':
+        item = selected.get('setting')
+        if (not isinstance(item, dict) or item.get('key') != key or item.get('kind') != 'law'
+                or item.get('scope') != scope or item.get('selector') != 'event_date'
+                or item.get('unit') != unit or item.get('type') != ('decimal' if unit == 'USD' else 'integer')
+                or item.get('operator') != 'le' or 'compliance' not in item.get('consumers', [])
+                or item.get('reference') != 'ecfr-12-cfr-1002-9-2026-10-07'):
+            return None
+    elif selected.get('source') == 'continuity':
+        if (selected['row'].get('key') != key or selected['row'].get('authority_class') != 'regulatory_continuity'
+                or selected['row'].get('citation') != '12 CFR 1002.9'):
+            return None
+    else:
+        return None
+    return selected
+
+
+def review_reason_request(evidence):
+    """Compare an attested request with its independently selected branch window."""
+    hold = {'window': 'review', 'legal_applicability': 'not_evaluated', 'legal_response': 'not_evaluated'}
+    try:
+        if not isinstance(evidence, dict):
+            return hold
+        branch = evidence.get('branch')
+        if branch not in ('general_disclosure', 'large_business_written') or evidence.get('branch_verified') is not True:
+            return hold
+        if not all(_ref(evidence.get(k)) for k in ('notice_ref', 'request_ref', 'request_notice_ref', 'recipient_ref', 'notice_recipient_ref', 'request_recipient_ref')):
+            return hold
+        if (evidence['request_notice_ref'] != evidence['notice_ref']
+                or evidence['recipient_ref'] != evidence['notice_recipient_ref']
+                or evidence['recipient_ref'] != evidence['request_recipient_ref']):
+            return hold
+        if evidence.get('notice_verified') is not True or evidence.get('request_verified') is not True:
+            return hold
+        if branch == 'large_business_written' and evidence.get('request_written') is not True:
+            return hold
+        notice, request, review = (_reason_day(evidence[k]) for k in ('notice_date', 'request_date', 'review_date'))
+        if not notice <= request <= review:
+            return hold
+        if notice == request and (evidence.get('sequence_verified') is not True
+                or not _ref(evidence.get('sequence_source_ref'))
+                or evidence.get('sequence_notice_ref') != evidence['notice_ref']
+                or evidence.get('sequence_request_ref') != evidence['request_ref']
+                or evidence.get('sequence_recipient_ref') != evidence['recipient_ref']
+                or type(evidence.get('notice_sequence')) is not int
+                or type(evidence.get('request_sequence')) is not int
+                or not 0 <= evidence['notice_sequence'] < evidence['request_sequence']):
+            return hold
+        key, scope = (('ecoa.reason_notice.request_window', 'ecoa_reason_notice') if branch == 'general_disclosure'
+                      else ('ecoa.business_notice.reasons_request_days', 'ecoa_large_business_reason_request'))
+        selected = _reason_selection(key, notice.isoformat(), scope, 'day')
+        if selected is None:
+            return hold
+        return {'window': 'within' if (request - notice).days <= int(selected['value']) else 'after',
+                'branch': branch, 'setting': selected, 'evidence': 'attested_not_independently_verified',
+                'legal_applicability': 'not_evaluated', 'legal_response': 'not_evaluated'}
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        return hold
+
+
+def review_business_revenue(evidence):
+    """Compare attested preceding-fiscal-year gross revenue without deciding scope."""
+    hold = {'comparison': 'review', 'legal_applicability': 'not_evaluated'}
+    try:
+        if not isinstance(evidence, dict) or evidence.get('business_scope_verified') is not True:
+            return hold
+        if (not _ref(evidence.get('business_ref')) or not _ref(evidence.get('revenue_source_ref'))
+                or evidence.get('revenue_source_business_ref') != evidence['business_ref']
+                or evidence.get('revenue_verified') is not True):
+            return hold
+        event = _reason_day(evidence['event_date'])
+        prior_start = _reason_day(evidence['prior_fiscal_start'])
+        prior_end = _reason_day(evidence['prior_fiscal_end_exclusive'])
+        current_start = _reason_day(evidence['current_fiscal_start'])
+        current_end = _reason_day(evidence['current_fiscal_end_exclusive'])
+        if (evidence.get('preceding_fiscal_period_verified') is not True
+                or evidence.get('current_fiscal_period_verified') is not True
+                or not prior_start < prior_end == current_start <= event < current_end):
+            return hold
+        raw = evidence.get('gross_revenue')
+        if not isinstance(raw, str) or REASON_MONEY.fullmatch(raw) is None:
+            return hold
+        value = Decimal(raw)
+        selected = _reason_selection('ecoa.business_notice.revenue_boundary', event.isoformat(), 'ecoa_business_notice', 'USD')
+        if selected is None:
+            return hold
+        return {'comparison': 'over' if value > Decimal(selected['value']) else 'at_or_below',
+                'setting': selected, 'evidence': 'attested_not_independently_verified',
+                'legal_applicability': 'not_evaluated'}
+    except (KeyError, TypeError, ValueError, InvalidOperation):
+        return hold

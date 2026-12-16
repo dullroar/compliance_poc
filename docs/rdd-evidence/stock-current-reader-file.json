@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/stock/current.py",
+  "multiset_sha256": "00638ff2240e576d34caa045da1d912bd1116fd6e8f10e05235630db368aa6c0",
+  "source_step": "10d-farm-readers",
+  "identities": 155,
+  "occurrences": 277,
+  "role": "Stock recorded holdings and cost reconciliation",
+  "basis": "Reviewed verified D22 and allocation sources, date and opaque identity, complete prior holdings, cent and unit validation, source-scoped eligible cost and exact largest-remainder/direct allocation. Evidence is attested; EIR, legal APR and stock-risk disclosure are not evaluated."
+}

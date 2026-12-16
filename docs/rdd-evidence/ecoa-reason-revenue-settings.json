@@ -1,0 +1,36 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "ecoa.reason_notice.request_window": {
+      "setting": "ecoa.reason_notice.request_window",
+      "reader": "compliance_mcp/ecoa/current.py:review_reason_request",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity",
+        "compliance_mcp/ecoa/current.py:review_reason_request"
+      ],
+      "basis": "The 11 amendment independently compares an attested general-disclosure request with the dated notification window; branch, recipient, order and legal response remain separately attested or unevaluated.",
+      "duplicate_reader_reason": "The legacy continuity wrapper selects the setting separately; the 11 local evidence review performs the scoped comparison."
+    },
+    "ecoa.business_notice.revenue_boundary": {
+      "setting": "ecoa.business_notice.revenue_boundary",
+      "reader": "compliance_mcp/ecoa/current.py:review_business_revenue",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity",
+        "compliance_mcp/ecoa/current.py:review_business_revenue"
+      ],
+      "basis": "The 11 amendment compares attested preceding-period gross revenue to the dated boundary with matched business and adjacent fiscal-period evidence; legal applicability remains unevaluated.",
+      "duplicate_reader_reason": "The legacy continuity wrapper selects the setting separately; the 11 local evidence review performs the scoped comparison."
+    },
+    "ecoa.business_notice.reasons_request_days": {
+      "setting": "ecoa.business_notice.reasons_request_days",
+      "reader": "compliance_mcp/ecoa/current.py:review_reason_request",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity",
+        "compliance_mcp/ecoa/current.py:review_reason_request"
+      ],
+      "basis": "The 11 amendment independently compares an attested large-business written request with its dated notification window; scope and legal response remain unevaluated.",
+      "duplicate_reader_reason": "The legacy continuity wrapper selects the setting separately; the 11 local evidence review performs the scoped comparison."
+    }
+  }
+}

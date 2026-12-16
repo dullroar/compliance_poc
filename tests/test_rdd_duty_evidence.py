@@ -1396,3 +1396,167 @@ class FrozenTridHolidayRegulatoryProof(unittest.TestCase):
         day=specific_business_day(rules)
         self.assertTrue(day(date(2026,7,3)));self.assertFalse(day(date(2026,7,4)));self.assertFalse(day(date(2026,7,5)))
         self.assertIn('Saturday observance',entry['basis'])
+
+
+class ECOAReasonRevenueEvidenceProof(unittest.TestCase):
+    def request(self, day, branch):
+        from datetime import date, timedelta
+        start = date.fromisoformat(day)
+        return {'branch': branch, 'branch_verified': True, 'notice_ref': 'ref-notice',
+                'request_ref': 'ref-request', 'request_notice_ref': 'ref-notice', 'recipient_ref': 'ref-person',
+                'notice_recipient_ref': 'ref-person', 'request_recipient_ref': 'ref-person',
+                'notice_verified': True, 'request_verified': True, 'request_written': True,
+                'notice_date': day, 'request_date': (start + timedelta(days=60)).isoformat(),
+                'review_date': (start + timedelta(days=61)).isoformat()}
+
+
+
+    def revenue(self, day):
+        return {'event_date': day, 'business_scope_verified': True, 'business_ref': 'ref-business',
+                'revenue_source_ref': 'ref-financials', 'revenue_source_business_ref': 'ref-business', 'revenue_verified': True,
+                'preceding_fiscal_period_verified': True, 'current_fiscal_period_verified': True,
+                'prior_fiscal_start': f'{int(day[:4]) - 1}-01-01', 'prior_fiscal_end_exclusive': f'{day[:4]}-01-01',
+                'current_fiscal_start': f'{day[:4]}-01-01', 'current_fiscal_end_exclusive': f'{int(day[:4]) + 1}-01-01',
+                'gross_revenue': '1000000.00'}
+
+
+
+    def test_actual_branches_and_independent_threshold_mutations(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        original = current.select_setting_with_continuity
+        for day, source in (('2026-10-07', 'foundation'), ('2027-03-03', 'continuity')):
+            for branch, key in (('general_disclosure', 'ecoa.reason_notice.request_window'),
+                                ('large_business_written', 'ecoa.business_notice.reasons_request_days')):
+                data = self.request(day, branch)
+                baseline = current.review_reason_request(data)
+                self.assertEqual((baseline['window'], baseline['setting']['source']), ('within', source))
+                self.assertEqual(baseline['legal_response'], 'not_evaluated')
+                def changed(root, setting, event):
+                    result = original(root, setting, event)
+                    if setting == key:
+                        result = copy.deepcopy(result)
+                        result['value'] = result['row']['value'] = '59'
+                    return result
+                with self.subTest(day=day, branch=branch), patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                    self.assertEqual(current.review_reason_request(data)['window'], 'after')
+                data['request_date'] = data['review_date']
+                self.assertEqual(current.review_reason_request(data)['window'], 'after')
+
+    def test_revenue_boundary_mutation_and_source(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        original = current.select_setting_with_continuity
+        key = 'ecoa.business_notice.revenue_boundary'
+        for day, source in (('2026-10-07', 'foundation'), ('2027-03-03', 'continuity')):
+            data = self.revenue(day)
+            result = current.review_business_revenue(data)
+            self.assertEqual((result['comparison'], result['setting']['source']), ('at_or_below', source))
+            data['gross_revenue'] = '1000000.01'
+            self.assertEqual(current.review_business_revenue(data)['comparison'], 'over')
+            def changed(root, setting, event):
+                result = original(root, setting, event)
+                if setting == key:
+                    result = copy.deepcopy(result)
+                    result['value'] = result['row']['value'] = '1000001'
+                return result
+            with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(current.review_business_revenue(data)['comparison'], 'at_or_below')
+
+    def test_missing_sources_scope_recipients_and_dates_hold(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        original = current.select_setting_with_continuity
+        for branch, key in (('general_disclosure', 'ecoa.reason_notice.request_window'),
+                            ('large_business_written', 'ecoa.business_notice.reasons_request_days')):
+            data = self.request('2027-03-03', branch)
+            for field, value in (('branch_verified', False), ('request_notice_ref', 'ref-other'), ('request_recipient_ref', 'ref-other'),
+                                 ('request_date', '2027-03-02'), ('notice_verified', False)):
+                altered = dict(data, **{field: value})
+                self.assertEqual(current.review_reason_request(altered)['window'], 'review')
+            if branch == 'large_business_written':
+                self.assertEqual(current.review_reason_request(dict(data, request_written=False))['window'], 'review')
+            def missing(root, setting, event):
+                return None if setting == key else original(root, setting, event)
+            with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+                self.assertEqual(current.review_reason_request(data)['window'], 'review')
+        data = self.revenue('2027-03-03')
+        for field, value in (('preceding_fiscal_period_verified', False), ('revenue_source_ref', ''),
+                             ('revenue_source_business_ref', 'ref-other'),
+                             ('prior_fiscal_end_exclusive', '2026-01-01'), ('current_fiscal_end_exclusive', '2027-01-01'),
+                             ('gross_revenue', '-1')):
+            self.assertEqual(current.review_business_revenue(dict(data, **{field: value}))['comparison'], 'review')
+        def missing_revenue(root, setting, event):
+            return None if setting == 'ecoa.business_notice.revenue_boundary' else original(root, setting, event)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing_revenue):
+            self.assertEqual(current.review_business_revenue(data)['comparison'], 'review')
+        def bad_authority(root, setting, event):
+            result = copy.deepcopy(original(root, setting, event))
+            result['row']['citation'] = 'unsupported'
+            return result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=bad_authority):
+            self.assertEqual(current.review_business_revenue(data)['comparison'], 'review')
+
+    def test_same_day_order_requires_verified_sequence(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        data = self.request('2027-03-03', 'general_disclosure')
+        data['request_date'] = data['notice_date']
+        self.assertEqual(current.review_reason_request(data)['window'], 'review')
+        data.update(sequence_verified=True, sequence_source_ref='ref-sequence', sequence_notice_ref='ref-notice',
+                    sequence_request_ref='ref-request', sequence_recipient_ref='ref-person', notice_sequence=10, request_sequence=11)
+        self.assertEqual(current.review_reason_request(data)['window'], 'within')
+        for field in ('sequence_recipient_ref', 'sequence_notice_ref', 'sequence_request_ref', 'sequence_source_ref'):
+            altered = dict(data, **{field: 'invalid'})
+            self.assertEqual(current.review_reason_request(altered)['window'], 'review')
+        data['request_sequence'] = 10
+        self.assertEqual(current.review_reason_request(data)['window'], 'review')
+        data['request_sequence'] = True
+        self.assertEqual(current.review_reason_request(data)['window'], 'review')
+
+    def test_selected_revenue_threshold_accepts_cents(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        original = current.select_setting_with_continuity
+        data = self.revenue('2027-03-03')
+        data['gross_revenue'] = '1000000.50'
+        def changed(root, key, event):
+            selected = copy.deepcopy(original(root, key, event))
+            selected['value'] = selected['row']['value'] = '1000000.50'
+            return selected
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(current.review_business_revenue(data)['comparison'], 'at_or_below')
+            data['gross_revenue'] = '1000000.51'
+            self.assertEqual(current.review_business_revenue(data)['comparison'], 'over')
+
+    def test_opt_in_wrapper_keeps_default_and_historical_scope(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        import test_ecoa_evaluator
+        case = test_ecoa_evaluator.case()
+        valuation = test_ecoa_evaluator.ECOAValuationCurrentTests().evidence()
+        baseline = current.review_ecoa_current(case, valuation)
+        self.assertEqual(set(baseline), {'historical_native_decision', 'valuation_review'})
+        selected = current.review_ecoa_current(case, valuation,
+                                               reason_evidence=self.request('2027-03-03', 'general_disclosure'),
+                                               revenue_evidence=self.revenue('2027-03-03'))
+        self.assertEqual(selected['reason_request_review']['window'], 'within')
+        self.assertEqual(selected['business_revenue_review']['comparison'], 'at_or_below')
+        self.assertEqual({k: v for k, v in baseline['historical_native_decision'].items() if k != 'evaluation_timestamp'},
+                         {k: v for k, v in selected['historical_native_decision'].items() if k != 'evaluation_timestamp'})
+        self.assertEqual(baseline['valuation_review'], selected['valuation_review'])
+        nonbusiness = dict(case, business_credit=False)
+        conflict = current.review_ecoa_current(nonbusiness, valuation,
+                                              reason_evidence=self.request('2027-03-03', 'large_business_written'),
+                                              revenue_evidence=self.revenue('2027-03-03'))
+        self.assertEqual(conflict['reason_request_review']['reason'], 'case_scope_conflict')
+        self.assertEqual(conflict['business_revenue_review']['reason'], 'case_scope_conflict')
+        general = current.review_ecoa_current(nonbusiness, valuation,
+                                             reason_evidence=self.request('2027-03-03', 'general_disclosure'))
+        self.assertEqual(general['reason_request_review']['window'], 'within')

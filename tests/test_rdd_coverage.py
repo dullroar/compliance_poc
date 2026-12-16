@@ -2789,3 +2789,88 @@ class ECOAAuthorityFileProof(unittest.TestCase):
                 self.assertIn(squeeze(authority['quote']),squeeze(normalize(obj.read_bytes())))
         self.assertEqual(check('ecoa',ROOT),[])
         self.assertEqual(path,'compliance_mcp/ecoa/pack/authorities.yaml')
+
+
+class HpmlCurrentReaderReceiptTests(unittest.TestCase):
+    def test_hpml_current_sources_and_policy_scope(self):
+        from compliance_common.suite_data import verify_release
+        from test_hpml_evaluator import HPMLBoundaryTests
+        from test_rdd_mortgage_current_settings import HPMLPolicyTests
+        path = 'compliance_mcp/hpml/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = HPMLBoundaryTests()
+        test.test_rdd_verified_county_workbooks()
+        test.test_rdd_current_county_limit_and_conflict()
+        test.test_rdd_current_appraisal_and_escrow_use_separate_evidence()
+        test.test_rdd_current_projection_mutation_changes_spread_and_appraisal()
+        test.test_rdd_apor_hold_tracks_release_acquisition_status()
+        test.test_rdd_current_apor_requires_matching_independent_product()
+        policy = HPMLPolicyTests()
+        policy.test_current_policy_facts_are_committed_and_hold_independently()
+        policy.test_policy_clocks_are_transaction_dates_not_review_date()
+        policy.test_conflicting_limit_does_not_support_policy()
+
+    def test_hpml_recorded_escrow_source_scope(self):
+        from compliance_common.suite_data import verify_release
+        from test_hpml_escrow_snapshot import EscrowSnapshotTests
+        path = 'compliance_mcp/hpml/escrow_snapshot.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = EscrowSnapshotTests()
+        test.test_recorded_establishment_and_unknown_are_separate()
+        test.test_changed_date_scope_exemption_and_account_hold()
+        test.test_changed_source_and_release_threshold()
+
+class ECOAManifestSourceFileProof(unittest.TestCase):
+    def test_acquired_valuation_sources_and_native_pack_are_pinned(self):
+        from copy import deepcopy
+        from compliance_common.pack import load_yaml
+        from compliance_common.suite_data import historical_source,verify_release
+        from compliance_mcp.ecoa.rules import _pack
+        path='compliance_mcp/ecoa/pack/manifest.yaml'
+        lock=verify_release(ROOT);manifest=load_yaml(ROOT/path)
+        self.assertEqual(lock['contract_version'],'1.1')
+        self.assertEqual(_pack().manifest['version'],manifest['version'])
+        self.assertEqual([s['type'] for s in manifest['sources'][:2]],['regulatory','regulatory'])
+        for source in manifest['sources']:
+            with self.subTest(source=source['id']):
+                obj=historical_source(ROOT,path,source)
+                self.assertEqual(hashlib.sha256(obj.read_bytes()).hexdigest(),source['sha256'])
+        for source in manifest['sources'][:2]:
+            for field,value in [('issuer','unsupported'),('legal_effective_date','2020-01-01'),('citation','unsupported'),('format','pdf')]:
+                changed=deepcopy(source);changed[field]=value
+                with self.subTest(source=source['id'],field=field),self.assertRaises(ValueError):historical_source(ROOT,path,changed)
+        self.assertEqual(path,'compliance_mcp/ecoa/pack/manifest.yaml')
+
+
+class StockTerritoryReaderReceiptTests(unittest.TestCase):
+    def test_stock_recorded_evidence_and_limits(self):
+        from compliance_common.suite_data import verify_release
+        from test_stock_current_reader import StockReconciliationTests
+        from test_rdd_farm_current_settings import StockDatedPolicyTests
+        path = 'compliance_mcp/stock/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = StockReconciliationTests()
+        test.test_recorded_stock_and_largest_remainder()
+        test.test_zero_purchase_keeps_existing_holdings_and_risk_unknown()
+        test.test_missing_wrong_holder_stale_evidence_and_eligibility_hold()
+        test.test_origination_charge_requires_explicit_eligibility()
+        test.test_changed_missing_ambiguous_and_source_mismatch()
+        StockDatedPolicyTests().test_direct_allocation_dates_identity_and_policy()
+
+    def test_territory_scoped_attestation_and_unknowns(self):
+        from compliance_common.suite_data import verify_release
+        from test_terr_current_reader import D05PolicyTests
+        from test_rdd_d05_setting_readers import D05SettingsTests
+        path = 'compliance_mcp/terr/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = D05PolicyTests()
+        test.test_written_notice_and_affirmative_concurrence()
+        test.test_order_and_uncertain_evidence_hold()
+        test.test_no_peer_requires_independent_signoff()
+        test.test_changed_missing_ambiguous_and_mismatched_policy_holds()
+        D05SettingsTests().test_each_peer_action_and_silence()
+        D05SettingsTests().test_no_peer_requires_independent_signed_record()

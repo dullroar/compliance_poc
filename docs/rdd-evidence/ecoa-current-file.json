@@ -1,9 +1,9 @@
 {
   "path": "compliance_mcp/ecoa/current.py",
-  "multiset_sha256": "f6db2a7c35d77fc115560cffb89c4157619064acf73df52aed9ed3a6e987e064",
+  "multiset_sha256": "9c191473229feb76802caf8ad06b032cd2526985e41dda1073f50e12805eee68",
   "source_step": "10e-notice-readers",
-  "identities": 486,
-  "occurrences": 944,
+  "identities": 599,
+  "occurrences": 1120,
   "role": "Dated ECOA approval, valuation-copy and D03 policy review with separate native continuity thresholds",
-  "basis": "Reviewed release and source-window guards; scoped approval notice, valuation scope, notice and copy calendars, version and delivery evidence, consent and waiver branches; D03 counteroffer policy and independent legal-clock review; dated native thresholds and fail-closed boundaries. Representative tests exercise supported outcomes, changed selections and missing evidence. This receipt records reviewed code roles, not legal completeness or independent verification of third-party, calendar, recipient or delivery evidence."
+  "basis": "Reviewed release and source-window guards; scoped approval notice, valuation scope, notice and copy calendars, version and delivery evidence, consent and waiver branches; D03 counteroffer policy and independent legal-clock review; dated native thresholds and fail-closed boundaries. Representative tests exercise supported outcomes, changed selections and missing evidence. This receipt records reviewed code roles, not legal completeness or independent verification of third-party, calendar, recipient or delivery evidence. The 11 amendment adds separate attested reasons-request and preceding fiscal-period revenue reviews; their records are not joined to the historical case and legal applicability and response remain unevaluated."
 }
