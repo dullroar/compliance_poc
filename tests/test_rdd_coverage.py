@@ -2874,3 +2874,74 @@ class StockTerritoryReaderReceiptTests(unittest.TestCase):
         test.test_changed_missing_ambiguous_and_mismatched_policy_holds()
         D05SettingsTests().test_each_peer_action_and_silence()
         D05SettingsTests().test_no_peer_requires_independent_signed_record()
+
+class ECOAPromptEvidenceFileProof(unittest.TestCase):
+    def test_recorded_act_scope_and_attestation_boundaries(self):
+        from copy import deepcopy
+        from compliance_mcp.ecoa.prompt_evidence import evaluate_recorded_prompt_acts
+        from tests.test_ecoa_prompt_evidence import case, receipt
+        path = 'compliance_mcp/ecoa/prompt_evidence.py'
+        data = case()
+        result = evaluate_recorded_prompt_acts(data)
+        self.assertEqual(result['receipt'], 'not_recorded')
+        self.assertEqual(result['evidence'], 'attested_not_independently_verified')
+        self.assertEqual(result['recipient_eligibility'], 'not_evaluated')
+        data['receipt'] = receipt('presumed')
+        self.assertEqual(evaluate_recorded_prompt_acts(data)['receipt'], 'presumed_attested')
+        for section, field, value in [('completion','source_ref','invalid'),
+                                       ('decision','kind','other'),
+                                       ('dispatch','written','yes'),
+                                       ('receipt','notice_version','ref-other')]:
+            bad = deepcopy(data); bad[section][field] = value
+            with self.subTest(section=section,field=field):
+                self.assertIsNone(evaluate_recorded_prompt_acts(bad))
+        bad = deepcopy(data); bad['review_at'] = '2027-03-20T12:00:00+00:00'
+        self.assertIsNone(evaluate_recorded_prompt_acts(bad))
+        self.assertEqual(path, 'compliance_mcp/ecoa/prompt_evidence.py')
+
+
+class FcraPersonNoticeReaderReceiptTests(unittest.TestCase):
+    def test_fcra_person_notice_attestation_scope(self):
+        from compliance_common.suite_data import verify_release
+        from test_fcra_current_person_notice import PersonNoticeTests
+        from test_fcra_evaluator import CurrentContinuityFCRATests
+        path = 'compliance_mcp/fcra/current_person_notice.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = PersonNoticeTests()
+        test.test_report_only_score_use_and_missing_sibling_notice()
+        test.test_presumed_and_actual_remain_separate()
+        test.test_scope_version_time_and_use_conflicts_hold()
+        test.test_changed_missing_ambiguous_and_mismatched_source_holds()
+        CurrentContinuityFCRATests().test_authenticated_person_purpose_and_notice_lineage()
+        CurrentContinuityFCRATests().test_authenticated_use_holds_malformed_and_missing_settings()
+
+
+class TimingRecordsReaderReceiptTests(unittest.TestCase):
+    def test_timing_current_scoped_evidence(self):
+        from compliance_common.suite_data import verify_release
+        from test_timing_current_reader import CreditorDayTests
+        from test_rdd_mortgage_current_settings import DeadlineTests
+        path = 'compliance_mcp/timing/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = CreditorDayTests()
+        test.test_weekday_weekend_and_attested_closure()
+        test.test_missing_and_duplicate_calendar_evidence_holds()
+        test.test_changed_missing_and_ambiguous_setting_holds()
+        test.test_source_mismatch_holds()
+        DeadlineTests().test_determination_window_and_duration_mutation()
+
+    def test_records_current_scoped_evidence(self):
+        from compliance_common.suite_data import verify_release
+        from test_records_current_reader import CommitteeRecordTests
+        from test_rdd_notice_current_settings import D21SelectionTests
+        path = 'compliance_mcp/records/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = CommitteeRecordTests()
+        test.test_schedule_later_floor_and_hold_never_authorize_destruction()
+        test.test_missing_wrong_and_future_triggers_hold()
+        test.test_changed_missing_and_ambiguous_source_row()
+        test.test_source_projection_mismatch_holds()
+        D21SelectionTests().test_policy_values_and_missing_windows_hold()

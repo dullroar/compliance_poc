@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/records/current.py",
+  "multiset_sha256": "8776a46b82dc72ee724ecbe478f3aec57bd1bdad7f89739c14913027009903e9",
+  "source_step": "10e-notice-readers",
+  "identities": 94,
+  "occurrences": 134,
+  "role": "Attested committee disposition retention schedule",
+  "basis": "Reviewed D21 policy and source matching, final recorded trigger, later attested floors, hold and leap-day/error boundaries. Floor inventory is not independently verified; no legal sufficiency or destruction authorization is established."
+}
