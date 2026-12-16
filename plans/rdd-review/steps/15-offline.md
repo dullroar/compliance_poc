@@ -1,6 +1,6 @@
 ---
 id: 15-offline
-status: pending
+status: done
 depends_on: [14-guides]
 touches:
   - docs/suite.md
@@ -16,9 +16,9 @@ gate: python3 scripts/import_rdd.py --check && python3 scripts/project_rdd.py --
 requirements: [R4]
 agent: script
 run: PYTHONPATH=tests python3 -m unittest discover -s tests
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex
+claimed_at: "2026-12-16T03:32:09Z"
+evidence: Exact final offline gate and serial suite passed on 0e7c00e8. 3221 tests ran with 77 reported skips and zero failures or errors.
 ---
 
 # Run the complete offline review gate
@@ -173,3 +173,29 @@ that shared behavior with the existing March auditor routes and retain
 the dispatch checks, evaluator outcomes and protected test assertions.
 Refresh the applicable 12-engine and 13-views receipts, then rerun the
 exact acceptance commands against the repaired revision.
+
+### Final verified offline revision
+
+The unchanged header gate and unchanged serial discovery command
+passed on clean revision `0e7c00e8`. The serial suite ran 3,221 tests
+in 1,406.776 seconds with zero failures, zero errors and 77 reported
+skips. Standard discovery found 3,233 entries, including 12 tests
+covered by the three separate-release class skips.
+
+The skip report includes 61 optional LangGraph cases or subtests,
+five Foundation release skip records, one independently pinned
+March class, two clean pinned-LOS checks, seven live-flag checks
+and one disabled local-model check. The count includes class and
+subtest skips under unittest reporting.
+
+The test environment matched `requirements-mcp.lock` using cached
+local artifacts. It ran in an isolated network namespace with live
+flags and provider credentials absent. Strict coverage resolved
+every in-scope setting, duty and supported-reader cohort. The frozen
+release assets and all 46 step gate and run commands are unchanged.
+
+The serial diagnostic runs established the need to preserve the
+dispatch candidate counts, native auditor identity rejection and
+the original unavailable-auditor ValueError. The final repair
+retains those checks and the scoped failure records. No protected
+test assertion was weakened.
