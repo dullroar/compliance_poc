@@ -14,6 +14,8 @@ touches:
   - specs/regimes/fzd.md
   - tests/test_rdd_issues.py
   - compliance_mcp/ecoa/current.py
+  - compliance_mcp/hpml/current.py
+  - tests/test_rdd_mortgage_current_settings.py
   - tests/test_ecoa_current_reader.py
   - compliance_mcp/records/current.py
   - tests/test_records_current_reader.py
@@ -96,3 +98,26 @@ and insurance availability unknown, a recorded failed FEMA servicer notice
 remains a failure. An unrecorded notice stays undetermined. Add the
 reproducible issue proof and refresh the FZD specification receipt. Keep
 the native evaluator, authority quotations and exact header gate unchanged.
+
+### HMDA and HPML issue boundaries
+
+The HMDA-014 collection notice, raw collection evidence and guarantor
+handling remain outside the minimized review input. Exercise the wire
+boundary and keep Appendix B collection and form duties under review.
+Use the dated D23 proof for its actual VMI and audit scope.
+
+HPML-004 concerns the insured depository institution or insured credit
+union exemption. Exercise the exemption boundary for the fictional ACA.
+Keep independently supported cooperative exemption evidence and any
+acquisition question separate. Preserve the counsel review flag.
+
+### HPML-001 and HPML-002 dated policy proofs
+
+Record the documented comparable product and table date separately from
+authentication of the APOR value and any held quantitative spread result.
+Recognize independent FHFA annual county source evidence only when the
+caller supplies the exact source and amount and both match the released
+year, county, units and authenticated source object. Keep missing and
+conflicting records under review. Use the existing case fields, preserve
+the wire and historical legal outcomes, and refresh the current reader
+receipt with both focused proofs under the unchanged issue gate.

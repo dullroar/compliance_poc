@@ -5,6 +5,8 @@ depends_on: [11a-issues, 15a-poc-offline]
 touches:
   - orchestrator/los_review.py
   - compliance_common/review.py
+  - compliance_common/review_views.py
+  - compliance_mcp/auditor/march_wire.py
   - docs/rdd-mapping.csv
   - docs/rdd-evidence/**
   - tests/test_review_engine.py
@@ -48,3 +50,12 @@ leave the release-wide current-reader and strict requirements open.
 ### Coverage continuity · 2026-12-15
 
 Because `orchestrator/los_review.py` and `compliance_common/review.py` are scanned by `scripts/check_rdd_coverage.py`, after editing either file refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and any affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "12-engine"` and `test: "tests/test_review_engine.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 so `15-offline` stays green.
+
+### Explicit auditor inputs on both existing routes
+
+Pass the shared engine's assembled successful siblings and scoped failure
+records through the existing auditor adapter. The decision and booked March
+call sites both participate. This adds only their input-assembly paths to
+the scope. Keep the installed authority, distinct call-site behavior, safe
+projection and exact header gate. Refresh the scanned-file receipts for both
+consumers with executable assertions in the engine gate.
