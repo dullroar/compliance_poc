@@ -24,6 +24,7 @@ touches:
   - tests/test_trid_evaluator.py
   - compliance_mcp/llim/current.py
   - tests/test_llim_current_reader.py
+  - compliance_mcp/ecoa/current.py
   - prompts/*.md
   - agents.yaml
   - builders/sources.yaml
@@ -464,3 +465,22 @@ and the Compliance case-level determination and notice. Use `different_scope`
 only with demonstrated non-equivalence and exact evidence on both sides.
 Equivalent shared-property execution needs a structure and event identity
 that the scalar Compliance case lacks. Leave that joint execution claim held.
+
+### ECOA reasons requests and business revenue · 2026-12-15
+
+The native ECOA case has a revenue-boundary boolean and no reasons-request
+event. The continuity reader selects the two request windows but passes
+one shared value that the native evaluator does not use. Add an independent
+local comparison in the current ECOA review entry point, using optional
+recorded evidence. Preserve the default output, native evaluator and wire.
+
+Separate the general reasons request from the large-business written
+request. Use the dated source for the recorded notice event and require
+matched recipient and notice references and chronological evidence. Same-day
+requests need verified event order. Review the selected revenue boundary
+separately, requiring revenue linked to the business, adjacent recorded
+fiscal periods and an event in the attested current period. These reviews
+report scoped timing or revenue comparisons. Legal applicability and the
+creditor's response duty remain unevaluated. Mutate the three settings
+independently and test both source windows and evidence holds. Keep the
+exact reconciliation gate unchanged.
