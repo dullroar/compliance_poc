@@ -12,6 +12,10 @@ touches:
   - scripts/AGENTS.md
   - specs/regimes/issues/*.md
   - tests/test_rdd_issues.py
+  - compliance_mcp/ecoa/current.py
+  - tests/test_ecoa_current_reader.py
+  - compliance_mcp/records/current.py
+  - tests/test_records_current_reader.py
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_issues && python3 scripts/check_rdd_issues.py && python3 scripts/check_regime_spec.py --all --current
 requirements: [R5]
@@ -46,3 +50,25 @@ Apply Section 6 of [regulatory-decisions.md](../reference/regulatory-decisions.m
 - Record the `AUD-SHARED-GAP-*` APOR field-split decision from Section 4.7 of `regulatory-decisions.md` in `specs/regimes/issues/auditor.md` (preserving field-specific `apor_table_date` / `apor_product` behavior and noting that splitting the raw `apor_reference` key in pinned `audit-policy.yaml` waits for a future Foundation release).
 - Do NOT block waiting for pre-production counsel sign-off or a new Foundation release. Run the exact gate and mark this step done when green.
 - Because `specs/regimes/issues/*.md` is scanned by `scripts/check_rdd_coverage.py`, refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and the affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "11a-issues"` and `test: "tests/test_rdd_issues.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 before finishing.
+
+### Targeted domain evidence amendment · 2026-12-15
+
+The owner approved two native evidence changes. Keep the header gate and
+standalone wire contract unchanged. The existing 23 scoped settings retain
+their reader boundaries.
+
+- ECOA-008 adds an optional, evidence-bound review of a recorded reasons
+  response. Use the pinned authority, distinguish supported response branches
+  and written confirmation, and hold missing or mismatched recipient,
+  source or event evidence. Preserve the existing request-window result for
+  callers without response evidence. The issue gate runs the focused native
+  proof of supported and held cases.
+- ATR-017 extends D21 record-class review to recorded ATR determination
+  evidence. Use the adopted class policy and verified or attested trigger
+  and later-floor evidence, with explicit missing-trigger and active-hold
+  outcomes. A review date does not authorize destruction. Section 1026.25
+  is absent from the pinned ATR source. Preserve the legal-minimum gap,
+  and do not calculate a statutory date from an unverified source.
+
+Refresh the audited candidate receipts for the native source changes. Preserve
+the frozen issue records, exact gates and offline execution controls.
