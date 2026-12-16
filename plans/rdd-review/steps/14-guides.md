@@ -1,6 +1,6 @@
 ---
 id: 14-guides
-status: pending
+status: done
 depends_on: [13-views]
 touches:
   - README.md
@@ -23,9 +23,9 @@ touches:
 lane: none
 gate: python3 scripts/check_rdd_docs.py && PYTHONPATH=tests python3 -m unittest -v test_rdd_docs && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py
 requirements: [R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex
+claimed_at: "2026-12-16T02:42:47Z"
+evidence: Exact offline guide gate, seven documentation tests and local two-role startup smoke passed.
 ---
 
 # Give business readers the full directory and a path to the executive story
@@ -53,3 +53,12 @@ A fresh archive and isolated Python environment installed from the offline
 cache, authenticated the release and ran the worked HPML check. The named docs
 gate passed seven tests. The original protected directory check still reads the
 active plan path, so archiving still needs compatible path handling.
+
+### Verified guide and local startup
+
+The exact guide gate passed on `64aa640c`, including seven documentation
+tests, the regenerated scripts index and the context check. The
+documented offline child process ran both roles against the installed
+Foundation 1.1 release and verified their shared commitments. Both
+executive artifacts exist in local LOS integration history. Their
+publication links remain pending.
