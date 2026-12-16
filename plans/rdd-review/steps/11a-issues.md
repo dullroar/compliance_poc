@@ -82,3 +82,15 @@ and insurance availability unknown, a recorded failed FEMA servicer notice
 remains a failure. An unrecorded notice stays undetermined. Add the
 reproducible issue proof and refresh the FZD specification receipt. Keep
 the native evaluator, authority quotations and exact header gate unchanged.
+
+### HMDA and HPML issue boundaries
+
+The HMDA-014 collection notice, raw collection evidence and guarantor
+handling remain outside the minimized review input. Exercise the wire
+boundary and keep Appendix B collection and form duties under review.
+Use the dated D23 proof for its actual VMI and audit scope.
+
+HPML-004 concerns the insured depository institution or insured credit
+union exemption. Exercise the exemption boundary for the fictional ACA.
+Keep independently supported cooperative exemption evidence and any
+acquisition question separate. Preserve the counsel review flag.
