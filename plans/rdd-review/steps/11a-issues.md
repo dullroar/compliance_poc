@@ -1,6 +1,6 @@
 ---
 id: 11a-issues
-status: pending
+status: done
 depends_on: [11-reconcile]
 touches:
   - docs/rdd-issues.csv
@@ -22,9 +22,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_issues && python3 scripts/check_rdd_issues.py && python3 scripts/check_regime_spec.py --all --current
 requirements: [R5]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex
+claimed_at: "2026-12-16T02:36:25Z"
+evidence: Exact offline issue gate and strict coverage passed on 204386e9. All 323 frozen seeds accounted for.
 ---
 
 # Reconcile all 323 Compliance issues against actual behavior
@@ -121,3 +121,18 @@ year, county, units and authenticated source object. Keep missing and
 conflicting records under review. Use the existing case fields, preserve
 the wire and historical legal outcomes, and refresh the current reader
 receipt with both focused proofs under the unchanged issue gate.
+
+### Verified reconciliation
+
+The live ledger accounts for all 323 seed IDs and retains the original
+173 open and 150 deferred baseline. The checked revision records 75
+bounded policy implementations, 59 legal deferrals with counsel
+review, 11 authority reconciliations, 162 scoped behavior proofs,
+six reconciled trace groups, three partial trace groups, five verified
+exclusion boundaries and two wire limits. The original checkpoint
+counts above record an earlier stage.
+
+The frozen bundle and issue JSON remain byte-identical. Unavailable
+authority, unrecorded acts and incomplete trace links remain visible.
+The issue gate and strict coverage passed independently at `204386e9`
+with the pinned offline interpreter.
