@@ -175,6 +175,9 @@ def dispatch(data, *, march_fixture=False):
             diagnostic_lock, diagnostic_catalog = lock, catalog
         return diagnostic_catalog
 
+    def unavailable_native(domain):
+        return {"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"}
+
     results = []
     for entry in request["cases"]:
         domain = entry["domain"]
@@ -201,7 +204,7 @@ def dispatch(data, *, march_fixture=False):
                         results.append({"domain": domain, "state": "evaluated", "decision": result["decision"],
                                         "limitations": result["limitations"]})
                 except Exception:
-                    results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
+                    results.append(unavailable_native(domain))
         elif domain == VMI_DOMAIN and (request["version"] == "1.2" or request["version"] == "1.3"):
             try:
                 from compliance_mcp.vmi.wire import dispatch_wire
@@ -210,7 +213,7 @@ def dispatch(data, *, march_fixture=False):
             except Exception:
                 # A VMI transport or evaluator failure must not discard siblings.
                 # Keep details out of the returned record and any audit input.
-                results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
+                results.append(unavailable_native(domain))
         elif domain in _MARCH_DIAGNOSTIC_ROUTES and march_fixture:
             if os.environ.get("COMPLIANCE_RULE_TRACE"):
                 results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})
@@ -257,59 +260,3 @@ def dispatch(data, *, march_fixture=False):
         raise DispatchError("release changed during dispatch") from None
     return {"bundle_digest": request["bundle_digest"], "config_digest": request["config_digest"],
             "input_digest": request["input_digest"], "domains": results}
-
-
-def prepare_auditor_inputs(request, dispatched):
-    """Prepare assembled siblings and sanitized per-domain failure records.
-
-    The caller owns request validation and dispatch in one operation. The audit
-    adapter treats dictionaries without domain_determination as failed agents;
-    these records also preserve the bounded reason for the joining caller.
-    """
-    from agent_prompts import AGENTS
-    from compliance_common.assemble import assemble
-    from compliance_common.narrative import deterministic_narrative
-    from compliance_mcp.auditor.adapter import tool_arguments
-
-    if any(request.get(key) != dispatched.get(key) for key in ('bundle_digest', 'config_digest', 'input_digest')):
-        raise DispatchError('auditor dispatch identity mismatch')
-    entries, items = request.get('cases'), dispatched.get('domains')
-    if (not isinstance(entries, list) or not isinstance(items, list)
-            or [entry.get('domain') for entry in entries] != list(review_wire.DOMAIN_KEYS)
-            or [item.get('domain') for item in items] != list(review_wire.DOMAIN_KEYS)):
-        raise DispatchError('auditor dispatch directory mismatch')
-    safe_reasons = {'native_evaluation_failed', 'native_trace_active', 'native_release_mismatch',
-                    'fractional_path_unproved', 'current_route_unproved', 'typed_ybs_evidence_unavailable',
-                    'typed_ybs_policy_not_active', 'not_recorded', 'restricted', 'stale', 'ambiguous',
-                    'unsupported', 'not_built', 'pending_event', 'different_scope'}
-    results, loan, dispositions = {}, {'case_information': {'review_date': request['as_of'][:10]}}, []
-    for entry, item in zip(entries, items):
-        domain = entry['domain']
-        if item.get('state') != 'evaluated' or entry.get('state') != 'ready':
-            reason = item.get('reason')
-            reason = reason if reason in safe_reasons else 'unsupported'
-            if reason == 'native_evaluation_failed' and entry.get('state') == 'ready':
-                results[domain] = {'state': 'unavailable', 'reason': reason}
-            dispositions.append({'domain': domain, 'state': 'unavailable', 'reason': reason})
-            continue
-        try:
-            decision = item['decision']
-            if decision.get('evaluator', {}).get('name') != domain:
-                raise ValueError('native identity mismatch')
-            adapter = importlib.import_module('compliance_mcp.' + domain + '.adapter')
-            narrative = deterministic_narrative(decision, domain)
-            results[domain] = assemble(AGENTS[domain], decision, {'narrative': narrative},
-                                       adapter.extras(decision), case=entry['case'],
-                                       narrative_source='deterministic')
-            loan[domain + '_case'] = entry['case']
-            dispositions.append({'domain': domain, 'state': 'evaluated'})
-        except Exception:
-            results[domain] = {'state': 'unavailable', 'reason': 'assembly_failed'}
-            dispositions.append({'domain': domain, 'state': 'unavailable', 'reason': 'assembly_failed'})
-    successful = {item['domain'] for item in dispositions if item['state'] == 'evaluated'}
-    loan['evidence'] = [item for item in request['evidence'] if item['domain'] in successful]
-    arguments, _ = tool_arguments({'loan_data': loan, 'agent_results': results})
-    if arguments is None:
-        raise DispatchError('auditor inputs unavailable')
-    arguments['case']['expected_agents'] = [item['domain'] for item in dispositions if item['state'] != 'evaluated']
-    return {'arguments': arguments, 'dispositions': dispositions}

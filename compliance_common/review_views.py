@@ -89,7 +89,7 @@ def _hpml_escrow_finding(request, item, catalog):
 
 def _decision_audit(request, dispatched):
     """Audit the actual assembled siblings and explicitly mark failed siblings."""
-    from .review import prepare_auditor_inputs
+    from compliance_mcp.auditor.march_wire import prepare_auditor_inputs
     from compliance_mcp.auditor.rules import evaluate_auditor
 
     prepared = prepare_auditor_inputs(request, dispatched)

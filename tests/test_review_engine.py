@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from compliance_common import review, review_views, review_wire as wire
+from compliance_mcp.auditor.march_wire import prepare_auditor_inputs
 import test_review_dispatch
 
 
@@ -166,7 +167,7 @@ class AuditorPreparationTests(unittest.TestCase):
     def test_scoped_failures_reach_adapter_and_preserve_siblings(self):
         request = test_review_dispatch.DispatchTests().request(consumer_purpose=False)
         dispatch = review.dispatch(wire.canonical(request))
-        prepared = review.prepare_auditor_inputs(request, dispatch)
+        prepared = prepare_auditor_inputs(request, dispatch)
         arguments = prepared['arguments']['case']
         self.assertIn('hpml', arguments['results'])
         self.assertNotIn('elig', arguments['failed_agents'])
@@ -182,7 +183,7 @@ class AuditorPreparationTests(unittest.TestCase):
         request = test_review_dispatch.DispatchTests().request(consumer_purpose=False)
         with patch('compliance_mcp.hpml.rules.evaluate_hpml_current', side_effect=ValueError('private case detail')):
             dispatch = review.dispatch(wire.canonical(request))
-        prepared = review.prepare_auditor_inputs(request, dispatch)
+        prepared = prepare_auditor_inputs(request, dispatch)
         self.assertIn('hpml', prepared['arguments']['case']['failed_agents'])
         self.assertEqual(next(x for x in prepared['dispositions'] if x['domain'] == 'hpml')['reason'],
                          'native_evaluation_failed')
@@ -192,7 +193,7 @@ class AuditorPreparationTests(unittest.TestCase):
         request = test_review_dispatch.DispatchTests().request(consumer_purpose=False)
         dispatch = review.dispatch(wire.canonical(request))
         with patch('compliance_common.assemble.assemble', side_effect=ValueError('private customer detail')):
-            prepared = review.prepare_auditor_inputs(request, dispatch)
+            prepared = prepare_auditor_inputs(request, dispatch)
         hpml = next(row for row in prepared['dispositions'] if row['domain'] == 'hpml')
         self.assertEqual(hpml, {'domain': 'hpml', 'state': 'unavailable', 'reason': 'assembly_failed'})
         self.assertIn('hpml', prepared['arguments']['case']['failed_agents'])
@@ -204,11 +205,11 @@ class AuditorPreparationTests(unittest.TestCase):
         invalid = copy.deepcopy(dispatch)
         invalid['input_digest'] = 'wrong'
         with self.assertRaisesRegex(review.DispatchError, 'identity'):
-            review.prepare_auditor_inputs(request, invalid)
+            prepare_auditor_inputs(request, invalid)
         invalid = copy.deepcopy(dispatch)
         invalid['domains'][0]['domain'] = invalid['domains'][1]['domain']
         with self.assertRaisesRegex(review.DispatchError, 'directory'):
-            review.prepare_auditor_inputs(request, invalid)
+            prepare_auditor_inputs(request, invalid)
 
 
 class AuditorConsumerFailureTests(unittest.TestCase):
