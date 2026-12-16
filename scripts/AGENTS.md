@@ -34,7 +34,7 @@ See [the scripts guide](./README.md) for the project spending tools and their us
 * [check_rdd_docs.py](./check_rdd_docs.py)
   Run me when: checking the release's business directory and setup links.
 * [check_rdd_issues.py](./check_rdd_issues.py)
-  Run me when: checking the frozen issue accounting for the joined proof.
+  Run me when: checking frozen issue accounting and the bounded live issue evidence.
 * [check_regime_spec.py](./check_regime_spec.py)
   Run me when: you wrote or changed a file in specs/regimes/, a pinned source of a rule pack, or a pack file `authorities.yaml`.
 * [check_wording.py](./check_wording.py)

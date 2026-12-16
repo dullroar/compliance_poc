@@ -1,0 +1,9 @@
+{
+  "basis": "Record field-specific shared gaps and preserve the historical Foundation pin.",
+  "identities": 7,
+  "multiset_sha256": "995e64dfab4cff4f4c85942a7ffe3c779b60d6dec22c2d26d0e3617ece68dc4c",
+  "occurrences": 7,
+  "path": "specs/regimes/issues/auditor.md",
+  "role": "Auditor APOR shared-gap decision",
+  "source_step": "11a-issues"
+}

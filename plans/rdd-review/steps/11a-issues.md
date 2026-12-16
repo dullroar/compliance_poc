@@ -46,3 +46,17 @@ Apply Section 6 of [regulatory-decisions.md](../reference/regulatory-decisions.m
 - Record the `AUD-SHARED-GAP-*` APOR field-split decision from Section 4.7 of `regulatory-decisions.md` in `specs/regimes/issues/auditor.md` (preserving field-specific `apor_table_date` / `apor_product` behavior and noting that splitting the raw `apor_reference` key in pinned `audit-policy.yaml` waits for a future Foundation release).
 - Do NOT block waiting for pre-production counsel sign-off or a new Foundation release. Run the exact gate and mark this step done when green.
 - Because `specs/regimes/issues/*.md` is scanned by `scripts/check_rdd_coverage.py`, refresh `docs/rdd-evidence/rdd-structural-plumbing.json` (if changed) and the affected file-level `current_delta_cohort` receipt(s) in `docs/rdd-mapping.csv` / `docs/rdd-evidence/` citing `source_step: "11a-issues"` and `test: "tests/test_rdd_issues.py"`, and confirm `python3 scripts/check_rdd_coverage.py --strict` still exits 0 before finishing.
+
+### Partial checkpoint · 2026-12-15
+
+The immutable Foundation JSON remains unchanged. The live CSV accounts for all
+323 seeds: 143 have bounded behavior proofs with residuals, 77 cite bound policy
+settings with residuals, seven retain deferred legal boundaries, and 96 still
+require evidence review. Seven seeds also record a tested native schema field
+boundary. A rejected field does not prove that every encoding is unavailable.
+
+This step remains pending. Its gate can pass while these issue dispositions are
+incomplete. In particular, ECOA-008 has a request-window reader but leaves the
+requested response and written confirmation unevaluated. RESPA-006 keeps the
+monthly cushion calculation at review pending legal interpretation. Do not claim
+Section 6 completion until each residual has an evidence-backed disposition.

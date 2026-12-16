@@ -1,0 +1,72 @@
+{
+  "ATR-015": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "Open-end evasion intent is excluded from this one-loan evaluator; the HELOC scope outcome is not an evasion conclusion.",
+    "authority": "12 CFR 1026.43(h)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-1026.43",
+    "native_scope": "specs/regimes/issues/atr.md:169",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  },
+  "ATR-026": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The named definitions are excluded; the native case supplies those results as facts. Other commentary is used only where a requirement quotes it.",
+    "authority": "12 CFR 1026.43(b)(3), (7), (12)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-1026.43",
+    "native_scope": "specs/regimes/issues/atr.md:353",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  },
+  "CEV-003": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "FCA-required appraisal for safety and soundness has no loan-file origination rule in this native regime.",
+    "authority": "12 CFR 614.4260(d)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-614.4260",
+    "native_scope": "specs/regimes/issues/cev.md:38",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  },
+  "CEV-004": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The section 1.10(a) Act loan-to-value limit is outside this regime; the Act is not pinned.",
+    "authority": "12 CFR 614.4250(b)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-614.4250",
+    "native_scope": "specs/regimes/issues/cev.md:47",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  },
+  "FCRA-008": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The evaluator does not decide liability defenses; unmet duties remain not satisfied and counsel must evaluate defenses.",
+    "authority": "15 USC 1681m(c), (h)(7)",
+    "authority_url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681m.htm",
+    "native_scope": "specs/regimes/issues/fcra.md:186",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  },
+  "HPML-008": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "Open-end evasion intent is excluded from the case review; closed-end scope outcome is not an evasion conclusion.",
+    "authority": "12 CFR 1026.35(d)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-1026.35",
+    "native_scope": "specs/regimes/issues/hpml.md:194",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  },
+  "TRID-005": {
+    "classification": "deferred_legal_boundary",
+    "rationale": "The listed additional disclosure duties are excluded from this evaluator; this does not assert no duty exists.",
+    "authority": "12 CFR 1026.19(e), (f), (g)",
+    "authority_url": "https://www.ecfr.gov/current/title-12/section-1026.19",
+    "native_scope": "specs/regimes/issues/trid.md:158",
+    "owner_policy": "plans/rdd-review/reference/regulatory-decisions.md:149",
+    "counsel_review_required_before_production": true,
+    "remaining_scope": "Deferred subpart remains unimplemented; its exclusion is not a legal exemption. Verify current legal source and any native scope test before production."
+  }
+}
