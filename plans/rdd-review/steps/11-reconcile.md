@@ -25,6 +25,7 @@ touches:
   - compliance_mcp/llim/current.py
   - tests/test_llim_current_reader.py
   - compliance_mcp/ecoa/current.py
+  - compliance_mcp/fzd/current.py
   - prompts/*.md
   - agents.yaml
   - builders/sources.yaml
@@ -338,3 +339,16 @@ report scoped timing or revenue comparisons. Legal applicability and the
 creditor's response duty remain unevaluated. Mutate the three settings
 independently and test both source windows and evidence holds. Keep the
 exact reconciliation gate unchanged.
+
+### Single-building flood coverage amount · 2026-12-15
+
+The dated flood coverage setting supplies both the covered-property condition
+and the lesser-of-principal-and-available-NFIP amount. Add an optional
+single-building amount comparison to the local current review. Read matched
+property, classification, portfolio and insurance attestations, apply the
+selected condition and compare the recorded available maximum with the
+dated NFIP table. Use half-open recorded insurance validity and hold missing,
+inconsistent or unsupported evidence. The result covers a recorded one-building
+comparison. Multi-property and contents coverage, identity joins, legal coverage
+and premium remain open. Preserve default output, historical replay and wire.
+Keep the exact reconciliation gate unchanged.
