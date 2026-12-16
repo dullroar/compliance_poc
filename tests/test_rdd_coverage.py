@@ -4,6 +4,7 @@ import ast
 import csv
 import copy
 from collections import Counter
+from datetime import UTC, datetime
 import hashlib
 import json
 import os
@@ -3809,8 +3810,13 @@ class MlaSpecCurrentLineProof(unittest.TestCase):
         from compliance_mcp.mla.rules import evaluate_mla
         from test_mla_evaluator import good_case
         native_case = good_case()
-        wrapped = review_mla_current(native_case, None, None, None)
-        self.assertEqual(wrapped['historical_native_decision'], evaluate_mla(native_case))
+        instant = datetime(2026, 10, 7, 12, 0, tzinfo=UTC)
+        with patch('compliance_common.decision.datetime') as clock:
+            clock.now.return_value = instant
+            wrapped = review_mla_current(native_case, None, None, None)
+            direct = evaluate_mla(native_case)
+        self.assertEqual(wrapped['historical_native_decision']['evaluation_timestamp'], '2026-10-07T12:00:00Z')
+        self.assertEqual(wrapped['historical_native_decision'], direct)
         continuity = MLAContinuityTest()
         continuity.test_march_selection_threshold_and_missing()
         continuity.test_march_status_and_complete_mapr_evidence()
