@@ -2945,3 +2945,39 @@ class TimingRecordsReaderReceiptTests(unittest.TestCase):
         test.test_changed_missing_and_ambiguous_source_row()
         test.test_source_projection_mismatch_holds()
         D21SelectionTests().test_policy_values_and_missing_windows_hold()
+
+class ECOAPromptPolicyFileProof(unittest.TestCase):
+    def test_dated_d01_policy_selection_and_boundaries(self):
+        from compliance_mcp.ecoa.prompt_policy import evaluate_prompt_policy, release_prompt_settings
+        from tests.test_ecoa_prompt_policy import PromptPolicyTests
+        path = 'compliance_mcp/ecoa/prompt_policy.py'
+        lock, settings = release_prompt_settings()
+        self.assertEqual(lock['contract_version'], '1.1')
+        self.assertEqual(settings['lender.d01.decision_target_days']['reference'], 'D01')
+        case = PromptPolicyTests().case()
+        result = evaluate_prompt_policy(case)
+        self.assertEqual(result['basis'], 'institution_policy')
+        self.assertEqual(result['scope'], 'recorded_completion_and_decision_dispatch_only')
+        case['dispatch_date'] = '2027-03-19'; case['review_date'] = '2027-03-19'
+        self.assertEqual(evaluate_prompt_policy(case)['escalation'], 'required')
+        case['review_date'] = '2027-03-18'
+        self.assertIsNone(evaluate_prompt_policy(case))
+        self.assertEqual(path, 'compliance_mcp/ecoa/prompt_policy.py')
+
+
+class EsignTransitionReaderReceiptTests(unittest.TestCase):
+    def test_esign_attested_withdrawal_transition(self):
+        from compliance_common.suite_data import verify_release
+        from test_esign_current_transition import WithdrawalTransitionTests
+        from test_rdd_d04_setting_readers import D04SettingsTests
+        path = 'compliance_mcp/esign/current_transition.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = WithdrawalTransitionTests()
+        test.test_blocked_is_not_a_send_and_prior_is_not_invalidated()
+        test.test_actual_send_and_fresh_consent_are_separate()
+        test.test_scope_order_and_completeness_hold()
+        test.test_sent_queue_requires_exact_send_and_document_version()
+        test.test_changed_missing_ambiguous_and_source_mismatch()
+        D04SettingsTests().test_each_selected_setting_changed_missing_or_ambiguous_holds()
+        D04SettingsTests().test_each_registry_projection_mismatch_holds()
