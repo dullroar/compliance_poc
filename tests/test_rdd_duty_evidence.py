@@ -1798,3 +1798,144 @@ class RespaReferralRetentionSettingProof(unittest.TestCase):
                           None if requested == key else select(root, requested, day)):
             self.assertIsNone(current.evaluate_respa_continuity(case))
             self.assertFalse(current._bound(pack, 'ecfr-12-cfr-1024-14-2026-12-07', date(2027, 3, 3), date(2027, 3, 3)))
+
+class FrozenATRPaymentQMCohortsProof(unittest.TestCase):
+    def test_frozen_atr_payment_qm_and_repayment_roles(self):
+        import ast, csv, re
+        from scripts.check_rdd_coverage import digest, validate_frozen_cohort_evidence
+        from compliance_common.suite_data import verify_release
+        ledger=json.loads((ROOT/'docs/rdd-evidence/atr-frozen-payment-qm-cohorts.json').read_text())['entries']
+        self.assertEqual(len(ledger),4);verify_release(ROOT)
+        manifest=json.loads((ROOT/'suite_data/manifest.json').read_text())
+        with (ROOT/'suite_data/inventory/candidates.csv').open() as f:sites={r['site_id']:r for r in csv.DictReader(f)}
+        with (ROOT/'suite_data/inventory/regulatory.csv').open() as f:records=list(csv.DictReader(f))
+        path='compliance_mcp/atr/rules.py';tree=ast.parse((ROOT/path).read_text());total=0
+        for identity,entry in ledger.items():
+            self.assertEqual(manifest['core']['native_pins']['compliance'],entry['native_revision'])
+            group=('compliance',path,entry['kind'],entry['owner']);self.assertEqual(identity,digest(group))
+            fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name==entry['owner'])
+            self.assertEqual(digest(ast.dump(fn,include_attributes=False)),entry['function_ast_sha256'])
+            nodes=set()
+            for n in ast.walk(fn):
+                if entry['kind']=='python_literal' and isinstance(n,ast.Constant):value=digest(n.value)
+                elif entry['kind']=='python_comparison' and isinstance(n,ast.Compare):value=digest(ast.dump(n,include_attributes=False))
+                else:continue
+                nodes.add((n.lineno,n.col_offset,value))
+            selected=[(r,sites[r['site_id']]) for r in records if r['disposition'] in ('unresolved','policy_review')
+                      and tuple(sites[r['site_id']][k] for k in ('repository','path','kind','owner'))==group]
+            self.assertEqual(digest(sorted((r['site_id'],c['value_sha256']) for r,c in selected)),entry['candidate_digest'])
+            self.assertEqual(len(selected),len(entry['members']))
+            for _,candidate in selected:
+                match=re.fullmatch(r'L(\d+):C(\d+)',candidate['locator']);self.assertIsNotNone(match)
+                self.assertIn((int(match[1]),int(match[2]),candidate['value_sha256']),nodes)
+            validate_frozen_cohort_evidence(identity,entry,'',True,entry['candidate_digest']);total+=len(selected)
+        self.assertEqual(total,168)
+
+class ExcludedStockAndCallReportBoundaryTests(unittest.TestCase):
+    def test_stock_ledger_and_reporting_extract_boundary(self):
+        from compliance_common import review_wire
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/excluded-stock-report-duty-ledger.json').read_text())['entries']
+        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_text())['rows']
+        self.assertEqual(set(ledger), {'los:209', 'los:225'})
+        goal = (ROOT / 'plans/rdd-review/goal.md').read_text()
+        self.assertIn('filing, servicing, funds pricing, ledger', goal)
+        self.assertNotIn('call_report', review_wire.DOMAIN_KEYS)
+        for identity, entry in ledger.items():
+            row = next(r for r in catalog if r['repository'] == 'los' and r['id'] == entry['id'])
+            self.assertEqual((identity, entry['status'], row['state'], row['reason']),
+                             ('los:' + entry['id'], 'deferred_boundary', 'unsupported', entry['native_reason']))
+            self.assertEqual(entry['los_revision'], PIN)
+            self.assertTrue(entry['next_action'])
+        checkout = os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            root = Path(checkout)
+            self.assertEqual(subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip(), PIN)
+            self.assertEqual(subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain', '--untracked-files=all'], text=True), '')
+            for entry in ledger.values():
+                for path, expected in entry['los_files_sha256'].items():
+                    self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), expected)
+            trace = (root / 'docs/traceability.md').read_text()
+            self.assertIn('| 209 | Borrower stock accounting treatment | deferred:', trace)
+            self.assertIn('| 225 | Accounts and exposures reporting data | deferred:', trace)
+            gate = (root / 'src/los/workflow/gates/g05_g07.py').read_text()
+            self.assertIn('G05_AT_RISK_DISCLOSURE_MISSING', gate)
+            self.assertIn('G07_CALL_REPORT_CATEGORY_MISSING', gate)
+            book = (root / 'src/los/operations/loans.py').read_text()
+            self.assertIn('"classification": "Object"', book)
+            self.assertIn('"ok": True, "loan_id": loan_id, "status"', book)
+
+class AtrSmallCreditorSpreadSettingProof(unittest.TestCase):
+    def test_selected_spread_actual_and_explicit_synthetic_paths(self):
+        import json
+        from unittest.mock import patch
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.atr import continuity
+
+        key = 'atr.qm.small_creditor.higher_priced_spread'
+        verify_release(ROOT)
+        registry = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
+        setting = next(item for item in registry if item['key'] == key)
+        self.assertEqual((setting['operator'], setting['unit'], setting['reference']),
+                         ('ge', 'percentage_point', 'ecfr-12-cfr-1026-43-2026-12-07'))
+        select = continuity.select_setting_with_continuity
+        selected = select(ROOT, key, '2027-03-03')
+        self.assertEqual((selected['source'], selected['value']), ('continuity', '3.5'))
+        evidence = {'rate_set_date': '2027-03-03', 'lien': 'first', 'small_creditor_documented': True,
+                    'apr': '10.780', 'apr_verified': True, 'apr_record_id': 'ref-apr',
+                    'apr_can_change_first_five_years': False, 'apor': '7.280', 'apor_date': '2027-03-03',
+                    'apor_source': 'ref-source', 'apor_observation_id': 'ref-obs',
+                    'apor_comparison_record_id': 'ref-compare', 'apor_verification_id': 'ref-verify',
+                    'apor_independently_verified': True, 'apor_product_comparable': True, 'apor_verified': True}
+        def actual():
+            return continuity.evaluate_small_creditor_snapshot(evidence)
+        def demo():
+            return continuity.evaluate_demo_small_creditor_spread('2027-03-03', 'ref-apor-fixed-30-year', '10.78',
+                                                                  demo_evidence=True, apr_verified=True)
+        self.assertEqual(actual()['comparison'], 'at_or_above')
+        self.assertEqual(actual()['apor_observation'], 'case_attested_not_release_verified')
+        self.assertEqual(demo()['comparison'], 'at_or_above')
+        self.assertEqual(continuity.select_atr_rule_settings('2027-03-03')[key]['value'], '3.5')
+        def changed(root, requested, day, **kwargs):
+            result = select(root, requested, day, **kwargs)
+            if requested == key and result:
+                return {**result, 'value': '3.6', 'row': {**result['row'], 'value': '3.6'}}
+            return result
+        with patch.object(continuity, 'select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(actual()['comparison'], 'below')
+            self.assertEqual(demo()['comparison'], 'below')
+        def missing(root, requested, day, **kwargs):
+            return None if requested == key else select(root, requested, day, **kwargs)
+        with patch.object(continuity, 'select_setting_with_continuity', side_effect=missing):
+            self.assertEqual(actual()['comparison'], 'unable_to_determine')
+            self.assertEqual(demo()['reason'], 'setting_unavailable')
+            self.assertIsNone(continuity.select_atr_rule_settings('2027-03-03'))
+        evidence['apor_independently_verified'] = False
+        self.assertEqual(actual()['comparison'], 'unable_to_determine')
+        self.assertEqual(continuity.evaluate_demo_small_creditor_spread(
+            '2027-03-03', 'ref-apor-fixed-30-year', '10.78', apr_verified=True)['reason'], 'evidence_gap')
+
+class ATRLOSDifferentScopeProof(unittest.TestCase):
+    def test_atr_recorded_and_los_portfolio_scope(self):
+        from compliance_common.suite_data import verify_release
+        from test_atr_evaluator import AbilityTests, QualifiedMortgageTests
+        verify_release(ROOT)
+        ledger=json.loads((ROOT/'docs/rdd-evidence/atr-los-recorded-scope.json').read_text())['entries']
+        ids={'ATR-PAYMENT-CALCULATION','ATR-QM-TERM','ATR-QM-PAYMENTS'}
+        self.assertEqual(set(ledger),{'compliance:'+item for item in ids})
+        catalog=json.loads((ROOT/'suite_data/catalog/mapping.json').read_text())['rows']
+        for identity in ids:
+            entry=ledger['compliance:'+identity]
+            row=next(r for r in catalog if r['repository']=='compliance' and r['id']==identity)
+            self.assertEqual((row['state'],row['basis'],entry['status']),('unresolved','regulatory','different_scope'))
+            self.assertEqual(row['test_paths'],['tests/test_atr_evaluator.py'])
+            self.assertEqual(entry['los_revision'],PIN)
+            self.assertIn('matched',entry['basis'])
+        checkout=os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            root=Path(checkout)
+            self.assertEqual(subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),PIN)
+            self.assertEqual(subprocess.check_output(['git','-C',str(root),'status','--porcelain','--untracked-files=all'],text=True),'')
+            for path,expected in next(iter(ledger.values()))['los_files_sha256'].items():
+                self.assertEqual(hashlib.sha256((root/path).read_bytes()).hexdigest(),expected)
+        ability=AbilityTests();ability.test_payment_amortizing();ability.test_payment_balloon();ability.test_payment_interest_only_and_negative_amortization()
+        qm=QualifiedMortgageTests();qm.test_payments();qm.test_term()

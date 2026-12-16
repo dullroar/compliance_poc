@@ -1,0 +1,75 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:ATR-PAYMENT-CALCULATION": {
+      "repository": "compliance",
+      "id": "ATR-PAYMENT-CALCULATION",
+      "status": "different_scope",
+      "role": "Recorded payment-feature compliance compared with LOS verified component-based calculation.",
+      "basis": "Compliance reviews supplied calculation facts and feature-specific conditions. Pinned LOS calculates a covered payment from verified component evidence and checks a balloon maximum against the recorded first payment. A matched loan, all payment features and complete legal equivalence are not established.",
+      "proof_test": "test_atr_recorded_and_los_portfolio_scope",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_tests": [
+        "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+        "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+        "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm"
+      ],
+      "los_test_result": "6 passed in pinned LOS checkout",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; no matched loan or complete duty equivalence."
+    },
+    "compliance:ATR-QM-TERM": {
+      "repository": "compliance",
+      "id": "ATR-QM-TERM",
+      "status": "different_scope",
+      "role": "General-QM term rule compared with LOS small-creditor portfolio-QM product gate.",
+      "basis": "Compliance tests a general-QM term as a separate rule. Pinned LOS uses a 360-month product limit as one input to its small-creditor portfolio-QM assessment. These synthetic cases do not establish a matched loan or equivalence of the overall QM determinations.",
+      "proof_test": "test_atr_recorded_and_los_portfolio_scope",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_tests": [
+        "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+        "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+        "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm"
+      ],
+      "los_test_result": "6 passed in pinned LOS checkout",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; no matched loan or complete duty equivalence."
+    },
+    "compliance:ATR-QM-PAYMENTS": {
+      "repository": "compliance",
+      "id": "ATR-QM-PAYMENTS",
+      "status": "different_scope",
+      "role": "General-QM payment features compared with LOS portfolio-QM product gate.",
+      "basis": "Compliance tests recorded general-QM periodic payment characteristics as a separate rule. Pinned LOS uses balloon, interest-only, negative-amortization and substantially-equal flags within a small-creditor portfolio-QM assessment. Synthetic cases do not prove matched facts or equivalence of the broader duties.",
+      "proof_test": "test_atr_recorded_and_los_portfolio_scope",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_tests": [
+        "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+        "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+        "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm"
+      ],
+      "los_test_result": "6 passed in pinned LOS checkout",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; no matched loan or complete duty equivalence."
+    }
+  }
+}
