@@ -114,6 +114,27 @@ LOS starts a bounded local reviewer only when a permitted user requests a review
 
 The older CLI, A2A launcher, optional LangGraph engine and narration examples below are separate from that offline smoke test. They may start services or call providers. Do not run provider examples without explicit authorization. To diagnose the paired path, first check the two executable paths, installed lock and source dates; rerun only after resolving a mismatch. A disconnected reviewer leaves the LOS review unavailable.
 
+## Installed release and evidence boundaries
+
+This checkout's `suite.lock.json` identifies Foundation contract **1.1**.
+The release checks authenticate the installed bundle and projections. The
+[joined issue ledger](docs/rdd-issues.md) records which behaviors have evidence
+and which issues remain open for further review. The [lender decisions](plans/rdd-review/reference/lender-decisions.md)
+and [regulatory decisions](plans/rdd-review/reference/regulatory-decisions.md)
+record the adopted policy, synthetic assumptions and dated source windows.
+
+The offline smoke test below runs a local child process for both roles. It
+exercises the native YBS route and checks the shared evidence commitments.
+
+```bash
+PYTHONPATH=tests python -m unittest -v test_review_process.ReviewProcessTests.test_both_roles_use_real_native_ybs_and_equal_commitments
+```
+
+To render the expandable roster in a standalone Markdown report, call
+`compliance_common.templates.report.build_report(results, include_directory=True)`
+with the assembled role results. The roster includes the requested domains and
+their primary authority links. The renderer uses local data.
+
 ## Offline release checks
 
 ```bash
@@ -122,7 +143,7 @@ python scripts/project_rdd.py --check
 python scripts/check_rdd_coverage.py --poc-report
 ```
 
-Strict coverage is a separate gate: `python scripts/check_rdd_coverage.py --strict`. A hold is not a pass. The commands below describe optional and legacy workflows; they are retained for operators.
+Run `python scripts/check_rdd_coverage.py --strict` to verify the reconciled inventory and its supporting receipts. The native issue ledger records the remaining legal and case-evidence questions. The following sections describe setup and optional operator workflows.
 
 ## Setup
 

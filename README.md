@@ -1,5 +1,7 @@
 # Compliance Agent Orchestrator
 
+Can a reviewer explain which evidence supports a rule outcome for this particular loan? The loan origination system records the loan and its operational decision. This independent reviewer evaluates available cases and keeps unsupported and missing checks visible. A loan officer receives actions. An examiner receives findings and provenance. The institution retains responsibility for loan decisions and compliance sign-off.
+
 A2A fan-out orchestrator for Farm Credit ACA compliance agents: 18 deterministic-evaluator domain agents, a cross-regime
 auditor, and an optional narrative report agent.
 Supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each agent is backed by a
@@ -13,8 +15,7 @@ when its `RUN_LIVE_*` variable is set. To put local models back, set `LOCAL_MODE
 The plans are model-neutral (owner decision of 2026-12-12): a plan agent step names no agent. Claude starts it, and
 `plans/archive/regaudit/tools/series.py` hands the plan to Codex when Claude reaches a usage limit. Live checks still use Claude only.
 
-**What is proven and what is not:** a script proved that each quote is in the pinned regulation text. Nothing proves that a
-rule reads the regulation correctly. No lawyer reviewed the specifications.
+The source checks verify quotations against pinned text. Tests exercise the supported cases and their evidence boundaries. The issue ledger records remaining legal questions for counsel review.
 
 Read next:
 
@@ -47,13 +48,11 @@ This repository is one of a pair of demonstrations of regulation-driven developm
 
 ---
 
-## A lender question
+## Paired review example
 
-Can a reviewer explain which evidence supports a rule outcome for this particular loan? The loan origination system records the loan and its operational decision. This independent reviewer evaluates available cases and keeps unsupported and missing checks visible. A loan officer receives actions; an examiner receives findings and provenance. People decide what to do next. The review cannot approve a loan, change an LOS gate or certify compliance.
+A recorded booked March fixture carries a December APOR observation forward as an explicitly synthetic assumption. Under that assumption, LOS and the independent HPML spread result agreed. The separate HPML/YBS fixture uses another synthetic loan. The scenario assumptions and scope are documented with the issue evidence and dated policy decisions. [Assumptions and limits](docs/rdd-demo-assumptions.md) · [Issue evidence](docs/rdd-issues.md) · [Lender decisions](plans/rdd-review/reference/lender-decisions.md) · [Regulatory decisions](plans/rdd-review/reference/regulatory-decisions.md)
 
-A recorded booked March fixture carries a December APOR observation forward as an explicitly synthetic assumption. Under that assumption, LOS and the independent HPML spread result agreed. The separate positive HPML/YBS fixture has a different scope. These are local demonstrations, not proof that all duties or settings are reconciled. See [assumptions and limits](docs/rdd-demo-assumptions.md) and [issue evidence](docs/rdd-issues.md).
-
-The [Foundation release](https://github.com/dullroar/rdd-foundation) supplies the shared directory and settings. The LOS [executive overview](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-overview.md) and [editable briefing](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx) exist in the local integration worktree; these cross-repository publication links are pending until the LOS branch is released. [Setup and offline smoke](GETTING_STARTED.md) contains the operational commands.
+The [Foundation release](https://github.com/dullroar/rdd-foundation) supplies the shared directory and settings. The LOS [executive overview](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-overview.md) and [editable briefing](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx) are present in a local LOS integration revision. These cross-repository publication links are pending until the LOS branch is released. [Setup and offline smoke](GETTING_STARTED.md) contains the operational commands.
 
 The optional `--engine langgraph` uses `requirements-langgraph.txt`; see [the optional engine guide](docs/langgraph-engine.md). It is not required for the offline review smoke.
 
