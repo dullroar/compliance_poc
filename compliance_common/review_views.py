@@ -89,32 +89,13 @@ def _hpml_escrow_finding(request, item, catalog):
 
 def _decision_audit(request, dispatched):
     """Audit the actual assembled siblings and explicitly mark failed siblings."""
-    from importlib import import_module
-    from agent_prompts import AGENTS
-    from .assemble import assemble
-    from .narrative import deterministic_narrative
-    from compliance_mcp.auditor.adapter import tool_arguments
+    from .review import prepare_auditor_inputs
     from compliance_mcp.auditor.rules import evaluate_auditor
 
-    results, loan = {}, {"case_information": {"review_date": request["as_of"][:10]},
-                         "evidence": request["evidence"]}
-    for entry, item in zip(request["cases"], dispatched["domains"]):
-        domain = entry["domain"]
-        if item["state"] != "evaluated":
-            results[domain] = None
-            continue
-        decision = item["decision"]
-        adapter = import_module("compliance_mcp." + domain + ".adapter")
-        narrative = deterministic_narrative(decision, domain)
-        results[domain] = assemble(AGENTS[domain], decision, {"narrative": narrative},
-                                   adapter.extras(decision), case=entry["case"], narrative_source="deterministic")
-        loan[domain + "_case"] = entry["case"]
-    if not any(value is not None for value in results.values()):
+    prepared = prepare_auditor_inputs(request, dispatched)
+    if not any(item['state'] == 'evaluated' for item in prepared['dispositions']):
         return None
-    arguments, _ = tool_arguments({"loan_data": loan, "agent_results": results})
-    if not arguments:
-        raise ValueError("auditor inputs unavailable")
-    return evaluate_auditor(arguments["case"])
+    return evaluate_auditor(prepared['arguments']['case'])
 
 
 def _receipt_comparisons(request, decisions):
@@ -180,17 +161,17 @@ def project(request, dispatched, *, march_fixture=False):
             row = {"domain": key, "coverage": "unknown", "state": state, "comparison": "not_run", "reason": reason if reason in _REASONS else "unsupported"}
         domains.append(row)
     auditor = {"state": "not_run"}
+    # Only native records which passed the release catalog projection can be
+    # presented to either auditor path as successful siblings.
+    vetted = dict(dispatched, domains=[
+        (dict(domain=item["domain"], state="unavailable", reason="unsupported")
+         if item["state"] == "evaluated" and item["domain"] not in decisions else item)
+        for item in items
+    ])
     if march_fixture and request["stage"] == "booked":
         from compliance_mcp.auditor.march_wire import audit_booked_march
 
         try:
-            # A native record that failed release/catalog projection is held;
-            # it must not become an auditor success or a comparison input.
-            vetted = dict(dispatched, domains=[
-                (dict(domain=item["domain"], state="unavailable", reason="unsupported")
-                 if item["state"] == "evaluated" and item["domain"] not in decisions else item)
-                for item in items
-            ])
             audit = audit_booked_march(request, vetted)
             if audit["state"] != "not_run":
                 decision = _native_projection("auditor", audit["decision"], catalog)
@@ -200,7 +181,7 @@ def project(request, dispatched, *, march_fixture=False):
             auditor = {"state": "unavailable"}
     if march_fixture and request["stage"] == "decision" and "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
         try:
-            record = _decision_audit(request, dispatched)
+            record = _decision_audit(request, vetted)
             if record is not None:
                 decision = _native_projection("auditor", record, catalog)
                 decisions["auditor"] = decision

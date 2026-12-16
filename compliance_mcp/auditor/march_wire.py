@@ -1,13 +1,6 @@
 """Run a scoped booked-March audit without exposing case facts or messages."""
 from datetime import date
-from importlib import import_module
-
-from agent_prompts import AGENTS
-from compliance_common.assemble import assemble
-from compliance_common.narrative import deterministic_narrative
-
 from compliance_common import review_wire
-from .adapter import tool_arguments
 from .rules import evaluate_auditor
 
 
@@ -33,36 +26,12 @@ def audit_booked_march(request, dispatched):
     if ([e['domain'] for e in entries] != list(review_wire.DOMAIN_KEYS)
             or [e['domain'] for e in items] != list(review_wire.DOMAIN_KEYS)):
         raise ValueError('dispatch directory mismatch')
-    results, held = {}, []
-    loan = {'case_information': {'review_date': day.isoformat()}}
-    for entry, item in zip(entries, items):
-        domain = entry['domain']
-        if entry['state'] != 'ready' or item['state'] != 'evaluated':
-            # Every hold is expected by the auditor, but an unrun or missing
-            # input is not an evaluator failure. Never compare a held case.
-            held.append(domain)
-            if item.get('reason') == 'native_evaluation_failed':
-                results[domain] = None
-            continue
-        decision = item['decision']
-        if decision.get('evaluator', {}).get('name') != domain:
-            raise ValueError('native decision domain mismatch')
-        adapter = import_module('compliance_mcp.' + domain + '.adapter')
-        narrative = deterministic_narrative(decision, domain)
-        results[domain] = assemble(AGENTS[domain], decision, {'narrative': narrative},
-                                   adapter.extras(decision), case=entry['case'],
-                                   narrative_source='deterministic')
-        loan[domain + '_case'] = entry['case']
-    successful = {domain for domain, result in results.items() if result is not None}
-    if not successful:
+    from compliance_common.review import prepare_auditor_inputs
+
+    prepared = prepare_auditor_inputs(request, dispatched)
+    if not any(item['state'] == 'evaluated' for item in prepared['dispositions']):
         return {'state': 'not_run', 'agents_reviewed': [], 'agents_missing': [], 'checks_not_run': [], 'rules': []}
-    # Presence of this list opts into the auditor's evidence-bound comparison
-    # rules. Only evidence from evaluated siblings may participate.
-    loan['evidence'] = [e for e in request['evidence'] if e['domain'] in successful]
-    arguments, _ = tool_arguments({'loan_data': loan, 'agent_results': results})
-    if not arguments:
-        raise ValueError('auditor inputs unavailable')
-    arguments['case']['expected_agents'] = held
+    arguments = prepared['arguments']
     record = evaluate_auditor(arguments['case'])
     audit = record['auditor_evaluation']
     # Only code-owned IDs and outcomes leave this function. Comparison messages

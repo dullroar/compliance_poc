@@ -1,9 +1,9 @@
 {
+  "basis": "The dispatcher validates the selected request and release, keeps the ordered domain roster, isolates VMI and other native failures, and preserves successful siblings. Auditor preparation assembles only evaluated native cases, sends explicit bounded failure objects, filters evidence to successful siblings and retains per-domain reasons. Inactive or missing cases are not evaluator failures.",
+  "identities": 65,
+  "multiset_sha256": "ace09db47432843f5d75a3844df283972ee1783e76d0e9b2deb1d1923b9d2c15",
+  "occurrences": 164,
   "path": "compliance_common/review.py",
-  "multiset_sha256": "049afa5ccfc4c402beec49d9a35d43f52edd8a33d5b6054f6d65326b88f78163",
-  "source_step": "04h-ybs-dispatch",
-  "identities": 15,
-  "occurrences": 27,
-  "role": "Review dispatch routing, bundle identity, typed result isolation and diagnostic markers.",
-  "basis": "Reviewed residual roles cover sentinels, version routes, domain and fact keys, release equality, two-place precision and hold reasons. Primary 1.1 tests exercise typed YBS, HPML marker, missing proof and March diagnostics. Local 1.2 and 1.3 exported-bundle executions exercised opt-in VMI and YBS routes; this establishes dispatch behavior, not legal coverage. Global bundle corruption and module import failures are not proved by the VMI isolation injections."
+  "role": "Verified domain dispatch and explicit auditor inputs",
+  "source_step": "12-engine"
 }

@@ -1,9 +1,9 @@
 {
+  "basis": "The existing dated synthetic route checks release and domain order, then consumes actual assembled successes and explicit scoped failures. Only bounded audit state, native IDs and rule outcomes enter the public projection. Missing cases stay expected and never count as successful or failed evaluator calls.",
+  "identities": 56,
+  "multiset_sha256": "6fb3db35f8e93c9143f4250b95f75a8353e848831f90b6df5e7be1f2fd578544",
+  "occurrences": 70,
   "path": "compliance_mcp/auditor/march_wire.py",
-  "multiset_sha256": "f9d31833a84925a1271ec4d5db393d29420f0eba98635469f2eaf75f5e1f3dd6",
-  "source_step": "10-auditor",
-  "identities": 69,
-  "occurrences": 92,
-  "role": "Opt-in booked March auditor assembly and held sibling, identity and output-scope controls.",
-  "basis": "Reviewed all residual occurrences: stage and date window, request/dispatch identity and order, native evaluator identity, expected held and failed siblings, evidence selection, deterministic assembly, result states and limited output. Native booked audit and sibling tests exercise actual siblings, identity/order and evaluator mismatch, missing/failed/unprojectable siblings, window boundaries, comparison evidence and redaction. This is synthetic diagnostic scope, not legal completeness, independent factual verification or a live production audit."
+  "role": "Bounded booked March auditor handoff",
+  "source_step": "12-engine"
 }
