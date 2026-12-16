@@ -2740,3 +2740,52 @@ class ECOACurrentCLIFileProof(unittest.TestCase):
         prompt=PromptPolicyProcessTests().run_cli(PromptPolicyTests().case(),'--prompt-policy')
         self.assertEqual(prompt.returncode,0);self.assertEqual(json.loads(prompt.stdout)['state'],'evaluated')
         self.assertEqual(path,'compliance_mcp/ecoa/current_cli.py')
+
+
+class VmiCurrentReaderReceiptTests(unittest.TestCase):
+    def test_vmi_current_policy_and_privacy(self):
+        from compliance_common.suite_data import verify_release
+        from test_vmi_evaluator import VMICurrentContextTests, VMICurrentContinuityTest
+        from test_rdd_notice_current_settings import D23SelectionTests
+        path = 'compliance_mcp/vmi/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = VMICurrentContextTests()
+        test.test_video_presence_declination_and_access_log()
+        test.test_each_applicant_and_lawful_marital_basis()
+        test.test_protected_answer_rejected_and_policy_drift_fails_closed()
+        VMICurrentContinuityTest().test_selected_limit_and_protected_answer_exclusion()
+        D23SelectionTests().test_each_policy_mutation_and_missing_window_holds()
+
+    def test_vmi_wire_source_and_primary_route(self):
+        from compliance_common.suite_data import verify_release
+        from test_review_vmi_wire import VMIWireEvaluatorTests
+        from test_rdd_vmi_dispatch_candidates import VMIDispatchCandidates
+        path = 'compliance_mcp/vmi/wire.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = VMIWireEvaluatorTests(); test.setUp()
+        test.test_actual_application_date_selects_threshold_and_keeps_monitoring_restricted()
+        test.test_only_opted_in_march_projection_reaches_native_evaluator()
+        test.test_a_changed_exact_numeric_source_reaches_native_coverage()
+        test.test_missing_purpose_is_unable_to_determine()
+        VMIDispatchCandidates().test_v11_vmi_does_not_enter_typed_reader()
+
+class ECOAAuthorityFileProof(unittest.TestCase):
+    def test_pinned_valuation_authority_quotes_and_rule_mapping(self):
+        from compliance_common.pack import load_yaml
+        from compliance_common.suite_data import historical_source,verify_release
+        from compliance_common.text import normalize
+        from scripts.check_regime_spec import check,squeeze
+        path='compliance_mcp/ecoa/pack/authorities.yaml'
+        verify_release(ROOT)
+        authorities=load_yaml(ROOT/path);manifest_path='compliance_mcp/ecoa/pack/manifest.yaml';manifest=load_yaml(ROOT/manifest_path)
+        sources={s['id']:s for s in manifest['sources']}
+        for rule in ('ECOA-VALUATION-SCOPE','ECOA-VALUATION-NOTICE','ECOA-VALUATION-COPY'):
+            entry=authorities['rules'][rule];self.assertEqual((entry['basis'],entry['mark']),('regulatory','V'))
+            for authority in entry['authority']:
+                source=sources[authority['source']];obj=historical_source(ROOT,manifest_path,source)
+                self.assertEqual(hashlib.sha256(obj.read_bytes()).hexdigest(),authority['source_sha256'])
+                self.assertIn(squeeze(authority['quote']),squeeze(normalize(obj.read_bytes())))
+        self.assertEqual(check('ecoa',ROOT),[])
+        self.assertEqual(path,'compliance_mcp/ecoa/pack/authorities.yaml')
