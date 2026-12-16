@@ -4,6 +4,7 @@ status: pending
 depends_on: [14-guides]
 touches:
   - docs/suite.md
+  - tests/test_rdd_coverage.py
 lane: none
 gate: python3 scripts/import_rdd.py --check && python3 scripts/project_rdd.py --check && python3 scripts/check_rdd_coverage.py --strict && python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --matrix --check && python3 -m builders.build verify-prompts && python3 scripts/check_rdd_docs.py && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py && python3 scripts/check_rdd_issues.py
 requirements: [R4]
@@ -146,3 +147,14 @@ still exits 1 at strict coverage. The final scoped report has
 5,481 unreviewed candidate identities, 9,330 occurrences, 160
 unbound Compliance settings and 749 held duties. The protected
 offline acceptance remains pending.
+
+### Reproduced offline verification repairs
+
+The integrated baseline exposed a clock-boundary failure in the MLA
+historical decision proof. Freeze the decision-record clock for the wrapper
+and the direct evaluation at the same UTC instant. Keep the full-record
+assertion and verify its timestamp explicitly.
+
+Install the exact MCP lock from available local package artifacts in an
+isolated test environment. Verify every lock version before running the
+header gate and serial suite with the network namespace isolated.
