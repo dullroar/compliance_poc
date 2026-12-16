@@ -1560,3 +1560,132 @@ class ECOAReasonRevenueEvidenceProof(unittest.TestCase):
         general = current.review_ecoa_current(nonbusiness, valuation,
                                              reason_evidence=self.request('2027-03-03', 'general_disclosure'))
         self.assertEqual(general['reason_request_review']['window'], 'within')
+
+
+class FZDSingleBuildingEvidenceProof(unittest.TestCase):
+    def evidence(self, day='2026-12-10'):
+        from datetime import date, timedelta
+        end = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+        return {'event_date': day,
+                'property': {'property_ref': 'ref-property', 'classification_source_ref': 'ref-classification',
+                             'classification_verified': True, 'classification_date': day, 'structure': 'building',
+                             'sfha': True, 'flood_insurance_available': True, 'condition_verified': True,
+                             'coverage_kind': 'building', 'property_class': 'single_family'},
+                'portfolio': {'property_ref': 'ref-property', 'source_ref': 'ref-portfolio', 'verified': True,
+                              'as_of': day, 'inventory_complete': True, 'property_count': 1,
+                              'other_property_excluded': True, 'contents_excluded': True, 'outstanding_principal': '300000.00'},
+                'insurance': {'property_ref': 'ref-property', 'source_ref': 'ref-insurance', 'verified': True,
+                              'as_of': day, 'effective_start': day, 'effective_end_exclusive': end,
+                              'effective_verified': True, 'maximum_available_verified': True,
+                              'maximum_available': '250000.00', 'coverage': '250000.00'}}
+
+    def test_dated_single_building_amount_and_precision(self):
+        from decimal import localcontext
+        from compliance_mcp.fzd import current
+        key = 'fzd.coverage_minimum'
+        for day, source in (('2026-10-07', 'foundation'), ('2027-03-03', 'continuity')):
+            evidence = self.evidence(day)
+            with localcontext() as context:
+                context.prec = 4
+                result = current.review_single_building_coverage(evidence)
+            self.assertEqual((result['comparison'], result['required_amount'], result['definition']['source']),
+                             ('met', '250000.00', source))
+            self.assertEqual((result['legal_coverage'], result['premium']), ('not_evaluated', 'not_evaluated'))
+            self.assertEqual(result['definition']['row'].get('key', key), key)
+            evidence['insurance']['coverage'] = '249999.99'
+            self.assertEqual(current.review_single_building_coverage(evidence)['comparison'], 'shortfall')
+            evidence['portfolio']['outstanding_principal'] = '200000.00'
+            self.assertEqual(current.review_single_building_coverage(evidence)['required_amount'], '200000.00')
+        for amount in ('200000', '200000.0', '200000.00'):
+            amounts = self.evidence()
+            amounts['portfolio']['outstanding_principal'] = amount
+            self.assertEqual(current.review_single_building_coverage(amounts)['required_amount'], '200000.00')
+        large = self.evidence()
+        large['portfolio']['outstanding_principal'] = '123456789012345678901234567890.12'
+        self.assertEqual(current.review_single_building_coverage(large)['required_amount'], '250000.00')
+        lower = self.evidence()
+        lower['insurance'].update(maximum_available='200000.00', coverage='200000.00')
+        self.assertEqual(current.review_single_building_coverage(lower)['required_amount'], '200000.00')
+        lower['insurance']['maximum_available_verified'] = False
+        self.assertEqual(current.review_single_building_coverage(lower)['comparison'], 'review')
+        condo = self.evidence()
+        condo['property'].update(property_class='residential_condominium_building', unit_count=3)
+        condo['portfolio']['outstanding_principal'] = '800000.00'
+        condo['insurance'].update(maximum_available='750000.00', coverage='750000.00')
+        with localcontext() as context:
+            context.prec = 4
+            result = current.review_single_building_coverage(condo)
+        self.assertEqual((result['comparison'], result['required_amount']), ('met', '750000.00'))
+
+    def test_missing_scope_and_effective_evidence_hold(self):
+        from compliance_mcp.fzd import current
+        for section, field, value in (('property', 'classification_verified', False),
+                ('property', 'property_class', 'unsupported'), ('property', 'sfha', None),
+                ('portfolio', 'property_ref', 'ref-other'), ('portfolio', 'inventory_complete', False),
+                ('portfolio', 'contents_excluded', False), ('portfolio', 'other_property_excluded', False),
+                ('insurance', 'property_ref', 'ref-other'), ('insurance', 'maximum_available_verified', False),
+                ('insurance', 'maximum_available', '250001.00'), ('insurance', 'maximum_available', None),
+                ('insurance', 'as_of', '2026-12-09'), ('insurance', 'effective_verified', False),
+                ('insurance', 'effective_end_exclusive', '2026-12-10'),
+                ('insurance', 'coverage', '01.00')):
+            evidence = self.evidence()
+            evidence[section][field] = value
+            with self.subTest(section=section, field=field):
+                self.assertEqual(current.review_single_building_coverage(evidence)['comparison'], 'review')
+
+    def test_missing_and_unsupported_sources_hold(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        original = current.select_setting_with_continuity
+        for field in ('amount', 'condition', 'missing', 'nfip_missing', 'nfip_smaller'):
+            def changed(root, key, day):
+                selected = original(root, key, day)
+                if key == 'fzd.coverage_minimum' and field in ('amount', 'condition', 'missing'):
+                    if field == 'missing': return None
+                    selected = copy.deepcopy(selected)
+                    selected['value'][field] = 'unsupported'
+                if key == 'fzd.nfip.regular_program_maxima' and field == 'nfip_missing': return None
+                if key == 'fzd.nfip.regular_program_maxima' and field == 'nfip_smaller':
+                    selected = copy.deepcopy(selected)
+                    for row in selected['value']:
+                        if row['property'] == 'single_family' and row['coverage'] == 'building':
+                            row['maximum_usd'] = '240000'
+                return selected
+            with self.subTest(field=field), patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(current.review_single_building_coverage(self.evidence())['comparison'], 'review')
+
+    def test_foundation_source_metadata_holds(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        original = current.select_setting_with_continuity
+        for field, value in (('type', 'text'), ('unit', 'USD'), ('consumers', ['los'])):
+            def changed(root, key, day):
+                selected = original(root, key, day)
+                if key == 'fzd.coverage_minimum':
+                    selected = copy.deepcopy(selected)
+                    selected['setting'][field] = value
+                return selected
+            with self.subTest(field=field), patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(current.review_single_building_coverage(self.evidence('2026-10-07'))['comparison'], 'review')
+
+    def test_optional_wrapper_preserves_default_and_guards_case_date(self):
+        from compliance_mcp.fzd import current
+        import test_fzd_evaluator
+        case = test_fzd_evaluator.case(transaction_date='2026-12-10', original_principal_balance=425000,
+            insurance={**test_fzd_evaluator.case()['insurance'], 'effective_date': '2026-01-01', 'expiration_date': '2027-01-01'})
+        baseline = current.review_fzd_current(case, {})
+        self.assertNotIn('coverage_amount_review', baseline)
+        selected = current.review_fzd_current(case, {}, coverage_amount_evidence=self.evidence())
+        self.assertEqual(selected['coverage_amount_review']['comparison'], 'met')
+        self.assertEqual({k: v for k, v in baseline['historical_native_decision'].items() if k != 'evaluation_timestamp'},
+                         {k: v for k, v in selected['historical_native_decision'].items() if k != 'evaluation_timestamp'})
+        self.assertEqual(baseline['allocation_review'], selected['allocation_review'])
+        from datetime import date
+        same_date = self.evidence()
+        same_date['event_date'] = date(2026, 12, 10)
+        self.assertEqual(current.review_fzd_current(case, {}, coverage_amount_evidence=same_date)['coverage_amount_review']['comparison'], 'met')
+        mismatch = current.review_fzd_current(case, {}, coverage_amount_evidence=self.evidence('2027-03-03'))
+        self.assertEqual(mismatch['coverage_amount_review']['reason'], 'case_date_conflict')
+        self.assertEqual(mismatch['coverage_amount_review']['legal_coverage'], 'not_evaluated')

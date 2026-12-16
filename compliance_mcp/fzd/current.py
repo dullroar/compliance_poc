@@ -1,7 +1,8 @@
 """Select the released small-loan flood exception without changing legacy replay."""
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 import json
+import re
 from pathlib import Path
 
 from compliance_common.pack import EvaluatorValidationError, as_date, validate_instance
@@ -392,7 +393,8 @@ def review_escrow_current(event_date, evidence):
 
 
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
-                       seller_assurance_evidence=None, as_of_date=None, *, recorded_date=None):
+                       seller_assurance_evidence=None, as_of_date=None, *, recorded_date=None,
+                       coverage_amount_evidence=None):
     """Keep the native findings and the current legal and policy holds together."""
     from .rules import evaluate_fzd
     if recorded_date is not None and as_of_date is not None and as_date(recorded_date, "recorded_date") > as_date(as_of_date, "as_of_date"):
@@ -424,7 +426,7 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
         rows = [r for r in settings['lender.d12.fresh_determination']['rows'] if r.get('status') == 'known']
         if len(rows) == 1 and rows[0].get('value') == 'fresh per supported origination':
             d12 = 'not_yet_effective' if event_date < rows[0]['start'] else 'applies' if rows[0]['end'] == 'ongoing' or event_date < rows[0]['end'] else 'review'
-    return {"outcome": "review_required", "historical_native_decision": native,
+    result = {"outcome": "review_required", "historical_native_decision": native,
             "exception_review": exception, "policy_review": policy, "seller_assurance_review": seller,
             "force_placement_review": review_force_placement_current(case, native),
             "native_notice_review": review_native_notice_current(case, native, recorded_date),
@@ -432,6 +434,20 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
             "escrow_current_review": review_escrow_current(event_date, evidence.get("escrow_classification") if isinstance(evidence, dict) else None),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,
             "limitations": ["Current coverage authority and local evidence must be resolved before a complete flood decision."]}
+    # The optional record is independent; a matching date is not an identity join.
+    if coverage_amount_evidence is not None:
+        recorded_day = coverage_amount_evidence.get('event_date') if isinstance(coverage_amount_evidence, dict) else None
+        try:
+            conflict = (event_date is not None and recorded_day is not None
+                        and as_date(event_date, 'transaction_date') != as_date(recorded_day, 'event_date'))
+        except (TypeError, ValueError):
+            conflict = True
+        if conflict:
+            result['coverage_amount_review'] = {'comparison': 'review', 'reason': 'case_date_conflict',
+                                                'legal_coverage': 'not_evaluated', 'premium': 'not_evaluated'}
+        else:
+            result['coverage_amount_review'] = review_single_building_coverage(coverage_amount_evidence)
+    return result
 
 
 def review_flood_allocation(principal, properties, *, allocation_mode=None):
@@ -474,3 +490,77 @@ def review_flood_allocation(principal, properties, *, allocation_mode=None):
     if allocation_mode == 'allocated' and allocated != principal:
         return {'outcome': 'review', 'reason': 'allocation_not_reconciled'}
     return {'outcome': 'shortfall' if any(f['outcome'] == 'shortfall' for f in findings) else 'met', 'buildings': findings}
+
+def review_single_building_coverage(evidence):
+    """Compare attested single-building amounts, without deciding legal coverage."""
+    from .current_notice import _ref
+    hold = {'comparison': 'review', 'legal_coverage': 'not_evaluated', 'premium': 'not_evaluated'}
+    try:
+        if not isinstance(evidence, dict):
+            return hold
+        event = as_date(evidence['event_date'], 'event_date').isoformat()
+        prop, portfolio, insurance = (evidence[key] for key in ('property', 'portfolio', 'insurance'))
+        if not all(isinstance(item, dict) for item in (prop, portfolio, insurance)):
+            return hold
+        property_ref = prop.get('property_ref')
+        if (not _ref(property_ref) or not _ref(prop.get('classification_source_ref'))
+                or prop.get('classification_verified') is not True or prop.get('classification_date') != event
+                or prop.get('structure') not in ('building', 'mobile_home') or prop.get('sfha') is not True
+                or prop.get('flood_insurance_available') is not True or prop.get('condition_verified') is not True
+                or prop.get('coverage_kind') != 'building'):
+            return hold
+        if (portfolio.get('property_ref') != property_ref or not _ref(portfolio.get('source_ref'))
+                or portfolio.get('verified') is not True or portfolio.get('as_of') != event
+                or portfolio.get('inventory_complete') is not True or portfolio.get('property_count') != 1
+                or type(portfolio.get('property_count')) is not int or portfolio.get('other_property_excluded') is not True
+                or portfolio.get('contents_excluded') is not True):
+            return hold
+        if (insurance.get('property_ref') != property_ref or not _ref(insurance.get('source_ref'))
+                or insurance.get('verified') is not True or insurance.get('as_of') != event
+                or insurance.get('effective_verified') is not True
+                or not as_date(insurance['effective_start'], 'effective_start') <= as_date(event, 'event_date')
+                < as_date(insurance['effective_end_exclusive'], 'effective_end_exclusive')
+                or insurance.get('maximum_available_verified') is not True):
+            return hold
+        def amount(value):
+            if not isinstance(value, str) or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?', value):
+                raise ValueError('invalid canonical amount')
+            number = Decimal(value)
+            return number
+        principal = amount(portfolio.get('outstanding_principal'))
+        available = amount(insurance.get('maximum_available'))
+        coverage = amount(insurance.get('coverage'))
+        if available <= 0:
+            return hold
+        selected = select_setting_with_continuity(ROOT, 'fzd.coverage_minimum', event)
+        expected = {'amount': 'lesser of outstanding principal and maximum available NFIP coverage for the particular property',
+                    'condition': 'covered building or mobile home in a special flood hazard area where flood insurance is available'}
+        if (not isinstance(selected, dict) or selected.get('value') != expected
+                or not isinstance(selected.get('row'), dict) or selected['row'].get('value') != expected):
+            return hold
+        if selected.get('source') == 'foundation':
+            setting = selected.get('setting')
+            if (not isinstance(setting, dict) or setting.get('key') != 'fzd.coverage_minimum'
+                    or setting.get('kind') != 'law' or setting.get('scope') != 'fca_flood_coverage'
+                    or setting.get('selector') != 'event_date' or setting.get('type') != 'object'
+                    or setting.get('unit') != 'none' or 'compliance' not in setting.get('consumers', [])
+                    or setting.get('reference') != 'ecfr-12-cfr-614-4930-2026-10-07'):
+                return hold
+        elif (selected.get('source') != 'continuity' or selected['row'].get('key') != 'fzd.coverage_minimum'
+              or selected['row'].get('authority_class') != 'regulatory_continuity'
+              or selected['row'].get('citation') != '12 CFR 614.4930'):
+            return hold
+        # The existing NFIP reader may multiply a per-unit value; avoid ambient precision.
+        with localcontext() as context:
+            context.prec = max(28, len(str(prop.get('unit_count', ''))) + 32)
+            nfip = review_nfip_maximum_current(event, {'property_class': prop.get('property_class'),
+                                                        'coverage_kind': prop['coverage_kind'],
+                                                        'unit_count': prop.get('unit_count')})
+        if nfip.get('outcome') != 'selected' or available > Decimal(nfip['maximum_usd']):
+            return hold
+        required = min(principal, available)
+        return {'comparison': 'met' if coverage >= required else 'shortfall', 'required_amount': format(required, '.2f'),
+                'definition': selected, 'nfip': nfip, 'evidence': 'attested_not_independently_verified',
+                'scope': 'single_building_only', 'legal_coverage': 'not_evaluated', 'premium': 'not_evaluated'}
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        return hold
