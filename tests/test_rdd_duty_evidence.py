@@ -1939,3 +1939,84 @@ class ATRLOSDifferentScopeProof(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((root/path).read_bytes()).hexdigest(),expected)
         ability=AbilityTests();ability.test_payment_amortizing();ability.test_payment_balloon();ability.test_payment_interest_only_and_negative_amortization()
         qm=QualifiedMortgageTests();qm.test_payments();qm.test_term()
+
+class ATRLOSFactorScopeProof(unittest.TestCase):
+    def test_atr_considered_and_los_verified_factors(self):
+        from compliance_common.suite_data import verify_release
+        from test_atr_evaluator import AbilityTests
+        verify_release(ROOT)
+        ledger=json.loads((ROOT/'docs/rdd-evidence/atr-los-factor-scope.json').read_text())['entries']
+        ids={'ATR-CONSIDER-INCOME','ATR-CONSIDER-EMPLOYMENT','ATR-MORTGAGE-OBLIGATIONS','ATR-CONSIDER-CREDIT-HISTORY'}
+        self.assertEqual(set(ledger),{'compliance:'+item for item in ids})
+        catalog=json.loads((ROOT/'suite_data/catalog/mapping.json').read_text())['rows']
+        probe=ROOT/'docs/rdd-evidence/los-atr-factor-probe.py'
+        for identity in ids:
+            entry=ledger['compliance:'+identity]
+            row=next(r for r in catalog if r['repository']=='compliance' and r['id']==identity)
+            self.assertEqual((row['state'],row['basis'],entry['status']),('unresolved','regulatory','different_scope'))
+            self.assertEqual(row['test_paths'],['tests/test_atr_evaluator.py'])
+            self.assertEqual(hashlib.sha256(probe.read_bytes()).hexdigest(),entry['probe_sha256'])
+            self.assertEqual(entry['los_revision'],PIN)
+            self.assertIn('duty equivalence',entry['basis'])
+        checkout=os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            root=Path(checkout)
+            self.assertEqual(subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),PIN)
+            self.assertEqual(subprocess.check_output(['git','-C',str(root),'status','--porcelain','--untracked-files=all'],text=True),'')
+            for path,expected in next(iter(ledger.values()))['los_files_sha256'].items():
+                self.assertEqual(hashlib.sha256((root/path).read_bytes()).hexdigest(),expected)
+        fixture=AbilityTests();fixture.test_income();fixture.test_employment();fixture.test_mortgage_obligations();fixture.test_credit_history()
+
+class FrozenMlaThreeValuedStructuralProof(unittest.TestCase):
+    def test_frozen_mla_three_valued_structural(self):
+        import ast
+        import csv
+        import re
+        from scripts.check_rdd_coverage import digest, python_candidates, structural_python_candidates, validate_frozen_cohort_evidence
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.mla import rules
+        verify_release(ROOT)
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/frozen-mla-three-valued-cohorts.json').read_text())['entries']
+        self.assertEqual({entry['owner'] for entry in ledger.values()}, {'_all', '_any', '_not'})
+        self.assertEqual(len(ledger), 3)
+        manifest = json.loads((ROOT / 'suite_data/manifest.json').read_text())
+        with (ROOT / 'suite_data/inventory/candidates.csv').open() as f:
+            sites = {r['site_id']: r for r in csv.DictReader(f)}
+        with (ROOT / 'suite_data/inventory/regulatory.csv').open() as f:
+            records = list(csv.DictReader(f))
+        raw = (ROOT / 'docs/rdd-evidence/frozen-mla-rules-2878a0cb.txt').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), 'c990490ee897e4b53edfc576ebaa8a96a7b1a2fc5cc2adfb09225df27beee5e7')
+        self.assertEqual(hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(), 'c112ee7f6b35999ee888bc9599f88f04d5b316b3')
+        text = raw.decode('utf-8')
+        tree = ast.parse(text)
+        nodes = {(n.lineno, n.col_offset): n for n in ast.walk(tree) if isinstance(n, ast.Constant)}
+        source_path = 'compliance_mcp/mla/rules.py'
+        actual, structural = python_candidates(source_path, text), structural_python_candidates(source_path, text)
+        total = 0
+        for identity, entry in ledger.items():
+            group = ('compliance', source_path, 'python_literal', entry['owner'])
+            self.assertEqual((identity, entry['path'], entry['native_revision']),
+                             (digest(group), source_path, manifest['core']['native_pins']['compliance']))
+            self.assertEqual((entry['source_sha256'], entry['git_blob_sha1']),
+                             ('c990490ee897e4b53edfc576ebaa8a96a7b1a2fc5cc2adfb09225df27beee5e7', 'c112ee7f6b35999ee888bc9599f88f04d5b316b3'))
+            selected = [(x, sites[x['site_id']]) for x in records if x['disposition'] in ('unresolved', 'policy_review')
+                        and tuple(sites[x['site_id']][k] for k in ('repository', 'path', 'kind', 'owner')) == group]
+            self.assertEqual(entry['candidate_digest'], digest(sorted((x['site_id'], c['value_sha256']) for x, c in selected)))
+            self.assertEqual(entry['members'], [{'site_id': x['site_id'], 'locator': c['locator'], 'value_sha256': c['value_sha256']} for x, c in selected])
+            for _, candidate in selected:
+                loc = re.fullmatch(r'L(\d+):C(\d+)', candidate['locator'])
+                self.assertIsNotNone(loc)
+                node = nodes[(int(loc[1]), int(loc[2]))]
+                self.assertTrue(node.value is None or isinstance(node.value, bool))
+                self.assertEqual(digest(node.value), candidate['value_sha256'])
+                key = (source_path, candidate['kind'], candidate['value_sha256'])
+                self.assertGreater(actual[key], 0)
+                self.assertEqual(actual[key], structural[key])
+            validate_frozen_cohort_evidence(identity, entry, '', True, entry['candidate_digest'])
+            total += len(selected)
+        self.assertEqual(total, 18)
+        self.assertIs(rules._all(True, None), None)
+        self.assertIs(rules._all(False, None), False)
+        self.assertIs(rules._any(False, None), None)
+        self.assertIs(rules._any(True, None), True)
+        self.assertIs(rules._not(None), None)

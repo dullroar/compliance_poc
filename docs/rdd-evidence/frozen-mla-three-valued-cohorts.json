@@ -1,0 +1,144 @@
+{
+  "kind": "grouped_evidence",
+  "category": "regulatory_cohort",
+  "entries": {
+    "ec262c298807cc6b8f5a04f6f072b9cfabe9ce9589906924cd00121db2d19690": {
+      "cohort": "ec262c298807cc6b8f5a04f6f072b9cfabe9ce9589906924cd00121db2d19690",
+      "candidate_digest": "d4ee61b61ef5de694ac6f0a8545e518736ec384d240177c36ea9c285d140c70d",
+      "role": "Historical _all boolean and unknown-state plumbing.",
+      "basis": "All frozen members of this MLA three-valued boolean plumbing owner are structural None and boolean sentinel literals in the exact pinned source, with every same-digest occurrence structural. No numeric, date, legal comparator, fallback, policy or substantive MLA determination is resolved.",
+      "proof_test": "test_frozen_mla_three_valued_structural",
+      "path": "compliance_mcp/mla/rules.py",
+      "kind": "python_literal",
+      "owner": "_all",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "c990490ee897e4b53edfc576ebaa8a96a7b1a2fc5cc2adfb09225df27beee5e7",
+      "git_blob_sha1": "c112ee7f6b35999ee888bc9599f88f04d5b316b3",
+      "source_snapshot": "docs/rdd-evidence/frozen-mla-rules-2878a0cb.txt",
+      "members": [
+        {
+          "site_id": "5591b047b83fb701abf3b7da8d8ae16c457b053d6cf11ae1dcf46a203135cfd9",
+          "locator": "L47:C25",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "99e7291cff2ec7cff0312821e37c8778cde3adf2837037b7ddd8e807f5c9ffe4",
+          "locator": "L49:C7",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "00be5897630611570edc667c5269eb49319c8422fceee54163d639bce65abf9c",
+          "locator": "L50:C15",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "5c39632cd74137428dfe1a26ddf6143e6e27aa5d723ef94361b37bc8fbb5c682",
+          "locator": "L51:C19",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "f95c01788bc4feac572167420bebe80db61907433e744bcca9a4e5214e609370",
+          "locator": "L51:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "b21221194efe6d562b4904d8c857f4f659ff11019f05899984cd492175408157",
+          "locator": "L51:C39",
+          "value_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        },
+        {
+          "site_id": "e46830927dcbbfd5d95a4d8b4d8d120d2b438de07a0a57c7a3af4e101595cbc1",
+          "locator": "L47:C41",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "6aa34a67d1a37c8b8e94188f4bd4002cad5c7ae519139280903ef91aa3c454ec": {
+      "cohort": "6aa34a67d1a37c8b8e94188f4bd4002cad5c7ae519139280903ef91aa3c454ec",
+      "candidate_digest": "6aa8fcafca42929cf0d88fbd4b83e2962df610545f33e7a28360c4e4a586261f",
+      "role": "Historical _any boolean and unknown-state plumbing.",
+      "basis": "All frozen members of this MLA three-valued boolean plumbing owner are structural None and boolean sentinel literals in the exact pinned source, with every same-digest occurrence structural. No numeric, date, legal comparator, fallback, policy or substantive MLA determination is resolved.",
+      "proof_test": "test_frozen_mla_three_valued_structural",
+      "path": "compliance_mcp/mla/rules.py",
+      "kind": "python_literal",
+      "owner": "_any",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "c990490ee897e4b53edfc576ebaa8a96a7b1a2fc5cc2adfb09225df27beee5e7",
+      "git_blob_sha1": "c112ee7f6b35999ee888bc9599f88f04d5b316b3",
+      "source_snapshot": "docs/rdd-evidence/frozen-mla-rules-2878a0cb.txt",
+      "members": [
+        {
+          "site_id": "6cae119cc4587a97525f2a92dccf5b76deb09f532cbcc9d93aa63250c313ec84",
+          "locator": "L54:C25",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "274bcc588124a4b5cb0106055429a4ebfcc5db458626c0351714adce8edda222",
+          "locator": "L56:C7",
+          "value_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        },
+        {
+          "site_id": "9fdd61efe98ac89979e4d22e34c57ef3a87dad3a9d5fd9acf1b454a048369225",
+          "locator": "L57:C15",
+          "value_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        },
+        {
+          "site_id": "8ad9f54076584773097dbf4959550674d5797c821375af1d42e06c5369c65e58",
+          "locator": "L58:C19",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "e51340c3f2791639acd23e051b044b70e6ab04dbf64d3f5038cb01aedfc08cac",
+          "locator": "L58:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "46a7113ab92bb99dd117c512c85fd4524ce00bce79353c2fa0d8fa304740253c",
+          "locator": "L58:C39",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "6cac79523da9ccb97a1bd7556f2a9367d05ed58b4a761546424fd50d08e4104e",
+          "locator": "L54:C41",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "09eba33d54a6a998dca78d90c9a87157386046a122e2e4dabe814d9b913fffa3": {
+      "cohort": "09eba33d54a6a998dca78d90c9a87157386046a122e2e4dabe814d9b913fffa3",
+      "candidate_digest": "ee1d78532104219f790abc41e3a1c5804d7fa2ca06e7b0a27f14f9f282b75f12",
+      "role": "Historical _not boolean and unknown-state plumbing.",
+      "basis": "All frozen members of this MLA three-valued boolean plumbing owner are structural None and boolean sentinel literals in the exact pinned source, with every same-digest occurrence structural. No numeric, date, legal comparator, fallback, policy or substantive MLA determination is resolved.",
+      "proof_test": "test_frozen_mla_three_valued_structural",
+      "path": "compliance_mcp/mla/rules.py",
+      "kind": "python_literal",
+      "owner": "_not",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "c990490ee897e4b53edfc576ebaa8a96a7b1a2fc5cc2adfb09225df27beee5e7",
+      "git_blob_sha1": "c112ee7f6b35999ee888bc9599f88f04d5b316b3",
+      "source_snapshot": "docs/rdd-evidence/frozen-mla-rules-2878a0cb.txt",
+      "members": [
+        {
+          "site_id": "231eb7c326f8e698c5929f71fcdcac09b92a7ec92cb0bcba03ad2d5f0c23c9e7",
+          "locator": "L61:C23",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "16a884611ca50cfd22635c47c0d1813af11e1e9b821be9cd28d6d051de998e39",
+          "locator": "L62:C28",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "52e853b5474ea40956b799b2e74343bb12e2725e1b06042efcbdec123e7c7d9b",
+          "locator": "L62:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "066bc73273eb95d2b06d17b7e76fe3d060d2f2442f8fbb8c36dca7f6c14549f7",
+          "locator": "L61:C39",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    }
+  }
+}
