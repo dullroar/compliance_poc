@@ -105,6 +105,6 @@ def prepare_auditor_inputs(request, dispatched):
     loan['evidence'] = [item for item in request['evidence'] if item['domain'] in successful]
     arguments, _ = tool_arguments({'loan_data': loan, 'agent_results': results})
     if arguments is None:
-        raise DispatchError('auditor inputs unavailable')
+        raise ValueError('auditor inputs unavailable')
     arguments['case']['expected_agents'] = [item['domain'] for item in dispositions if item['state'] != 'evaluated']
     return {'arguments': arguments, 'dispositions': dispositions}
