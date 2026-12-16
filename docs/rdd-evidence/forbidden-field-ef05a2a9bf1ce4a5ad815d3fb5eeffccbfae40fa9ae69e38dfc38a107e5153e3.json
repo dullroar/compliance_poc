@@ -1,0 +1,10 @@
+{
+  "basis": "This exact literal occurs exclusively in the native wire restricted-field set; the privacy walker blocks each configured key in original and uppercase form, including nested paths.",
+  "path": "compliance_common/review_wire.py",
+  "kind": "python_literal",
+  "candidate_digest": "ef05a2a9bf1ce4a5ad815d3fb5eeffccbfae40fa9ae69e38dfc38a107e5153e3",
+  "count": 1,
+  "source": "compliance_common/review_wire.py:FORBIDDEN/_case_privacy",
+  "source_revision": "6aba2e88a8cb91751944173ea2f0e587800ab9c6",
+  "role": "This exact literal occurs exclusively in the native wire restricted-field set; the privacy walker blocks each configured key in original and uppercase form, including nested paths."
+}

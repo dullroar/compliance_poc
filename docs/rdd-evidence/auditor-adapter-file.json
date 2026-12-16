@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/auditor/adapter.py",
+  "multiset_sha256": "a6cb6e00b58aced1370394a50823d801186099d9476999e89107279573a5d17b",
+  "source_step": "10-auditor",
+  "identities": 24,
+  "occurrences": 25,
+  "role": "Auditor case field projection and evidence-bound demographic redaction.",
+  "basis": "Reviewed all residual identities and their standalone and joined contexts: HMDA LAR and VMI monitoring extraction, selected applicant and age fields, evidence field allowlist, omitted fields and non-object entries, and joined demographic redaction. Native adapter, standalone auditor, comparison evidence and joined sibling tests exercise field transfer, missing siblings and restricted inputs. Standalone demographic handling remains a distinct scope; no claim of complete privacy assessment, legal completeness or independent evidence verification."
+}

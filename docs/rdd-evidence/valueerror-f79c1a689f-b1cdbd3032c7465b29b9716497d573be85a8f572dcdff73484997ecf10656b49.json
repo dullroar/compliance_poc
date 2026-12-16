@@ -1,0 +1,10 @@
+{
+  "basis": "The exact literal occurs exclusively as the sole message argument to an explicit ValueError raise in this source. It is diagnostic text; the individual guard, legal interpretation and source applicability remain separate.",
+  "path": "compliance_mcp/ecoa/current.py",
+  "kind": "python_literal",
+  "candidate_digest": "b1cdbd3032c7465b29b9716497d573be85a8f572dcdff73484997ecf10656b49",
+  "count": 1,
+  "source": "compliance_mcp/ecoa/current.py:explicit-ValueError-raise",
+  "source_revision": "dd2c7b40c8a70879f3efba370209183e35733dc0",
+  "role": "The exact literal occurs exclusively as the sole message argument to an explicit ValueError raise in this source. It is diagnostic text; the individual guard, legal interpretation and source applicability remain separate."
+}

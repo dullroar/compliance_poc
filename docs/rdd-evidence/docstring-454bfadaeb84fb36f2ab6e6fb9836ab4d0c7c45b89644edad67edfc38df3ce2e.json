@@ -1,0 +1,10 @@
+{
+  "basis": "The exact literal occurs exclusively as a Python module, class or function docstring in this source; changed, missing and executable reuse fail the exact-site test.",
+  "path": "compliance_common/review_views.py",
+  "kind": "python_literal",
+  "candidate_digest": "454bfadaeb84fb36f2ab6e6fb9836ab4d0c7c45b89644edad67edfc38df3ce2e",
+  "count": 1,
+  "source": "compliance_common/review_views.py:docstring",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The exact literal occurs exclusively as a Python module, class or function docstring in this source; changed, missing and executable reuse fail the exact-site test."
+}

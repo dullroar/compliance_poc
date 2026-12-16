@@ -1,0 +1,16 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "elig.farm_related_service.income_share": {
+      "setting": "elig.farm_related_service.income_share",
+      "reader": "compliance_mcp/elig/current.py:evaluate_elig_current",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen",
+        "compliance_mcp/elig/current.py:evaluate_elig_current"
+      ],
+      "duplicate_reader_reason": "The current legal evaluator consumes the scalar while the D15 policy screen separately records the selected legal setting as context.",
+      "basis": "The verified dated income-share scalar controls the native farm-related service purpose rule; an independent value mutation changes the outcome and missing source holds."
+    }
+  }
+}

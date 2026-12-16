@@ -1,0 +1,10 @@
+{
+  "basis": "This literal is exclusively the message in an explicit ValueError raise; changed, missing or non-diagnostic reuse fails the exact-site test. The underlying guard is separately inventoried.",
+  "path": "compliance_mcp/ecoa/prompt_policy.py",
+  "kind": "python_literal",
+  "candidate_digest": "097f6dfef7795962d804084947cd550525eb03a261c2152bff30e31c690dd904",
+  "count": 1,
+  "source": "compliance_mcp/ecoa/prompt_policy.py:valueerror",
+  "source_revision": "4f2f35dd04f64dfe092ca4fd4bbae049bbb684b1",
+  "role": "This literal is exclusively the message in an explicit ValueError raise; changed, missing or non-diagnostic reuse fails the exact-site test. The underlying guard is separately inventoried."
+}

@@ -1,0 +1,9 @@
+{
+  "basis": "Require exactly one native HPML Foundation marker equal to the requested bundle digest; missing, duplicated or mismatched markers hold the result.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "852c11b3caa5603d717ec92ed57d523de896fa939fba85b48d92cfa55a26fe26",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Require exactly one native HPML Foundation marker equal to the requested bundle digest; missing, duplicated or mismatched markers hold the result."
+}

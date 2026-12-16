@@ -1,0 +1,86 @@
+{
+  "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate.",
+  "members": [
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "1423dce63a87cef7a8b01fe2bb4a84975e2b6fc999a4169106b6ff82d5f93055",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: unit principal-residence dwelling that secures the credit.",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "2f1335a463daeed25956a04376f014288e49c0b4ed259c1f8d5f2aac8981b1ba",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: \"joined review excludes monitoring records\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "4dd9ba1402e3821c3c9d69bc7b17bfd3b91e8b869ff86ef5ae26c6687393ed97",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: \"vmi.dwelling.maximum_units\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "58b66bd36b07bfa22c5680a565b8837cefcc35d3ae549812fb8d9bd159665dd2",
+      "count": 2,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_required: \"max_dwelling_units\"; _evaluate_vmi: \"max_dwelling_units\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "a9614e212addf3c35a64431bfda00149b2dc90deb474a3e3b7d701afff5f4325",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: \"Collection applies. The joined review excludes monitoring records.\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "c7b72db840124b58d1764f496ff4d1634d59142881c001b3b975381d8e896055",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: \"foundation_bundle_id\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "c999c8914bf0648066112dbee5e182efb10fedf3e10025d5b4b16eb1be535dc2",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_item_rules: \"monitoring\"; _disclosure_rule: \"monitoring\"; _marital_terms_rule: \"monitoring\"; _evaluate_vmi: \"monitoring\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "d3fe1adf84826eafa3b53752126f8e59c2e32fcfeeac1e54ecd3df0437150141",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: \"application_date\"",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    },
+    {
+      "path": "compliance_mcp/vmi/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "f7663eacd96eeeb461ebc3b88115f8e381b2a95dace782a3247cbc8567e1c596",
+      "count": 1,
+      "source": "compliance_mcp/vmi/rules.py",
+      "role": "_evaluate_vmi: The case records a natural person and a purchase or refinancing of a 1-",
+      "basis": "Reviewed dated VMI source row and four-unit coverage boundary, source provenance and restricted joined review excluding monitoring records. Current scoped output is not a full monitoring or legal collection decision; historic native evaluation remains separate."
+    }
+  ]
+}

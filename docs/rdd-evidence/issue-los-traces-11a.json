@@ -1,0 +1,534 @@
+{
+  "ECOA-023": [
+    {
+      "id": "AR-06",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-06"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Regulation B notice regime (060–063) [V]"
+      ],
+      "native_tests": [
+        "tests/rules/test_ar06.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "AR-07",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-07"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Regulation B appraisal copies and monitoring information [V]"
+      ],
+      "native_tests": [
+        "tests/acceptance/test_a16_focused_evidence.py",
+        "tests/rules/test_ar07.py",
+        "tests/rules/test_ar08.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-08",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-08"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Notify applicant of action taken"
+      ],
+      "native_tests": [
+        "tests/deadlines/test_notice_clocks.py",
+        "tests/services/test_daily.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-01",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-01"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Notice of action taken (combined ECOA, FCA, FCRA)"
+      ],
+      "native_tests": [
+        "tests/api/test_decisions.py",
+        "tests/notices/test_n01_n03.py",
+        "tests/notices/test_send.py",
+        "tests/services/test_decision.py",
+        "tests/test_params.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-02",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-02"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Notice of incompleteness"
+      ],
+      "native_tests": [
+        "tests/api/test_notices_fees.py",
+        "tests/notices/test_n01_n03.py",
+        "tests/notices/test_render.py",
+        "tests/services/test_disclosures.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-03",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-03"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Right to receive appraisal copies"
+      ],
+      "native_tests": [
+        "tests/notices/test_render.py",
+        "tests/notices/test_send.py",
+        "tests/services/test_disclosures.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-10",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-10"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Monitoring information request"
+      ],
+      "native_tests": [
+        "tests/notices/test_n04_n11.py",
+        "tests/services/test_disclosures.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    }
+  ],
+  "FCRA-013": [
+    {
+      "id": "AR-17",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-17"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "FCRA adverse action (062, 171–173) [U]"
+      ],
+      "native_tests": [
+        "tests/api/test_decisions.py",
+        "tests/rules/test_ar17.py",
+        "tests/services/test_decision.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "AR-18",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-18"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Risk-based pricing (076, 174, 175) [V in part]"
+      ],
+      "native_tests": [
+        "tests/api/test_score_notice_basis.py",
+        "tests/api/test_score_notices.py",
+        "tests/deadlines/test_s08_score_closure.py",
+        "tests/notices/test_n12_n13.py",
+        "tests/rules/test_ar18.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-30",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-30"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Risk-based pricing notice or score disclosure"
+      ],
+      "native_tests": [
+        "tests/api/test_score_notice_basis.py",
+        "tests/api/test_score_notices.py",
+        "tests/deadlines/test_conditions.py",
+        "tests/deadlines/test_final_status.py",
+        "tests/deadlines/test_s08_score_closure.py",
+        "tests/deadlines/test_score_approval.py",
+        "tests/deadlines/test_score_delivery_routes.py",
+        "tests/deadlines/test_score_duty_regression.py",
+        "tests/notices/test_n12_n13.py",
+        "tests/services/test_disclosures.py",
+        "tests/workflow/test_gates_g05_g07.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    }
+  ],
+  "FZD-011": [
+    {
+      "id": "AR-16",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-16"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Flood (151–165) [V]"
+      ],
+      "native_tests": [
+        "tests/acceptance/test_a16_focused_evidence.py",
+        "tests/acceptance/test_at_15.py",
+        "tests/acceptance/test_s09_flood_coverage.py",
+        "tests/api/test_a04_flood_escrow_model.py",
+        "tests/api/test_determinations.py",
+        "tests/api/test_s09_flood_model.py",
+        "tests/notices/test_n04_n11.py",
+        "tests/rules/test_a04_flood_escrow_projection.py",
+        "tests/rules/test_ar16.py",
+        "tests/rules/test_ar16_escrow.py",
+        "tests/rules/test_ar16_loan_flood.py",
+        "tests/rules/test_engine.py",
+        "tests/test_a04_flood_escrow_model.py",
+        "tests/test_s09_flood_model.py",
+        "tests/workflow/test_closing.py",
+        "tests/workflow/test_gates_g05_g07.py",
+        "tests/workflow/test_s09_flood_coverage.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-26",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-26"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Flood hazard determination on the standard form"
+      ],
+      "native_tests": [
+        "tests/api/test_a14_flood_completion.py",
+        "tests/api/test_a14_flood_duty_recurrence.py",
+        "tests/api/test_a16_flood_structure_creation.py",
+        "tests/api/test_extra_h09.py",
+        "tests/deadlines/test_a03_denied_rows_matrix.py",
+        "tests/deadlines/test_a03_lifecycle_policy.py",
+        "tests/deadlines/test_conditions.py",
+        "tests/deadlines/test_reversed_evidence.py",
+        "tests/deadlines/test_rows_once.py",
+        "tests/web/test_a14_flood_duty.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/duty-flood-structure-scope.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-06",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-06"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Notice of special flood hazards"
+      ],
+      "native_tests": [
+        "tests/acceptance/test_a16_focused_evidence.py",
+        "tests/api/test_a04_flood_escrow.py",
+        "tests/notices/test_a04_flood_escrow_delivery.py",
+        "tests/notices/test_n04_n11.py",
+        "tests/services/test_disclosures.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-07",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-07"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Flood escrow notice"
+      ],
+      "native_tests": [
+        "tests/acceptance/test_a16_focused_evidence.py",
+        "tests/acceptance/test_at_15.py",
+        "tests/api/test_a04_flood_escrow.py",
+        "tests/notices/test_a04_flood_escrow_delivery.py",
+        "tests/notices/test_a15_n07_model_narrative.py",
+        "tests/notices/test_n04_n11.py",
+        "tests/services/test_disclosures.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    }
+  ],
+  "HMDA-016": [
+    {
+      "id": "AR-08",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-08"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "HMDA (105–120) [V for transaction tests; institution test per OI-01]"
+      ],
+      "native_tests": [
+        "tests/acceptance/test_a16_focused_evidence.py",
+        "tests/api/test_reports.py",
+        "tests/rules/test_ar08.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-31",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-31"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Record on the loan/application register"
+      ],
+      "native_tests": [
+        "tests/deadlines/test_notice_clocks.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-32",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-32"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Annual register submission"
+      ],
+      "native_tests": [
+        "tests/deadlines/test_notice_clocks.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "G-08",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "G-08"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "HMDA register lock for the quarter"
+      ],
+      "native_tests": [
+        "tests/api/test_hmda_filing.py",
+        "tests/api/test_hmda_lar.py",
+        "tests/api/test_hmda_lock_decisions.py",
+        "tests/api/test_reports.py",
+        "tests/reports/test_hmda_lar.py",
+        "tests/reports/test_reports.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    }
+  ],
+  "HPML-009": [
+    {
+      "id": "AR-05",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-05"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "HPML (128–136) [V]"
+      ],
+      "native_tests": [
+        "tests/acceptance/test_a16_focused_evidence.py",
+        "tests/api/test_hpml_pending_appraisal.py",
+        "tests/calc/test_calc.py",
+        "tests/deadlines/test_conditions.py",
+        "tests/rules/test_ar05.py",
+        "tests/web/test_applications.py",
+        "tests/workflow/test_hpml_closing_evidence.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-15",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-15"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "HPML appraisal disclosure"
+      ],
+      "native_tests": [
+        "tests/deadlines/test_notice_clocks.py",
+        "tests/workflow/test_hpml_closing_evidence.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/duty-dl15-scope.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-16",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-16"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "HPML appraisal copy"
+      ],
+      "native_tests": [
+        "tests/api/test_a12_valuation_completion.py",
+        "tests/deadlines/test_final_status.py",
+        "tests/deadlines/test_notice_clocks.py",
+        "tests/workflow/test_gates_g05_g07.py",
+        "tests/workflow/test_hpml_closing_evidence.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-17",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-17"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "HPML escrow account established"
+      ],
+      "native_tests": [
+        "tests/deadlines/test_a03_denied_rows_matrix.py",
+        "tests/deadlines/test_a03_lifecycle_policy.py",
+        "tests/deadlines/test_conditions.py",
+        "tests/deadlines/test_conditions_applicability.py",
+        "tests/workflow/test_hpml_closing_evidence.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    }
+  ],
+  "TRID-022": [
+    {
+      "id": "AR-03",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-03"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Regulation Z coverage [V]"
+      ],
+      "native_tests": [
+        "tests/rules/test_ar03.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "AR-04",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "AR-04"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "TRID [V]"
+      ],
+      "native_tests": [
+        "tests/api/test_notices_fees.py",
+        "tests/rules/test_ar04.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "DL-01",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "DL-01"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Deliver or mail Loan Estimate"
+      ],
+      "native_tests": [
+        "tests/deadlines/test_engine.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-domain-duties-ledger.json",
+      "disposition": "different_scope"
+    },
+    {
+      "id": "N-08",
+      "locator": {
+        "path": "docs/traceability.md",
+        "id": "N-08"
+      },
+      "kind": "native_trace_row",
+      "facts_and_timing": [
+        "Loan Estimate, Closing Disclosure"
+      ],
+      "native_tests": [
+        "tests/api/test_hmda_closing_disclosure_facts.py",
+        "tests/api/test_notices_fees.py",
+        "tests/api/test_t08_loan_estimate_evidence.py",
+        "tests/api/test_t09_closing_disclosure_evidence.py",
+        "tests/demo/test_portfolio.py",
+        "tests/notices/test_n04_n11.py",
+        "tests/notices/test_send.py",
+        "tests/services/test_disclosures.py",
+        "tests/services/test_t08_loan_estimate_calculations.py",
+        "tests/services/test_t08_loan_estimate_escrow.py",
+        "tests/services/test_t08_loan_estimate_interest.py",
+        "tests/services/test_t09_closing_cash_comparison.py",
+        "tests/services/test_t09_closing_cost_allocations.py",
+        "tests/services/test_t09_closing_disclosure_assembly.py",
+        "tests/services/test_t09_closing_disclosure_baseline.py",
+        "tests/services/test_t09_closing_disclosure_dated_apr.py",
+        "tests/services/test_t09_closing_disclosure_prepaid.py",
+        "tests/services/test_t09_corrected_closing_disclosure_receipt.py"
+      ],
+      "scope_evidence": "docs/rdd-evidence/los-origination-artifacts-ledger.json",
+      "disposition": "different_scope"
+    }
+  ]
+}

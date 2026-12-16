@@ -1,0 +1,11 @@
+{
+  "setting": "trid.presumed_receipt.after_mailing",
+  "reader": "compliance_mcp/trid/current.py:evaluate_receipt_evidence",
+  "readers": [
+    "compliance_mcp/trid/current.py:_row",
+    "compliance_mcp/trid/current.py:evaluate_receipt_evidence",
+    "compliance_mcp/trid/current.py:review_trid_current"
+  ],
+  "basis": "The dated receipt screen uses the presumption while preserving actual receipt and electronic consent as separate evidence.",
+  "duplicate_reader_reason": "The shared selection and bounded review paths use the same key for distinct evidence and evaluation roles."
+}

@@ -1,0 +1,9 @@
+{
+  "basis": "The domain selector accepts HPML receipts only.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "b0dbe1192abb2686b5815f1286350e0426e5a9cc45f438cbd5d4fa9b1f0e9468",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

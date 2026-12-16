@@ -1,0 +1,9 @@
+{
+  "basis": "ATR package export of the opt-in synthetic March evaluator; no eligibility or production route claim.",
+  "path": "compliance_mcp/atr/__init__.py",
+  "kind": "python_literal",
+  "candidate_digest": "8bee84bc645d3961504a18339343af8fa4d90c7f5ab915e2dbcd5d31c69fd9b7",
+  "count": 1,
+  "source": "compliance_mcp/atr/__init__.py",
+  "role": "Package export name for the ATR synthetic diagnostic evaluator."
+}

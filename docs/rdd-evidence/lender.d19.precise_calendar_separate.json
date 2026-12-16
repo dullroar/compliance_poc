@@ -1,0 +1,6 @@
+{
+  "basis": "The D19 reader requires the supported separate-clock policy and limits its output to ordinary creditor-open classification. The precise legal calendar uses an independent reader. Changed, missing or conflicting separation policy holds.",
+  "reader": "compliance_mcp/timing/current.py:module",
+  "readers": ["compliance_mcp/timing/current.py:module"],
+  "setting": "lender.d19.precise_calendar_separate"
+}

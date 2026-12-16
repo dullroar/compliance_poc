@@ -1,0 +1,10 @@
+{
+  "basis": "Both supplement key occurrences control the YBS ready-case proof and adapter input; active and missing supplement behavior is exercised through dispatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "047817f9220ce52cebd8094f14e4603d20129c6f371695d14c9f0af7443c3736",
+  "count": 2,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "Both supplement key occurrences control the YBS ready-case proof and adapter input; active and missing supplement behavior is exercised through dispatch."
+}

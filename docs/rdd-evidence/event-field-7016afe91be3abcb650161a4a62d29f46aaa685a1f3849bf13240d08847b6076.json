@@ -1,0 +1,10 @@
+{
+  "basis": "This exact literal occurs exclusively in the native event-field mapping. Real wire requests test the four available event mappings with matching, changed and missing event evidence; settlement and booking remain unreviewed.",
+  "path": "compliance_common/review_wire.py",
+  "kind": "python_literal",
+  "candidate_digest": "7016afe91be3abcb650161a4a62d29f46aaa685a1f3849bf13240d08847b6076",
+  "count": 1,
+  "source": "compliance_common/review_wire.py:EVENT_FIELDS/_validate_request",
+  "source_revision": "6aba2e88a8cb91751944173ea2f0e587800ab9c6",
+  "role": "This exact literal occurs exclusively in the native event-field mapping. Real wire requests test the four available event mappings with matching, changed and missing event evidence; settlement and booking remain unreviewed."
+}

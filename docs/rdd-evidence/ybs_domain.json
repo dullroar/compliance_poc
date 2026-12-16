@@ -1,0 +1,9 @@
+{
+  "basis": "Route ready YBS entries through the typed YBS evidence gate; the missing-evidence test demonstrates this domain does not reach native evaluation without its supplement.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "7aa21f6623098bcc7a926ef24653b5f52da06045cbbfde45866d83116564d2b1",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Route ready YBS entries through the typed YBS evidence gate; the missing-evidence test demonstrates this domain does not reach native evaluation without its supplement."
+}

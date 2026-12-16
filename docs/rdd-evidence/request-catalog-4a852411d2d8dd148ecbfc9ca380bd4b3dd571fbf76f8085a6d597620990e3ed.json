@@ -1,0 +1,10 @@
+{
+  "basis": "The final verified release must match the requested bundle; mismatch rejects the dispatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "4a852411d2d8dd148ecbfc9ca380bd4b3dd571fbf76f8085a6d597620990e3ed",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The final verified release must match the requested bundle; mismatch rejects the dispatch."
+}

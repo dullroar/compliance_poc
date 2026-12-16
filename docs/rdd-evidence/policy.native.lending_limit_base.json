@@ -1,0 +1,8 @@
+{
+  "setting": "policy.native.lending_limit_base",
+  "reader": "compliance_mcp/llim/d16.py:evaluate_d16_evidence",
+  "readers": [
+    "compliance_mcp/llim/d16.py:evaluate_d16_evidence"
+  ],
+  "basis": "D16 uses the dated signed base in the portfolio calculation; missing or out-of-window evidence holds."
+}

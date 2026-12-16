@@ -1,0 +1,9 @@
+{
+  "basis": "The field key selects and indexes the four required evidence pointers.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "d99df5e0eaa52c6ebe468f5360ec04177634cf6346babd7cf608f376d4b39683",
+  "count": 2,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

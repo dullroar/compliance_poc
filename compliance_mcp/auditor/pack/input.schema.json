@@ -11,6 +11,29 @@
       "type": "string"
     },
     "review_date": {},
+    "comparison_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["domain", "field", "subject_ref", "request_ref", "source_type", "source_ref", "source_version", "effective_at", "recorded_at", "event", "purpose", "meaning", "unit"],
+        "properties": {
+          "domain": {"type": "string", "minLength": 1},
+          "field": {"type": "string", "pattern": "^/"},
+          "subject_ref": {"type": "string", "minLength": 1},
+          "request_ref": {"type": "string", "minLength": 1},
+          "source_type": {"enum": ["record", "attestation", "derived", "authority"]},
+          "source_ref": {"type": "string", "minLength": 1},
+          "source_version": {"type": "string", "minLength": 1},
+          "effective_at": {"type": "string", "format": "date-time"},
+          "recorded_at": {"type": "string", "format": "date-time"},
+          "event": {"enum": ["receipt", "decision", "rate_set", "consummation", "settlement", "booking", "review", "other"]},
+          "purpose": {"enum": ["consumer", "business", "agricultural", "other"]},
+          "meaning": {"enum": ["other", "requested_amount", "approved_amount", "principal", "application_receipt", "decision_date", "rate_spread"]},
+          "unit": {"enum": ["none", "USD", "date", "percent", "percentage_points", "days", "months", "years", "count"]}
+        }
+      }
+    },
     "expected_agents": {
       "type": "array",
       "items": {

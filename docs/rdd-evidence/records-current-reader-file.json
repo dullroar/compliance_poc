@@ -1,0 +1,9 @@
+{
+  "basis": "The committee reader selects its authenticated disposition period and attested later floors. The ATR origination-snapshot reader uses the dated D21 policy and the recorded ownership-ended class anchor to review attested floor dates. Both hold incomplete evidence and preserve active legal holds. The ATR statutory minimum remains unverified and the readers authorize no destruction.",
+  "identities": 127,
+  "multiset_sha256": "4ba123f734f1e8d8f85ff2b92f3623958c0b232fb4662c7656d49d4d51855649",
+  "occurrences": 221,
+  "path": "compliance_mcp/records/current.py",
+  "role": "Attested committee and ATR origination-record retention reviews",
+  "source_step": "11a-issues"
+}

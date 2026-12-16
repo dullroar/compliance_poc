@@ -1,0 +1,9 @@
+{
+  "basis": "The shared preparation authenticates matching request and dispatch commitments and the ordered roster. It assembles successful siblings deterministically, passes explicit sanitized failure records and filters comparison evidence to successful cases. Booked March retains its date and output guards. Neither auditor path treats an inactive or missing case as a successful sibling.",
+  "identities": 94,
+  "multiset_sha256": "f0ef53baf391296ee9d166ac1748942797902e691dd6040f1849cab9fa610da5",
+  "occurrences": 144,
+  "path": "compliance_mcp/auditor/march_wire.py",
+  "role": "Shared scoped inputs for the two March auditor routes",
+  "source_step": "12-engine"
+}

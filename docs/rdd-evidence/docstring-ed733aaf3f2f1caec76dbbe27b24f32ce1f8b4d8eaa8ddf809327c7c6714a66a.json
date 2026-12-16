@@ -1,0 +1,10 @@
+{
+  "basis": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior.",
+  "path": "compliance_mcp/hpml/escrow_snapshot.py",
+  "kind": "python_literal",
+  "candidate_digest": "ed733aaf3f2f1caec76dbbe27b24f32ce1f8b4d8eaa8ddf809327c7c6714a66a",
+  "count": 1,
+  "source": "compliance_mcp/hpml/escrow_snapshot.py",
+  "source_revision": "67f9445379e149df482c535f30322a984f100695",
+  "role": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior."
+}

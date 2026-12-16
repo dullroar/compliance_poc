@@ -1,0 +1,9 @@
+{
+  "basis": "Fractional values are held outside the three independently proved HPML decimal paths, including nested paths; this avoids silent numeric coercion.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "c930a4834c3ae7dc25546ac33a906c5c02ca49b6775c9be2b47bcd67eb372862",
+  "count": 1,
+  "source": "compliance_common/review.py:_unproved_decimal",
+  "role": "Fractional values are held outside the three independently proved HPML decimal paths, including nested paths; this avoids silent numeric coercion."
+}

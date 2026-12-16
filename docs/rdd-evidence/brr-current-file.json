@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/brr/current.py",
+  "multiset_sha256": "77bb000478f7b9f978915a8778a5844b4641ebcec412ea22228b98027aeb1bbd",
+  "source_step": "05a-borrower-rights",
+  "identities": 233,
+  "occurrences": 399,
+  "role": "BRR verified settings, designation and scoped borrower notice and policy evidence",
+  "basis": "Reviewed manifest and projection integrity, source-bound designation, native and courtesy separation, borrower and receipt checks, D01 targets and dispatch, D02 courtesy, review request and evaluator-count evidence, and incomplete wire handling. This evidence review does not prove official notice delivery or a complete borrower roster."
+}

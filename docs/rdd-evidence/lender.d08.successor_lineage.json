@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone material-successor reader selects the issuance-dated policy and checks attested request, property, prior and successor versions, reason, evidence, dated document references and matching original-decision digests. Changed, missing, ambiguous and inactive rows and mismatched lineage hold. Source documents and retained digests are not independently verified.",
+  "setting": "lender.d08.successor_lineage",
+  "reader": "compliance_mcp/cev/current_successor.py:module",
+  "readers": [
+    "compliance_mcp/cev/current_successor.py:module"
+  ],
+  "source_revision": "2b4941edfe7581fb5c77eae1a711d6b9a43df2ff"
+}

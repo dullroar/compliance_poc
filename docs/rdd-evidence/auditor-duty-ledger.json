@@ -1,0 +1,22 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:AUD-AMOUNT": {
+      "repository": "compliance",
+      "id": "AUD-AMOUNT",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of shared case facts.",
+      "basis": "The native auditor tests exercise matching and mismatched facts; this is an institution audit policy, not a paired LOS legal duty.",
+      "proof_test": "test_auditor_shared_fact_ledger"
+    },
+    "compliance:AUD-CASE-ID": {
+      "repository": "compliance",
+      "id": "AUD-CASE-ID",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of shared case facts.",
+      "basis": "The native auditor tests exercise matching and mismatched facts; this is an institution audit policy, not a paired LOS legal duty.",
+      "proof_test": "test_auditor_shared_fact_ledger"
+    }
+  }
+}

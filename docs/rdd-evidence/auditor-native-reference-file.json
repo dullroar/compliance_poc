@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/auditor/native_reference.py",
+  "multiset_sha256": "84a7575a5bf34eb06d0aebf8ff2aed070640f6ebc087ec4101aa503182f2ba5e",
+  "source_step": "10d-farm-readers",
+  "identities": 63,
+  "occurrences": 78,
+  "role": "Recorded-date engineering-reference reconciliation to pinned native auditor pack.",
+  "basis": "Reviewed residual registry key/scope/reference metadata, exact recorded-date row and uniqueness, native pack source alias and archived byte equality, structured leaf matching and fail-closed conditions. Primary 1.1 tests cover exact dated reference, source drift or missing lock, unavailable historical object and each changed/missing/ambiguous registry row. This is an engineering snapshot comparison, not an event-date legal selection or future applicability."
+}

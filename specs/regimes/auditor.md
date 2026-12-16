@@ -202,7 +202,21 @@ outcomes: [satisfied, not_satisfied]
 
 The dates of the same event must be the same in each case. The institution uses one application date, one consummation
 date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate
-definitions of Regulations B, C and Z. Each event has one term:
+definitions of Regulations B, C and Z.
+
+The preceding historical policy describes the standalone audit. For a review with `comparison_evidence`, the dated
+D20 decision applies only when the verified release establishes it on the review date. Amount, date, and rate-spread
+comparisons require matching request, subject, source, version, times, event, purpose, meaning, and unit. Missing or
+different scope is listed as not run. Other joined comparisons are not yet implemented with identity and are listed as
+not run. The release does not establish current severity, rounding, or exclusions. The historical source and its
+authorities remain unchanged. A joined review with incomplete comparisons cannot pass.
+Joined findings have unassessed severity and are ordered by rule ID. No remediation priority is assigned without a
+current priority policy.
+In particular, the release request evidence `meaning` enum has no monitoring-item presence or decline measure.
+The review cannot establish that the VMI item and HMDA register item describe the same subject and measure without
+an authorized derived fact. The joined audit lists `AUD-DEMOGRAPHICS` as not run. It does not transfer monitoring answers.
+
+Each historical event has one term:
 
 - The application date is the date that a case gives for the application.
 - The consummation date is the date that a case gives for the time that the borrower became obligated on the loan.
@@ -693,6 +707,9 @@ A fact that is missing in two or more agent results is one shared gap. A missing
 the result names, with the prefix of the case of that agent. For example, the missing fact `apor` of the HPML result is
 `hpml_case.apor`. A missing fact that names more than one field, such as `apr/apor` of the HMDA result, gives each field.
 Two missing facts are the same fact when the pack table of shared facts lists both full field paths under one shared fact.
+Within the historical pack composite `apor_reference` entry, `apor_table_date` and `apor_product` are separate shared
+facts. Their findings are `AUD-SHARED-GAP-APOR-TABLE-DATE` and `AUD-SHARED-GAP-APOR-PRODUCT`; a table date missing in
+one agent and a product missing in another produces no shared-gap finding.
 The last part of a field name does not decide. A missing fact that has no row in the table is not shared with another agent
 result. Each shared gap gives one rule result with the outcome `not_satisfied` and its own rule ID: `AUD-SHARED-GAP`, a
 hyphen and the name of the shared fact in capital letters, with a hyphen for each underscore (for example

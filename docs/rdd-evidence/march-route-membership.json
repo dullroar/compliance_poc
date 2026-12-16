@@ -1,0 +1,10 @@
+{
+  "basis": "Only registered March diagnostic domains enter the opted-in route; tests exercise enabled, disabled and removed-domain behavior.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "65d109a0e408ea94b7b146402be3428e94658f83431dac6cc5304948b193a810",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "6aba2e88a8cb91751944173ea2f0e587800ab9c6",
+  "role": "Only registered March diagnostic domains enter the opted-in route; tests exercise enabled, disabled and removed-domain behavior."
+}

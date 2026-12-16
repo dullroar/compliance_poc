@@ -1,0 +1,9 @@
+{
+  "basis": "Each HPML bridge input must have evidence for its exact field path; an unrelated field cannot establish it.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "6e98475a389cdc3a76baa2c182d78ff2015df924193907bcf8f91fa5bd5975f5",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Each HPML bridge input must have evidence for its exact field path; an unrelated field cannot establish it."
+}

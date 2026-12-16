@@ -1,0 +1,11 @@
+{
+  "basis": "The standalone screen selects the paper-route policy at the recorded paper send and checks a same-person, same-document-class, version-matched attested receipt after withdrawal. It separately reports recorded electronic sends and fresh consent; paper routing, actual delivery and legal adequacy are not independently established.",
+  "setting": "lender.d04.paper_route",
+  "reader": "compliance_mcp/esign/current_transition.py:module",
+  "readers": [
+    "compliance_mcp/esign/current_transition.py:module",
+    "compliance_mcp/esign/current_transition.py:review_withdrawal_transition"
+  ],
+  "duplicate_reader_reason": "The module declares the setting and the same standalone reader selects its recorded paper-send event date.",
+  "source_revision": "9fecc1b4d9602fd03c6971447d0fc7b88d9e36c6"
+}

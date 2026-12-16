@@ -1,0 +1,9 @@
+{
+  "basis": "A case not marked ready retains its supplied state rather than entering a native evaluator.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "c12a223d7dd54edbc4113a0aa863dc0b4fd231045b8900fb12fefa8fa0dbd0fc",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "A case not marked ready retains its supplied state rather than entering a native evaluator."
+}

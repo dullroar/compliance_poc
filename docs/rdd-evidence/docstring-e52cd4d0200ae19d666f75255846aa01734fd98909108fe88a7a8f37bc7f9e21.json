@@ -1,0 +1,10 @@
+{
+  "basis": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior.",
+  "path": "compliance_common/vmi_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "e52cd4d0200ae19d666f75255846aa01734fd98909108fe88a7a8f37bc7f9e21",
+  "count": 1,
+  "source": "compliance_common/vmi_receipt.py",
+  "source_revision": "67f9445379e149df482c535f30322a984f100695",
+  "role": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior."
+}

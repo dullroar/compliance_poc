@@ -1,0 +1,10 @@
+{
+  "basis": "The applies literal is one of eight structurally accepted native rule outcomes; each value is exercised against a real BRR diagnostic, with invalid and missing outcomes held. This does not attest any substantive rule outcome.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "f04fba74c9ac7f0ac2aa5f8afc57815fb83dee1c1baf3b67e7832584fd50a33d",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic/outcomes",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The applies literal is one of eight structurally accepted native rule outcomes; each value is exercised against a real BRR diagnostic, with invalid and missing outcomes held. This does not attest any substantive rule outcome."
+}

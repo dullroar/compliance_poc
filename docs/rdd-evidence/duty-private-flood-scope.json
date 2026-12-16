@@ -1,0 +1,23 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:162": {
+      "repository": "los",
+      "id": "162",
+      "status": "different_scope",
+      "role": "Compare recorded human acceptance at LOS closing gates with Compliance evaluation of supplied policy conditions.",
+      "basis": "LOS gates require current documented staff acceptance; Compliance FZD-INSURANCE evaluates conditions for a supplied policy type. Neither proves identification of a compliant policy refused by the institution; that legal duty remains open.",
+      "proof_test": "test_los_162_private_flood_scope",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "tests/workflow/test_s09_flood_coverage.py": "6d716642da017139154ef9c825dd1b58d723d7d454d502b2d6ba62e2598fa8bc",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_test": "tests/workflow/test_s09_flood_coverage.py::test_flood_private_policy_needs_documented_staff_acceptance",
+      "los_test_result": "2 passed (reported by lead)",
+      "compliance_test": "test_fzd_evaluator.FZDInsuranceTests.test_private_and_mutual_aid_policies_need_their_conditions",
+      "compliance_test_result": "1 passed"
+    }
+  }
+}

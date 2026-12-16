@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/auditor/review_policy.py",
+  "multiset_sha256": "6a8a2744aa68e9b20818ac99bead49fc8a958739f597071f0e6d79921c6840be",
+  "source_step": "10d-farm-readers",
+  "identities": 37,
+  "occurrences": 43,
+  "role": "Dated D20 comparison-policy activation and released agent directory guards.",
+  "basis": "Reviewed exact residual roles for 18 unique released agents, verified release and dated policy rows, all five expected decision values, YBS label selection and fail-closed malformed or missing inputs. Primary release and repaired D20 tests exercise changed, missing and ambiguous rows; independent direct mutation tests use the real installed release with source reads isolated. This establishes policy-reader behavior, not a current legal or independent audit outcome."
+}

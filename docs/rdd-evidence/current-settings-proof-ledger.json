@@ -1,0 +1,61 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "llim.merger_and_violation.conditions": {
+      "setting": "llim.merger_and_violation.conditions",
+      "reader": "compliance_mcp/llim/current.py:_evaluate_current",
+      "readers": [
+        "compliance_mcp/llim/current.py:_evaluate_current"
+      ],
+      "basis": "The dated loan-event selection uses the Foundation snapshot or continuity overlay. The bounded exception review applies selected merger period, advance percentage and violation-plan days to native rule outcomes; separate tests mutate each term and cover missing source and continuity provenance."
+    },
+    "brr.secondary_market.designation_period": {
+      "setting": "brr.secondary_market.designation_period",
+      "reader": "compliance_mcp/brr/current.py:module",
+      "readers": [
+        "compliance_mcp/brr/current.py:module",
+        "compliance_mcp/march_diagnostic.py:module"
+      ],
+      "basis": "The verified Foundation designation period controls the dated secondary-market review. A synthetic verified release changes 180 to 100 days and changes the same case from within to after the designation period.",
+      "duplicate_reader_reason": "The BRR module defines the designation key for its current reader; the March diagnostic lists the same key for a separate synthetic scenario."
+    },
+    "mla.covered_borrower.safe_harbor_timing": {
+      "setting": "mla.covered_borrower.safe_harbor_timing",
+      "reader": "compliance_mcp/mla/current.py:review_status",
+      "readers": [
+        "compliance_mcp/mla/current.py:_snapshot",
+        "compliance_mcp/mla/current.py:evaluate_mla_continuity",
+        "compliance_mcp/mla/current.py:review_status"
+      ],
+      "basis": "The selected source must match pinned 30/60 day timing; recorded source, person, date and retention evidence are independently checked, and a mismatched timing value is rejected.",
+      "duplicate_reader_reason": "The status review consumes the timing row; the snapshot helper and continuity wrapper reference the key to select and associate its source."
+    },
+    "ecoa.valuation_copy_requirements": {
+      "setting": "ecoa.valuation_copy_requirements",
+      "reader": "compliance_mcp/ecoa/current.py:evaluate_valuation_copies",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:evaluate_valuation_copies"
+      ],
+      "basis": "The dated selected valuation requirements govern scope, notice and copy review; the focused tests check applicable and inapplicable facts, absent source and rejection of a changed notice period that conflicts with the pinned rule."
+    },
+    "elig.rural_area.population": {
+      "setting": "elig.rural_area.population",
+      "reader": "compliance_mcp/elig/current.py:evaluate_elig_current",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen",
+        "compliance_mcp/elig/current.py:evaluate_elig_current"
+      ],
+      "basis": "The dated population threshold controls the current rural-area rule; a same-case change from the continuity value to 2499 changes its outcome while historical replay stays unchanged.",
+      "duplicate_reader_reason": "The current native-rule evaluation and separate local evidence review both select the setting for their respective scoped results."
+    },
+    "cev.fca.income_capacity_threshold": {
+      "setting": "cev.fca.income_capacity_threshold",
+      "reader": "compliance_mcp/cev/current.py:select_valuation_limits",
+      "readers": [
+        "compliance_mcp/cev/current.py:select_valuation_limits"
+      ],
+      "basis": "The dated income-capacity threshold controls the local numerical comparison; changing 250000 to 260000 changes the same 255000 case from above to not above. Coverage and repayment evidence remain separate."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "basis": "The standalone count screen selects the 2026 or 2027 reporting-year maximum alongside the verified captured guide and compares an attested count. It does not read or infer reasons, decide reportability or perform filing.",
+  "setting": "hmda.fig.maximum_denial_reasons",
+  "reader": "compliance_mcp/hmda/fig_denial_count.py:module",
+  "readers": [
+    "compliance_mcp/hmda/current.py:review_fig",
+    "compliance_mcp/hmda/fig_denial_count.py:module"
+  ],
+  "source_revision": "f81479670d76115453ba3a776f3b2e645271637f",
+  "duplicate_reader_reason": "Existing and new readers have separate bounded purposes. Added landed reader evidence: tests/test_hmda_evaluator.py:CurrentHMDAEvidenceTests.test_fig_year_digest_and_changed_limit. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_hmda_evaluator.py:CurrentHMDAEvidenceTests.test_fig_year_digest_and_changed_limit"
+}

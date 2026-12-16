@@ -1,0 +1,10 @@
+{
+  "basis": "\"rate_set_date\" identifies HPML provenance input used in _uses_projected_apor; focused tests exercise matching, changed, missing and mismatched source evidence.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "7016afe91be3abcb650161a4a62d29f46aaa685a1f3849bf13240d08847b6076",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "\"rate_set_date\" identifies HPML provenance input used in _uses_projected_apor; focused tests exercise matching, changed, missing and mismatched source evidence."
+}

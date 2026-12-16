@@ -1,0 +1,9 @@
+{
+  "basis": "The YBS current evaluator reads this origination-dated numeric policy. A synthetic three-owner case proves changed values affect the native closely-held or material-attribution calculation; missing, ambiguous, inactive or wrong-operator rows are held.",
+  "setting": "lender.d07.natural_person_limit",
+  "reader": "compliance_mcp/ybs/current.py:evaluate_ybs_current",
+  "readers": [
+    "compliance_mcp/ybs/current.py:evaluate_ybs_current"
+  ],
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}

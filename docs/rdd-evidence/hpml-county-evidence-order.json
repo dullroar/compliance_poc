@@ -1,0 +1,9 @@
+{
+  "basis": "The receipt must be recorded after its effective instant and by the review cutoff.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "be3d457d1da6aff401ad6a33825221061fe85d1e741c51c0a57aa4edc4ce213b",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

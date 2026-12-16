@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/rdd_continuity.py",
+  "kind": "python_comparison",
+  "candidate_digest": "3a0413b74873d6a8af4a3d70fa9b9a619dba5d725995203ee524775a12dcaf70",
+  "count": 1,
+  "source": "compliance_common/rdd_continuity.py",
+  "role": "Select grace or extrapolation according to application date.",
+  "basis": "Selector test uses two synthetic overlapping candidates: March 31 chooses grace, April 1 chooses CPI, and missing application date holds."
+}

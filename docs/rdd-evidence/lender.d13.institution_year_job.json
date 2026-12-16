@@ -1,0 +1,13 @@
+{
+  "basis": "The standalone synthetic institution-year reader selects the dated policy and checks attested complete run and job histories for the first post-year-end run, one matching job and year-end effective date. Duplicate or unmatched jobs remain distinct. No real reporter eligibility, regulator filing or acceptance is established.",
+  "setting": "lender.d13.institution_year_job",
+  "reader": "compliance_mcp/hmda/current_evidence.py:review_institution_year",
+  "readers": [
+    "compliance_mcp/hmda/current.py:review_institution_year",
+    "compliance_mcp/hmda/current_evidence.py:module",
+    "compliance_mcp/hmda/current_evidence.py:review_institution_year"
+  ],
+  "source_revision": "8a0ba5a4a3adb5eeac759bdd6004761ee6c0b3fe",
+  "duplicate_reader_reason": "The module declares the expected policy; the evaluator selects the row at the actual first run as well as the review date. Added landed reader evidence: tests/test_hmda_evaluator.py:CurrentHMDAEvidenceTests.test_institution_year_actual_job_and_specialist_reviews. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_hmda_evaluator.py:CurrentHMDAEvidenceTests.test_institution_year_actual_job_and_specialist_reviews"
+}

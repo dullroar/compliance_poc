@@ -1,0 +1,11 @@
+{
+  "basis": "For a recorded fresh consent, the standalone screen selects the event-dated policy and requires a new, affirmative, versioned record for the same person and document class after withdrawal effect. Consent and delivery remain attested, not legally validated or independently verified; absent consent is reported as not recorded.",
+  "setting": "lender.d04.fresh_person_class_consent",
+  "reader": "compliance_mcp/esign/current_transition.py:module",
+  "readers": [
+    "compliance_mcp/esign/current_transition.py:module",
+    "compliance_mcp/esign/current_transition.py:review_withdrawal_transition"
+  ],
+  "duplicate_reader_reason": "The module declares the setting and the same standalone reader selects its fresh-consent event date.",
+  "source_revision": "1dcf644d06224105090727e661aaf7e6e1641d65"
+}

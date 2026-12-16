@@ -1,0 +1,50 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "lender.d11.outside_servicer_notice": {
+      "setting": "lender.d11.outside_servicer_notice",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+        "compliance_mcp/fzd/current_notice.py:module"
+      ],
+      "basis": "The current evidence review validates the selected same-day or immediate-on-identification policy; the separate notice reader records same-day and attested event order, while later identification remains review and legal reasonableness is not evaluated.",
+      "duplicate_reader_reason": "The current evidence review enforces the selected policy; the separate notice reader checks scoped timing."
+    },
+    "lender.d12.fresh_determination": {
+      "setting": "lender.d12.fresh_determination",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+        "compliance_mcp/fzd/current.py:review_fzd_current"
+      ],
+      "basis": "The current evidence review checks the dated policy and recorded origination-linked determination and order. This is recorded evidence, not independently verified property or determination authenticity.",
+      "duplicate_reader_reason": "The current evidence review checks recorded determination linkage; the wrapper separately reports the policy effective state."
+    },
+    "lender.d12.building_contents_allocations": {
+      "setting": "lender.d12.building_contents_allocations",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_current_evidence"
+      ],
+      "basis": "The current evidence review checks the selected policy and recorded complete property inventory and positive documented allocations. It does not independently verify property identity, coverage adequacy or premium."
+    },
+    "lender.d12.disputed_policy_review": {
+      "setting": "lender.d12.disputed_policy_review",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_current_evidence"
+      ],
+      "basis": "The current evidence review checks the selected policy and requires a recorded qualified reviewer when discretionary or mutual-aid acceptance is disputed. Qualification remains a recorded assertion."
+    },
+    "lender.d12.mandatory_acceptance": {
+      "setting": "lender.d12.mandatory_acceptance",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_current_evidence"
+      ],
+      "basis": "The current evidence review checks the selected policy and recorded preservation of mandatory acceptance for a private-compliant policy. It does not independently decide policy qualification."
+    }
+  }
+}

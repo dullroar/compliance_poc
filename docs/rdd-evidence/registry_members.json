@@ -1,0 +1,9 @@
+{
+  "basis": "Reject a native registry that differs from the wire domain directory plus auditor before evaluating any case. This is a directory consistency control, not a regulatory determination.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "2c49df19f3645e3275c0d5694573c539d881e2aa2774bba867fa26766c41c052",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Reject a native registry that differs from the wire domain directory plus auditor before evaluating any case. This is a directory consistency control, not a regulatory determination."
+}

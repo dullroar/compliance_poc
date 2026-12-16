@@ -1,0 +1,11 @@
+{
+  "setting": "hmda.transaction.origination_exclusions",
+  "reader": "compliance_mcp/hmda/current.py:evaluate_continuity_case",
+  "readers": [
+    "compliance_mcp/hmda/current.py:continuity_reference",
+    "compliance_mcp/hmda/current.py:evaluate_continuity_case"
+  ],
+  "basis": "Current bounded HMDA evidence applies dated selected value with historical Foundation precedence. Filing readiness and real identity remain separately held.",
+  "duplicate_reader_reason": "The continuity reference exposes provenance; the evaluation or deadline path applies it. The legacy snapshot arithmetic remains separately bounded where present.",
+  "proof": "tests/test_rdd_duty_evidence.py:SettingReaderEvidenceTests.test_hmda_current_setting_boundaries_and_mutations"
+}

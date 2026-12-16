@@ -1,0 +1,14 @@
+{
+  "basis": "The native conditional MAPR reader selects the released ceiling at the actual obligation date. Equality, exact fractional excess, changed or missing/ambiguous rows and out-of-window inputs are tested. Coverage, safe harbor and correctness of the attested MAPR are not evaluated.",
+  "setting": "mla.mapr.maximum",
+  "reader": "compliance_mcp/mla/current.py:evaluate_mapr_current",
+  "readers": [
+    "compliance_mcp/mla/current.py:_snapshot",
+    "compliance_mcp/mla/current.py:evaluate_mapr_current",
+    "compliance_mcp/mla/current.py:evaluate_mla_continuity",
+    "compliance_mcp/mla/current.py:release_mapr_settings",
+    "compliance_mcp/mla/current.py:review_mapr"
+  ],
+  "duplicate_reader_reason": "The release reader authenticates the registry and projection; the current MAPR evaluator selects and applies the dated value. Later continuity and bounded D16 or MAPR paths also apply the same selected key; tests preserve historical and dated behavior.",
+  "source_revision": "ee36fbef67b4d2f0ec892dc871a34a233915da6d"
+}

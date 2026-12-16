@@ -1,0 +1,46 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:209": {
+      "repository": "los",
+      "id": "209",
+      "status": "deferred_boundary",
+      "role": "Borrower stock accounting treatment at booking",
+      "basis": "Goal explicitly excludes ledger. Pinned source specifies stock accounting treatment at booking and a future stock ledger; the separate G-05 at-risk disclosure remains in scope and is enforced. No stock accounting or legal approval is asserted.",
+      "proof_test": "test_stock_ledger_and_reporting_extract_boundary",
+      "native_state": "unsupported",
+      "native_reason": "Borrower stock accounting treatment is not built; stock purchases are only checked at G-05. A real system needs the accounting policy and ledger entries.",
+      "next_action": "Implement the stock accounting policy and ledger entries in a future ledger scope; retain G-05 disclosure and other origination controls.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "src/los/workflow/gates/g05_g07.py": "af1ff68d1eda3fca3859a17e8604b0b9d2ec1f693878a3cc23e0b8daf72e8756",
+        "src/los/operations/loans.py": "88e59524dc37e927ac261d9575a6de066a6e9e1070d005ec53ffee1ab9491f40",
+        "tests/workflow/test_gates_g05_g07.py": "f1ce1c006213708b2d9a3dddb5758eb2ba22468205c3f233ea22c838ae99d38d",
+        "tests/workflow/test_closing.py": "6ae737c510c763275049a160ac92ff354ded7dc6035ce51d9fac51c43d0485ee"
+      }
+    },
+    "los:225": {
+      "repository": "los",
+      "id": "225",
+      "status": "deferred_boundary",
+      "role": "Accounts and exposures data for reporting cycle",
+      "basis": "Goal explicitly excludes filing. Pinned source places the full accounts and exposures extract in the Call Report reporting cycle; separate booking classifications and exposure facts remain in scope. No report completeness, legal classification or filing is asserted.",
+      "proof_test": "test_stock_ledger_and_reporting_extract_boundary",
+      "native_state": "unsupported",
+      "native_reason": "The accounts and exposures reporting data are not built; a real system needs the full Call Report extract.",
+      "next_action": "Implement and validate the full Call Report extract in a future reporting scope; retain booking classification and exposure controls.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "src/los/workflow/gates/g05_g07.py": "af1ff68d1eda3fca3859a17e8604b0b9d2ec1f693878a3cc23e0b8daf72e8756",
+        "src/los/operations/loans.py": "88e59524dc37e927ac261d9575a6de066a6e9e1070d005ec53ffee1ab9491f40",
+        "tests/workflow/test_gates_g05_g07.py": "f1ce1c006213708b2d9a3dddb5758eb2ba22468205c3f233ea22c838ae99d38d",
+        "tests/workflow/test_closing.py": "6ae737c510c763275049a160ac92ff354ded7dc6035ce51d9fac51c43d0485ee"
+      }
+    }
+  }
+}

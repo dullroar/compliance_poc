@@ -1,0 +1,9 @@
+{
+  "basis": "Divergent YBS person outcomes downgrade positive or not-applicable projection to review required.",
+  "path": "compliance_common/review_views.py",
+  "kind": "python_comparison",
+  "candidate_digest": "03a757c95c57b2a657e5eab93c7e321ea1ef07b3d1314d9bdf9e08a51dfdb50f",
+  "count": 1,
+  "source": "compliance_common/review_views.py:_native_projection",
+  "role": "Divergent YBS person outcomes downgrade positive or not-applicable projection to review required."
+}

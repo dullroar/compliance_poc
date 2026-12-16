@@ -1,0 +1,14 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:AUD-SHARED-GAP-*": {
+      "repository": "compliance",
+      "id": "AUD-SHARED-GAP-*",
+      "status": "auditor_separate",
+      "role": "Independent auditor shared missing-fact policy.",
+      "basis": "Native evaluation distinguishes APOR table date and product, including mixed gaps and shared-fact guards.",
+      "proof_test": "test_auditor_shared_gap_duty"
+    }
+  }
+}

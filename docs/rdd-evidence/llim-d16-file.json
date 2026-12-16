@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/llim/d16.py",
+  "multiset_sha256": "306c18ea7d0bbbc3c743ae08bf246e03148dd0bdfcfe68a18fc9520872887a1b",
+  "source_step": "10d-farm-readers",
+  "identities": 98,
+  "occurrences": 166,
+  "role": "D16 attested lending-limit reconciliation",
+  "basis": "Reviewed release and dated source selection, prior month-end base, independently attested totals and exclusions, obligation and guarantor identity, separate warning and legal thresholds, arithmetic and incomplete evidence holds. Portfolio completeness is not independently verified; the output is limited to supplied attestations and selected sources."
+}

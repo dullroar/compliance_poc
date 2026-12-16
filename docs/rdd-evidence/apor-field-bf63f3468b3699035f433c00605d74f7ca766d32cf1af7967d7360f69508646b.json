@@ -1,0 +1,10 @@
+{
+  "basis": "\"pricing_product\" names an HPML product or source field used in _hpml_wire_case; focused tests exercise complete and missing evidence, source changes, product mapping and native product mismatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "bf63f3468b3699035f433c00605d74f7ca766d32cf1af7967d7360f69508646b",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "\"pricing_product\" names an HPML product or source field used in _hpml_wire_case; focused tests exercise complete and missing evidence, source changes, product mapping and native product mismatch."
+}

@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/auditor.md",
+  "multiset_sha256": "003b1643248c88ba0c00845ad31aa9cc6f67fd12a4073947d187b4e2605bac62",
+  "source_step": "10-auditor",
+  "identities": 13,
+  "occurrences": 13,
+  "role": "D20 scoped comparisons, unassessed severity, demographics not run and historical event terms.",
+  "basis": "Reviewed all exact residual contexts for D20 scoped comparisons, unassessed severity, demographics not run and historical event terms. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+}

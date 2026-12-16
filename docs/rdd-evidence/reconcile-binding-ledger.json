@@ -1,0 +1,26 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "hvcre.appendix_a.ltv_limits": {
+      "setting": "hvcre.appendix_a.ltv_limits",
+      "reader": "compliance_mcp/hvcre/current.py:select_ltv_limit",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:select_ltv_limit"
+      ],
+      "basis": "Dated category selection is exercised by boundary and registry category mutation tests."
+    },
+    "ecoa.action_notice_timing": {
+      "setting": "ecoa.action_notice_timing",
+      "reader": "compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity",
+        "compliance_mcp/ecoa/current.py:module",
+        "compliance_mcp/ecoa/current.py:review_counteroffer_policy",
+        "compliance_mcp/march_diagnostic.py:module"
+      ],
+      "basis": "Continuity selection drives the notice outcome; the focused test changes the selected period and observes a changed outcome.",
+      "duplicate_reader_reason": "The indexed references include continuity evaluation, counteroffer policy, module-level inventories, and diagnostic metadata; the declared reader is the tested continuity evaluator."
+    }
+  }
+}

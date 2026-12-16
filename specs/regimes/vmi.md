@@ -24,6 +24,8 @@ The evaluator reviews the collection of monitoring information for one credit ap
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
+The internal `compliance_mcp.vmi.current.review_inquiry_context` separately checks dated D23 policy evidence for each applicant. It accepts request and refusal status, channel, presence, source identity, lawful-basis review and offered terms. It rejects fields containing monitoring answers. An access log alone is not evidence that an inquiry occurred. A missing co-applicant, unknown channel or disputed permission requires review. This policy-only result does not decide legal coverage or disclose any applicant's protected responses. The D23 policy review runs separately from the legacy evaluation path. D23 begins on 2027-03-03; earlier events do not inherit that policy.
+
 Results of one record:
 
 - A failed VMI-PROHIBITED, VMI-INQUIRY-LIMIT or VMI-SELF-TEST-DISCLOSURE gives the classification "Prohibited Information Request". The creditor collected what it must not collect. The result is Non-Compliant, except where suite convention S-1 applies.

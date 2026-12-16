@@ -1,0 +1,95 @@
+{
+  "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts.",
+  "members": [
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1ab0b3d4e8da3e2065aa702ef75d93d9d2580b147fccf758f194ba56c00b73f2",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: arguments not in ([], [\"--march-fixture\"])",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_comparison",
+      "candidate_digest": "76a3204e4a5000e823cebaaff327a14a7ec3755f1ee28451067e6c79c745a106",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: len(encoded) + 1 > review_wire.MAX_BYTES",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_comparison",
+      "candidate_digest": "8796a9b01d3c808595418e9f70e0cb652732ffa02adf6db43b7cbf7afce32f05",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: len(data) > review_wire.MAX_BYTES",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_comparison",
+      "candidate_digest": "89330bc7f918df31414cebd56a082b16128dd861bb41557a8324b432a146e229",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "module: __name__ == \"__main__\"",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_literal",
+      "candidate_digest": "2aa4bdfd850d8d1d66238fb8e5906637254e370a5e3fbecec67bfbe7dcd200eb",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: \"--march-fixture\"",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_literal",
+      "candidate_digest": "53011fdd3030adace3d04cecb8677c87d70805202329a3a96957d10d96e0d6b9",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: b\"\\n\"",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: 0",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_literal",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 4,
+      "source": "orchestrator/los_review.py",
+      "role": "main: 1",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_literal",
+      "candidate_digest": "8b1c83717f4b8645607b1285aa1b0bb0d1026e66d12734b8ac4179094fc0ca70",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "module: \"__main__\"",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    },
+    {
+      "path": "orchestrator/los_review.py",
+      "kind": "python_literal",
+      "candidate_digest": "f83c5ea2ccd51674fb31b53422107f483a5f70187a382769ffcf03c532233e61",
+      "count": 1,
+      "source": "orchestrator/los_review.py",
+      "role": "main: \"Review unavailable.\"",
+      "basis": "Reviewed one-shot CLI argument and input/output size limits, newline accounting and sanitized error branch. Fixture opt-in, privacy and evaluator behavior remain bounded by the existing wire and dispatch contracts."
+    }
+  ]
+}

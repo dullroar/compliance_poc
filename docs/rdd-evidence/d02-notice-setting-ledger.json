@@ -1,0 +1,22 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "lender.d02.formal_notice_separate": {
+      "setting": "lender.d02.formal_notice_separate",
+      "reader": "compliance_mcp/brr/current_notice.py:module",
+      "readers": [
+        "compliance_mcp/brr/current_notice.py:module"
+      ],
+      "basis": "The dated policy gates recorded courtesy notices to attested borrowers separately from the native formal-notice result; formal legal scope and receipt authenticity remain separate."
+    },
+    "lender.d02.unknown_scope_hold": {
+      "setting": "lender.d02.unknown_scope_hold",
+      "reader": "compliance_mcp/brr/current_notice.py:module",
+      "readers": [
+        "compliance_mcp/brr/current_notice.py:module"
+      ],
+      "basis": "The dated policy gates a recorded TILA scope and holds when scope is unknown; courtesy evidence does not establish the formal legal outcome."
+    }
+  }
+}

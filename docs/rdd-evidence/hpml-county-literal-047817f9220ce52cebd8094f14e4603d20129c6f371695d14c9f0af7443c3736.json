@@ -1,0 +1,9 @@
+{
+  "basis": "The optional 1.3 supplement key selects a location only after wire validation.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "047817f9220ce52cebd8094f14e4603d20129c6f371695d14c9f0af7443c3736",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:extend_native_case",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

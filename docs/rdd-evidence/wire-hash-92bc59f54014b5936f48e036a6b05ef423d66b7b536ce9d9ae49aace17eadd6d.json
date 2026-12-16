@@ -1,0 +1,10 @@
+{
+  "basis": "This exact literal occurs exclusively in the reviewed wire contract path-to-SHA-256 maps; the native 1.1 contract reader accepts intact bytes and rejects changed or missing bytes.",
+  "path": "compliance_common/review_wire.py",
+  "kind": "python_literal",
+  "candidate_digest": "92bc59f54014b5936f48e036a6b05ef423d66b7b536ce9d9ae49aace17eadd6d",
+  "count": 1,
+  "source": "compliance_common/review_wire.py:WIRE_HASHES/WIRE_11_HASHES",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "This exact literal occurs exclusively in the reviewed wire contract path-to-SHA-256 maps; the native 1.1 contract reader accepts intact bytes and rejects changed or missing bytes."
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "fzd.small_loan.original_principal": {
+      "setting": "fzd.small_loan.original_principal",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_small_loan_exception",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_small_loan_exception"
+      ],
+      "basis": "The released principal threshold mutation affects the exception outcome. Focused native tests execute the current review."
+    },
+    "cev.fca.appraisal_thresholds": {
+      "setting": "cev.fca.appraisal_thresholds",
+      "reader": "compliance_mcp/cev/current.py:select_valuation_limits",
+      "readers": [
+        "compliance_mcp/cev/current.py:select_valuation_limits"
+      ],
+      "basis": "The licensed threshold mutation changes the valuation comparison. Focused native tests execute the current review."
+    },
+    "trid.loan_estimate_timing": {
+      "setting": "trid.loan_estimate_timing",
+      "reader": "compliance_mcp/trid/current.py:evaluate_loan_estimate_timing",
+      "readers": [
+        "compliance_mcp/trid/current.py:_row",
+        "compliance_mcp/trid/current.py:evaluate_loan_estimate_timing",
+        "compliance_mcp/trid/current.py:review_trid_current"
+      ],
+      "basis": "Changing the selected notice-business-day count changes the timing result using recorded office events. Focused native tests execute the current review.",
+      "duplicate_reader_reason": "The dated row helper, individual timing review and current review wrapper each refer to the same setting."
+    },
+    "lender.d02.each_borrower_courtesy": {
+      "setting": "lender.d02.each_borrower_courtesy",
+      "reader": "compliance_mcp/brr/current_notice.py:module",
+      "readers": [
+        "compliance_mcp/brr/current.py:evaluate_brr_current",
+        "compliance_mcp/brr/current_notice.py:module"
+      ],
+      "duplicate_reader_reason": "The bounded evidence reviewer and the current regime review use the same dated policy; module-level keys name the shared policy table.",
+      "basis": "Synthetic positive review and changed or missing policy holds execute the bounded current path. Legal coverage, registration and submission are not established."
+    },
+    "lender.d14.action_date_originator": {
+      "setting": "lender.d14.action_date_originator",
+      "reader": "compliance_mcp/hmda/current_originator.py:review_originator_evidence",
+      "readers": [
+        "compliance_mcp/hmda/current.py:review_originator",
+        "compliance_mcp/hmda/current_originator.py:module",
+        "compliance_mcp/hmda/current_originator.py:review_originator_evidence"
+      ],
+      "duplicate_reader_reason": "The bounded evidence reviewer and the current regime review use the same dated policy; module-level keys name the shared policy table.",
+      "basis": "Synthetic positive review and changed or missing policy holds execute the bounded current path. Legal coverage, registration and submission are not established."
+    }
+  }
+}

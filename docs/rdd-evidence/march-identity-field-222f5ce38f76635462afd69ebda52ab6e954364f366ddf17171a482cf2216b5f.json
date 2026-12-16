@@ -1,0 +1,10 @@
+{
+  "basis": "The evaluator field identifies the native evaluator or rule pack in the March diagnostic identity check; matching, changed and missing identities are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "222f5ce38f76635462afd69ebda52ab6e954364f366ddf17171a482cf2216b5f",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The evaluator field identifies the native evaluator or rule pack in the March diagnostic identity check; matching, changed and missing identities are tested."
+}

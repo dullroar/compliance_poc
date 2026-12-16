@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/timing/current.py",
+  "multiset_sha256": "f79ee12999290cd8bd01395185fffe93b39de6d3ab688f131304d28096e9f1c5",
+  "source_step": "10c-mortgage-readers",
+  "identities": 100,
+  "occurrences": 133,
+  "role": "Attested creditor calendar and non-consummation deadline",
+  "basis": "Reviewed D19 verified policy, dated closure snapshot, unique dates and selected deadline event, duration and notice checks. Closure evidence remains attested; no precise-calendar, reset, cross-regime event identity or broader disclosure duty is established."
+}

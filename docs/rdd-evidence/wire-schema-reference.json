@@ -1,0 +1,23 @@
+{
+  "basis": "Local reference detection in format and native privacy walkers, and cycle rejection in the privacy walker.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "04761f3fa8ca7d36760bed922360fa0393db32df788f394da06176935edcac6f",
+      "count": 2,
+      "source": "compliance_common/review_wire.py",
+      "role": "Local schema reference traversal: \"$ref\" in node at lines [232, 263]",
+      "basis": "Verified 1.1 request and local positive, missing, external and cyclic reference mutations exercise both reference walkers; external references are rejected before format traversal."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "63d37948c520d676ddb6f45f70a1ddd6f462b0bb26990aa522e755982fa06df2",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Local schema reference traversal: ref in seen at lines [265]",
+      "basis": "Verified 1.1 request and local positive, missing, external and cyclic reference mutations exercise both reference walkers; external references are rejected before format traversal."
+    }
+  ]
+}

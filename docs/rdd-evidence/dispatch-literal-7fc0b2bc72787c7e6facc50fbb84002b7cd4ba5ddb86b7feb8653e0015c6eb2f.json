@@ -1,0 +1,10 @@
+{
+  "basis": "The evaluated state names successful YBS, opt-in March diagnostic and HPML results; those paths and their holds are exercised.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "7fc0b2bc72787c7e6facc50fbb84002b7cd4ba5ddb86b7feb8653e0015c6eb2f",
+  "count": 3,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "10bb5e922e9071bd09c8bb9e1b340347b2457340",
+  "role": "The evaluated state names successful YBS, opt-in March diagnostic and HPML results; those paths and their holds are exercised."
+}

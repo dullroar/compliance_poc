@@ -1,0 +1,10 @@
+{
+  "basis": "The cases key supplies the validated ordered domain registry to dispatch; valid requests run, while missing or duplicate cases are rejected before native evaluation.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "2b469e2ae20c002467d350290cf13255d1a820d2482d6eb7fc8f359afac58c90",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The cases key supplies the validated ordered domain registry to dispatch; valid requests run, while missing or duplicate cases are rejected before native evaluation."
+}

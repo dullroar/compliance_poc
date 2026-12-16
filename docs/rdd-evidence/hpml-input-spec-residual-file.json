@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hpml/pack/input.schema.json",
+  "multiset_sha256": "e1bf71056b736576823dad7937a8081da4ca55708f0a7dd0472ba7613e96d88a",
+  "source_step": "04b-hpml",
+  "identities": 6,
+  "occurrences": 7,
+  "role": "Local HPML geography, pricing product, creditor closure and independent escrow review input schema.",
+  "basis": "Reviewed local geography, independent pricing product, creditor closure dates and independent escrow review schema fields including shared type and date occurrences. Focused schema and native current tests reject malformed input and hold absent or conflicting product and geography evidence. The Foundation wire contract does not admit every local field."
+}

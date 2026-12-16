@@ -1,0 +1,54 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:181": {
+      "repository": "los",
+      "id": "181",
+      "status": "deferred_boundary",
+      "role": "FATCA withholdable-payment determination",
+      "basis": "Owner-approved plan excludes new regulatory families; the pinned LOS catalog marks this obligation unsupported. No completion is asserted.",
+      "proof_test": "test_excluded_fatca_and_ledger_boundaries",
+      "native_state": "unsupported",
+      "native_reason": "FATCA withholdable-payment determination is not built; a real system needs the payee classification and the payment type.",
+      "next_action": "Implement payee classification and payment type in a future FATCA scope.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    },
+    "los:182": {
+      "repository": "los",
+      "id": "182",
+      "status": "deferred_boundary",
+      "role": "FATCA withholding and reporting classification",
+      "basis": "Owner-approved plan excludes new regulatory families; the pinned LOS catalog marks this obligation unsupported. No completion is asserted.",
+      "proof_test": "test_excluded_fatca_and_ledger_boundaries",
+      "native_state": "unsupported",
+      "native_reason": "FATCA withholding and reporting classification is not built; a real system needs the withholding agent rules and the reports.",
+      "next_action": "Implement withholding agent rules and reports in a future FATCA scope.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    },
+    "los:215": {
+      "repository": "los",
+      "id": "215",
+      "status": "deferred_boundary",
+      "role": "Loan subledger-to-general-ledger reconciliation",
+      "basis": "Owner-approved plan excludes ledger work; the pinned LOS catalog marks this obligation unsupported. No completion is asserted.",
+      "proof_test": "test_excluded_fatca_and_ledger_boundaries",
+      "native_state": "unsupported",
+      "native_reason": "Subledger-to-general-ledger reconciliation is not built; the interface batch control (IC-5) is. A real system needs the ledger feed.",
+      "next_action": "Implement ledger feed and reconciliation in a future ledger scope; IC-5 is a separate batch control.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    }
+  }
+}

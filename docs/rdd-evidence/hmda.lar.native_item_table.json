@@ -1,0 +1,8 @@
+{
+  "setting": "hmda.lar.native_item_table",
+  "reader": "compliance_mcp/hmda/current.py:continuity_reference",
+  "readers": [
+    "compliance_mcp/hmda/current.py:continuity_reference"
+  ],
+  "basis": "Native metadata reference only; the supported FIG comparison does not establish complete filing edits."
+}

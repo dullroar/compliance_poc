@@ -1,0 +1,10 @@
+{
+  "basis": "The config_digest key identifies the validated request configuration in the result and both diagnostic release identity checks; changed input or verified configuration is held.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "b5f7a6e30a618ef970c4dd74db5469578bc1044281b37456581c672bc9012862",
+  "count": 4,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "5167d1b66f7605d3bc46d0120bd96f3ef56fc36e",
+  "role": "The config_digest key identifies the validated request configuration in the result and both diagnostic release identity checks; changed input or verified configuration is held."
+}

@@ -1,0 +1,149 @@
+{
+  "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate.",
+  "members": [
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2a0e1834f7fd68d6c5f178ebd838919733f8b5fecd01fc111a2230c60e62ce4e",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: total == limit",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_comparison",
+      "candidate_digest": "d49b864a6a35defbebeeec30da44449e3747926d74d76e5dd0a02444438f3a5d",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: total < limit",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "2242f48e85af6f7c401ad3e8357c3ea90a2e0b23889ff7ae1b75a7cfd54b7a86",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_person_categories: is; _obligor_categories: is",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "25e5d13d4ff2788fabc8fb470ea831f4880655f21d44dd68cb444e57aa62b9b7",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: , meets the limit of record",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "30f8b180d63559f2512b744f60449e1245803dd6b6af9766e11acac8ddca0aae",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "money: f",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "43af78ba61aaa8abfd6fb1491a659bed89ea09aae03a804d022c1e6adc336c4d",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: \"below\"",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "52109349dabf69106e04ec2f493fb8b6ade94ea100227cccce6559ab8b96553f",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: ",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_entity_categories: 0; _obligor_categories: 0",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "66fa5300470633b7ae338c6dfcdff2cacd4e6d825f5c74e8d5aef158dad7736e",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: \"equal to\"",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "71750417006c3cdf38f1cc6f58a77666e89bf680b8828dfda5d00b5f06b5af2a",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: \"above\"",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "7d94fa1a89dc4b75264c21da835b61327349b46655a72d794d196a4c971e6630",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "money: $",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "98095ee94fd4887f75410a3d279b7ba7fbebaf853972c9ef3770081e2e077c6b",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: The combined income of the primary obligors,",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "9a7fd7416058c864d81c6be4398c32699b0ea84b8e40d34e731032d5d256b35f",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: The recorded combined income of the primary obligors,",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "aba01f631ac0955fdffeb6d89a980eabc6ece69cdd9e7260523d4df782a86624",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "money: ,.",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "cc604d82cd4adce260754172ef6ed304b078462cc640014b176709292711464a",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "_obligor_categories: , does not meet the limit of record",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    },
+    {
+      "path": "compliance_mcp/ybs/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "count": 1,
+      "source": "compliance_mcp/ybs/rules.py",
+      "role": "money: 2",
+      "basis": "Reviewed historical YBS aggregate income arithmetic and exact cent display using below, equal and above boundary behavior. Current selected policy evidence remains separate."
+    }
+  ]
+}

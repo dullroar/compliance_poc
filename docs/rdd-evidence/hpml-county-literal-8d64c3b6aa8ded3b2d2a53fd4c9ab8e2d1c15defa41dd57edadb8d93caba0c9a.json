@@ -1,0 +1,9 @@
+{
+  "basis": "The receipt meaning field participates in the typed evidence comparison.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "8d64c3b6aa8ded3b2d2a53fd4c9ab8e2d1c15defa41dd57edadb8d93caba0c9a",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "\"native_release_mismatch\" is a dispatch result or release-identity field; focused tests exercise native success and missing, changed or duplicate release markers.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "e53c1a0275c669eacbdbc127a92853aece4ccf8d4d374a5b973b99ba2b1afd6e",
+  "count": 2,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "\"native_release_mismatch\" is a dispatch result or release-identity field; focused tests exercise native success and missing, changed or duplicate release markers."
+}

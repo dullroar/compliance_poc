@@ -1,0 +1,10 @@
+{
+  "basis": "This literal is exclusively a Python docstring; changed, missing or executable reuse fails the exact-site test.",
+  "path": "compliance_mcp/ecoa/prompt_policy.py",
+  "kind": "python_literal",
+  "candidate_digest": "54e15aab1521189f5b05ca4b1537386db8487b2127075dd44766ad061fd381b7",
+  "count": 1,
+  "source": "compliance_mcp/ecoa/prompt_policy.py:docstring",
+  "source_revision": "4f2f35dd04f64dfe092ca4fd4bbae049bbb684b1",
+  "role": "This literal is exclusively a Python docstring; changed, missing or executable reuse fails the exact-site test."
+}

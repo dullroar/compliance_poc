@@ -7,7 +7,6 @@ relevant part of a long section (for example the HVCRE definition inside 12 CFR 
 """
 from __future__ import annotations
 
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +14,7 @@ import yaml
 
 from .obs import get_logger
 from .pack import REPO_ROOT
+from .suite_data import historical_source
 from .text import normalize
 
 log = get_logger("regulations", "1")
@@ -41,12 +41,15 @@ def _excerpt(text: str, marks: dict[str, str] | None, citation: str) -> str:
     return text[start:end if end > start else len(text)].strip()
 
 
-@lru_cache(maxsize=64)
 def regulation_text(domain: str, budget: int = DEFAULT_BUDGET) -> tuple[str, list[dict[str, str]]]:
     """Return (text, provenance). Text is "" when the pack has no regulatory sources (for example the auditor)."""
     parts, provenance, used = [], [], 0
     for source in authorities(domain):
-        body = _excerpt(normalize((REPO_ROOT / source["local_path"]).read_bytes()), source.get("excerpt"), source["citation"])
+        if (REPO_ROOT / "suite.lock.json").exists() or (REPO_ROOT / "suite_data").exists():
+            path = historical_source(REPO_ROOT, f"compliance_mcp/{domain}/pack/manifest.yaml", source)
+        else:
+            path = REPO_ROOT / source["local_path"]
+        body = _excerpt(normalize(path.read_bytes()), source.get("excerpt"), source["citation"])
         if used + len(body) > budget:
             body = body[: max(0, budget - used)]
             log.warning("regulation text for %s truncated at %d characters", domain, budget)

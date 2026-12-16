@@ -1,0 +1,10 @@
+{
+  "basis": "The lazy diagnostic catalog requires the verified configuration identity to match the request; mismatch withholds diagnostic siblings.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "f2b7782598b882d52adbd77159f2ab68f72d3ff16c20e24e4ce5e12269b60cf8",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The lazy diagnostic catalog requires the verified configuration identity to match the request; mismatch withholds diagnostic siblings."
+}

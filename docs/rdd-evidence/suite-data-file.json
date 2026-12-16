@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/suite_data.py",
+  "multiset_sha256": "d11220ea8f322ae23ea7d88d2f3f35ae99b1746bec76c5b5c836e6a2500f73f7",
+  "source_step": "04a-authorities",
+  "identities": 64,
+  "occurrences": 84,
+  "role": "Locked release, historical and acquired authority objects, registry integrity, and bounded staged installation and rollback.",
+  "basis": "Reviewed every residual occurrence after explicit and structural reservations, including repeated digest uses in historical, acquired and registry selectors. Primary 1.1 locked release, exact registry, authority aliases and bytes, status and format holds, manifest and registry tampering, missing files, install pins and rollback have representative tests. Acquired-index mutation tests use intentionally re-signed isolated fixture locks to reach deeper checks, not a trusted release. Verification without independent expectations establishes internal integrity only; no unauthenticated legacy or optional release acceptance, upstream authority currency, exhaustive failure coverage or legal correctness is claimed."
+}

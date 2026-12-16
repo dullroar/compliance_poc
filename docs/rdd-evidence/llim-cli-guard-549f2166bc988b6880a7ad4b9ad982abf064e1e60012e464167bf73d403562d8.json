@@ -1,0 +1,10 @@
+{
+  "basis": "This exact process guard requires the LLIM opt-in flag and an inactive trace before accepting input. The native subprocess tests prove accepted, missing-opt-in and trace-active behavior; changed or relocated guard elements fail the structural proof. It does not establish loan eligibility or release-wide legal coverage.",
+  "path": "compliance_mcp/llim/current_cli.py",
+  "kind": "python_comparison",
+  "candidate_digest": "549f2166bc988b6880a7ad4b9ad982abf064e1e60012e464167bf73d403562d8",
+  "count": 1,
+  "source": "compliance_mcp/llim/current_cli.py:main",
+  "source_revision": "1db160cc052ead4c7b8d1a7fe288fc7ced86bd2b",
+  "role": "This exact process guard requires the LLIM opt-in flag and an inactive trace before accepting input. The native subprocess tests prove accepted, missing-opt-in and trace-active behavior; changed or relocated guard elements fail the structural proof. It does not establish loan eligibility or release-wide legal coverage."
+}

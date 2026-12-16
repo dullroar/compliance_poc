@@ -1,4 +1,5 @@
 import unittest
+import unittest.mock
 
 from compliance_mcp.ecoa import evaluate_ecoa, validate_ecoa_decision_record, validate_ecoa_rule_pack
 from compliance_mcp.ecoa.server import server
@@ -706,3 +707,351 @@ Contract = contract_tests("ecoa", evaluate_ecoa, validate_ecoa_rule_pack, valida
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ECOAValuationCurrentTests(unittest.TestCase):
+    def evidence(self):
+        from datetime import date, timedelta
+        day = date(2026, 10, 1)
+        calendar = {}
+        for i in range(150):
+            d = day + timedelta(days=i)
+            calendar[d.isoformat()] = d.weekday() < 5
+        from compliance_mcp.trid.precise_calendar import released_calendar
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.ecoa.current import ROOT
+        specific, _ = released_calendar(verify_release(ROOT)["bundle_id"])
+        precise = {key: specific(date.fromisoformat(key)) for key in calendar}
+        return {"event_date": "2026-12-01", "review_date": "2026-12-10", "first_lien": True, "dwelling_units": 1,
+                "application_date": "2026-12-01", "initial_first_lien": True,
+                "notice_calendar": calendar, "notice_calendar_evidence_id": "notice-calendar", "notice_calendar_basis_reviewed": True,
+                "copy_calendar": precise, "copy_calendar_evidence_id": "copy-calendar", "copy_calendar_basis_reviewed": True,
+                "notice": {"sent": True, "date": "2026-12-03", "written": True, "primary_or_sole": True},
+                "inventory_complete": True, "closing_status": "occurred", "closing_date": "2026-12-10", "waiver": {"given": False},
+                "versions": [{"valuation_id": "v", "version_id": "v1", "sequence": 1, "developed_date": "2026-12-02",
+                              "completion_date": "2026-12-03", "delivered": True, "delivery_date": "2026-12-04",
+                              "method": "paper", "primary_or_sole": True, "prompt_review": "timely", "prompt_review_evidence_id": "review-1"}]}
+
+    def synthetic_release(self, **changes):
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        original = current._release
+        def altered():
+            lock, pack, settings = original()
+            row = settings["ecoa.valuation_copy_requirements"]["rows"][0]
+            row.update(start="2026-01-01", end="2027-01-01")
+            row["value"].update(changes)
+            return lock, pack, settings
+        return patch.object(current, "_release", side_effect=altered)
+
+    def result(self, data):
+        from compliance_mcp.ecoa.current import evaluate_valuation_copies
+        return evaluate_valuation_copies(data)
+
+    def test_actual_snapshot_and_future_source_hold(self):
+        data = self.evidence()
+        data.update(event_date="2026-12-10", application_date="2026-12-10", review_date="2026-12-10", versions=[])
+        data["notice"]["date"] = "2026-12-10"
+        result = self.result(data)
+        self.assertEqual(outcomes(result), {"ECOA-VALUATION-SCOPE": "applies", "ECOA-VALUATION-NOTICE": "satisfied", "ECOA-VALUATION-COPY": "does_not_apply"})
+        data["review_date"] = "2027-03-03"
+        self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-SCOPE"], "applies")
+        data = self.evidence()
+        data.update(event_date="2010-12-10", review_date="2010-12-10")
+        self.assertEqual(next(r for r in self.result(data)["rule_results"] if r["rule_id"] == "ECOA-VALUATION-COPY")["stage"], "source_unavailable")
+
+    def test_scope_notice_and_copy_timeliness_with_synthetic_window(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            result = self.result(data)
+            self.assertEqual(outcomes(result), {"ECOA-VALUATION-SCOPE": "applies", "ECOA-VALUATION-NOTICE": "satisfied", "ECOA-VALUATION-COPY": "satisfied"})
+            data["notice"]["date"] = "2026-12-07"
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-NOTICE"], "not_satisfied")
+            data["first_lien"] = False
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "does_not_apply")
+            data["first_lien"] = None
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-SCOPE"], "unable_to_determine")
+
+    def test_later_discovery_and_notice_not_due(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            data.update(initial_first_lien=False, event_date="2026-12-09", first_lien_determination_date="2026-12-09")
+            data["notice"] = {"sent": False}
+            result = self.result(data)
+            notice = next(r for r in result["rule_results"] if r["rule_id"] == "ECOA-VALUATION-NOTICE")
+            self.assertEqual((notice["outcome"], notice["stage"]), ("unable_to_determine", "not_due"))
+            data["notice_calendar_basis_reviewed"] = False
+            notice = next(r for r in self.result(data)["rule_results"] if r["rule_id"] == "ECOA-VALUATION-NOTICE")
+            self.assertEqual(notice["outcome"], "unable_to_determine")
+            self.assertNotIn("stage", notice)
+
+    def test_copy_versions_late_prompt_and_electronic_consent(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            data["versions"].append({**data["versions"][0], "version_id": "v2", "sequence": 2,
+                                      "developed_date": "2026-12-08", "completion_date": "2026-12-08",
+                                      "delivery_date": "2026-12-09"})
+            result = self.result(data)
+            copy = next(r for r in result["rule_results"] if r["rule_id"] == "ECOA-VALUATION-COPY")
+            self.assertEqual((copy["version_id"], copy["outcome"]), ("v2", "not_satisfied"))
+            data["versions"][1].update(delivery_date="2026-12-04", developed_date="2026-12-04", completion_date="2026-12-04", prompt_review="unknown")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+            data["versions"][1].update(method="electronic", electronic_consent=False, consent_applicability="required", consent_evidence_id="consent-record")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "not_satisfied")
+            data["versions"][1].update(electronic_consent=True, prompt_review="timely", withdrawal_recorded=False, withdrawal_review_evidence_id="review-withdrawal")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "satisfied")
+            data["versions"][1].pop("consent_evidence_id")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "unable_to_determine")
+
+    def test_copy_not_due_and_nonclosing_prompt_uncertainty(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            data.update(closing_status="scheduled", closing_date="2026-12-18")
+            data["versions"][0].update(completion_date=None, delivered=False, delivery_date=None)
+            copy = next(r for r in self.result(data)["rule_results"] if r["rule_id"] == "ECOA-VALUATION-COPY")
+            self.assertEqual((copy["outcome"], copy["stage"]), ("unable_to_determine", "not_due"))
+            data.update(closing_status="not_closing", closing_date=None, not_closing_determination_date="2026-12-09")
+            data["versions"][0]["completion_date"] = "2026-12-03"
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+
+    def test_waiver_and_independent_hpml_boundary(self):
+        from test_hpml_evaluator import case as hpml_case
+        from compliance_mcp.hpml import evaluate_hpml
+        before = evaluate_hpml(hpml_case())["decision_id"]
+        with self.synthetic_release():
+            data = self.evidence()
+            data.pop("waiver")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "satisfied")
+            data["waiver"] = {"given": False}
+            data["versions"][0]["delivery_date"] = "2026-12-10"
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "not_satisfied")
+            data["waiver"] = {"given": True, "date": "2026-12-07", "primary_or_sole": True}
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "satisfied")
+            data["waiver"]["date"] = "2026-12-09"
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+            self.assertTrue(all(not r["rule_id"].startswith("HPML-") for r in self.result(data)["rule_results"]))
+        self.assertEqual(evaluate_hpml(hpml_case())["decision_id"], before)
+
+    def test_clerical_waiver_is_scoped_to_matching_revision(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            data["versions"].append({**data["versions"][0], "version_id": "v2", "sequence": 2,
+                                      "developed_date": "2026-12-08", "completion_date": "2026-12-08",
+                                      "delivery_date": "2026-12-10"})
+            data["waiver"] = {"given": True, "date": "2026-12-09", "primary_or_sole": True,
+                              "clerical_only": True, "independent_review_id": "independent",
+                              "value_unchanged": True, "calculation_unchanged": True, "method_unchanged": True,
+                              "valuation_id": "v", "version_id": "v2", "prior_version_id": "v1", "prior_delivery_date": "2026-12-04"}
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "satisfied")
+            data["waiver"]["value_unchanged"] = False
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+            data["waiver"]["value_unchanged"] = True
+            data["waiver"]["prior_version_id"] = "missing"
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+            data["waiver"]["prior_version_id"] = "v1"
+            data["versions"][0]["primary_or_sole"] = False
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+
+    def test_delivery_before_completion_needs_final_version_proof(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            data["versions"][0].update(delivery_date="2026-12-03", completion_date="2026-12-04")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+            data["versions"][0]["same_final_version_review_id"] = "version-review"
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "satisfied")
+
+    def test_mailed_copy_requires_evidence_and_separate_calendar(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            version = data["versions"][0]
+            version.update(method="mailed", delivered=None, delivery_date=None, mailed_date="2026-12-04", mail_evidence_id="mail-1")
+            entry = next(r for r in self.result(data)["rule_results"] if r["rule_id"] == "ECOA-VALUATION-COPY")
+            self.assertEqual((entry["outcome"], entry["delivery_basis"], entry["delivery_date"]), ("not_satisfied", "presumed", "2026-12-08"))
+            version.update(delivered=True, delivery_date="2026-12-10")
+            entry = next(r for r in self.result(data)["rule_results"] if r["rule_id"] == "ECOA-VALUATION-COPY")
+            self.assertEqual((entry["outcome"], entry["delivery_basis"], entry["delivery_date"]), ("not_satisfied", "actual", "2026-12-10"))
+            version.update(delivered=None, delivery_date=None)
+            version.pop("mail_evidence_id")
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "unable_to_determine")
+            version["mail_evidence_id"] = "mail-1"
+            data["copy_calendar_basis_reviewed"] = False
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "unable_to_determine")
+
+    def test_waived_nonclosing_deadline_does_not_replace_unwaived_promptness(self):
+        with self.synthetic_release():
+            data = self.evidence()
+            data.update(closing_status="not_closing", closing_date="2026-12-10", not_closing_determination_date="2026-12-09")
+            data["versions"][0].update(delivered=False, delivery_date=None)
+            data["waiver"] = {"given": True, "date": "2026-12-07", "primary_or_sole": True}
+            copy = next(r for r in self.result(data)["rule_results"] if r["rule_id"] == "ECOA-VALUATION-COPY")
+            self.assertEqual((copy["outcome"], copy["stage"]), ("unable_to_determine", "not_due"))
+            data["waiver"] = {"given": False}
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "review_required")
+            data.update(event_date="2026-10-15", application_date="2026-10-15", closing_date="2026-11-02", not_closing_determination_date="2026-11-01")
+            data["notice"]["date"] = "2026-10-16"
+            data["versions"][0].update(developed_date="2026-10-31", completion_date="2026-11-01")
+            data["waiver"] = {"given": True, "date": "2026-10-28", "primary_or_sole": True}
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-COPY"], "not_satisfied")
+
+    def test_notice_law_mutation_fails_closed(self):
+        from compliance_common.pack import EvaluatorValidationError
+        data = self.evidence()
+        data["notice"]["date"] = "2026-12-07"
+        with self.synthetic_release():
+            self.assertEqual(outcomes(self.result(data))["ECOA-VALUATION-NOTICE"], "not_satisfied")
+        with self.synthetic_release(notice_business_days="4"), self.assertRaisesRegex(EvaluatorValidationError, "conflict with the pinned rule"):
+            self.result(data)
+
+    def test_acquired_source_drift_fails_closed(self):
+        import shutil
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(current.ROOT / "suite_data", root / "suite_data")
+            shutil.copy2(current.ROOT / "suite.lock.json", root / "suite.lock.json")
+            source = root / "suite_data/authorities/objects/7484ac2c9f258695e3fc03767ef5d9a4409401d2fba8da0943350f614ea1d1e3"
+            source.write_bytes(source.read_bytes() + b" ")
+            with patch.object(current, "ROOT", root), self.assertRaisesRegex(ValueError, "payload mismatch"):
+                self.result(self.evidence())
+
+    def test_protected_answers_are_not_accepted(self):
+        from compliance_common.pack import EvaluatorValidationError
+        data = self.evidence()
+        data["race"] = "synthetic-answer"
+        with self.assertRaises(EvaluatorValidationError):
+            self.result(data)
+
+    def test_counteroffer_written_policy_and_independent_legal_clock(self):
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.ecoa import current
+        from compliance_mcp.ecoa.current import review_counteroffer_policy
+        data = {"decision_date": "2027-03-03", "review_date": "2027-03-04", "requested_amount": "425000",
+                "decision_amount": "400000", "amount_conflict": False, "notice_written": True,
+                "notice_document_id": "notice-1", "specific_reasons": True, "lawful_reasons_reviewed": True,
+                "review_rights_documented": True, "notice_content_reviewed": True, "sent_date": "2027-03-03",
+                "delivery_date": "2027-03-04", "primary_or_sole": True, "response_status": "pending", "expiry_date": "2027-05-01"}
+        result = review_counteroffer_policy(data)
+        self.assertEqual((result["outcome"], result["legal_clock"]), ("supported_policy_only", "requires_independent_review"))
+        data["amount_conflict"] = True
+        self.assertEqual(review_counteroffer_policy(data)["outcome"], "review_required")
+        data["amount_conflict"] = False
+        data["delivery_date"] = None
+        self.assertEqual(review_counteroffer_policy(data)["outcome"], "review_required")
+        original = current._release
+        def changed():
+            lock, pack, settings = original()
+            settings["lender.d03.written_all_business_sizes"]["rows"][0]["value"] = "oral"
+            return lock, pack, settings
+        with patch.object(current, "_release", side_effect=changed), self.assertRaisesRegex(EvaluatorValidationError, "unsupported policy"):
+            review_counteroffer_policy(data)
+
+    def test_local_wrapper_keeps_historical_action_and_holds_current_source(self):
+        from compliance_mcp.ecoa.current import review_ecoa_current
+        data = self.evidence()
+        data.update(event_date="2027-03-03", review_date="2027-03-03")
+        result = review_ecoa_current(case(), data)
+        self.assertEqual(outcomes(result["historical_native_decision"]), outcomes(evaluate_ecoa(case())))
+        self.assertEqual(outcomes(result["valuation_review"])["ECOA-VALUATION-SCOPE"], "applies")
+
+
+
+
+class ECOAContinuityCalendarTest(unittest.TestCase):
+    evidence = ECOAValuationCurrentTests.evidence
+    result = ECOAValuationCurrentTests.result
+
+    def march(self):
+        from datetime import date, timedelta
+        from compliance_mcp.trid.precise_calendar import released_calendar
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.ecoa.current import ROOT
+        precise, _ = released_calendar(verify_release(ROOT)['bundle_id'])
+        days = [date(2027, 3, 1) + timedelta(days=i) for i in range(20)]
+        data = self.evidence()
+        data.update(event_date='2027-03-03', application_date='2027-03-03', review_date='2027-03-08',
+                    closing_date='2027-03-08',
+                    notice_calendar={d.isoformat(): d.weekday() < 5 for d in days},
+                    copy_calendar={d.isoformat(): precise(d) for d in days})
+        data['notice']['date'] = '2027-03-08'
+        data['versions'][0].update(developed_date='2027-03-03', completion_date='2027-03-04', delivery_date='2027-03-04')
+        return data
+
+    def test_creditor_open_and_specific_clocks_diverge_on_saturday(self):
+        data = self.march()
+        found = outcomes(self.result(data))
+        self.assertEqual(found['ECOA-VALUATION-NOTICE'], 'satisfied')
+        self.assertEqual(found['ECOA-VALUATION-COPY'], 'satisfied')
+        data['copy_calendar']['2027-03-06'] = False
+        self.assertEqual(outcomes(self.result(data))['ECOA-VALUATION-COPY'], 'unable_to_determine')
+        data = self.march()
+        data['notice']['date'] = '2027-03-09'
+        data['review_date'] = '2027-03-09'
+        self.assertEqual(outcomes(self.result(data))['ECOA-VALUATION-NOTICE'], 'not_satisfied')
+
+
+    def test_observed_holiday_is_not_creditor_open(self):
+        from datetime import date, timedelta
+        from compliance_mcp.trid.precise_calendar import released_calendar
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.ecoa.current import ROOT
+        precise, _ = released_calendar(verify_release(ROOT)['bundle_id'])
+        days = [date(2027, 5, 24) + timedelta(days=i) for i in range(15)]
+        data = self.march()
+        data.update(event_date='2027-05-26', application_date='2027-05-26', review_date='2027-06-02',
+                    closing_date='2027-06-02', notice_calendar={d.isoformat(): d.weekday() < 5 for d in days},
+                    copy_calendar={d.isoformat(): precise(d) for d in days})
+        data['notice']['date'] = '2027-06-01'
+        data['versions'][0].update(developed_date='2027-05-26', completion_date='2027-05-27', delivery_date='2027-05-27')
+        self.assertEqual(outcomes(self.result(data))['ECOA-VALUATION-NOTICE'], 'unable_to_determine')
+        data['notice_calendar']['2027-05-31'] = False
+        self.assertEqual(outcomes(self.result(data))['ECOA-VALUATION-NOTICE'], 'satisfied')
+
+
+class ECOACurrentLegalClockTest(unittest.TestCase):
+    @unittest.mock.patch('compliance_common.decision.datetime')
+    def test_selected_action_clock_and_historical_entry_point(self, clock):
+        from datetime import datetime, UTC
+        clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+        from compliance_mcp.ecoa import current
+        from unittest.mock import patch
+        data = case(application_received_date='2027-03-01', application_complete_date='2027-03-01',
+                    decision_date='2027-03-10', review_date='2027-03-31',
+                    notice={'sent': True, 'date': '2027-03-31', 'written': True},
+                    status_inquiry={'contemplated': False})
+        historical = evaluate_ecoa(data)
+        self.assertEqual(outcomes(current.evaluate_ecoa_continuity(data))['ECOA-NOTICE-TIMING'], 'satisfied')
+        original = current.select_setting_with_continuity
+        def changed(root, key, day):
+            result = original(root, key, day)
+            if key == 'ecoa.action_notice_timing':
+                return {**result, 'value': {**result['value'], 'completed_application_days': '20'}}
+            return result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(outcomes(current.evaluate_ecoa_continuity(data))['ECOA-NOTICE-TIMING'], 'not_satisfied')
+        self.assertEqual(evaluate_ecoa(data), historical)
+
+
+class ECOAWithdrawalEvidenceTest(unittest.TestCase):
+    def test_recorded_withdrawal_and_same_version_send(self):
+        from copy import deepcopy
+        from test_esign_current_transition import case as transition_case
+        from compliance_mcp.ecoa.current import evaluate_valuation_copies
+        data = ECOAContinuityCalendarTest().march()
+        version = data['versions'][0]
+        version.update(valuation_id='ref-old-doc', version_id='ref-v1', developed_date='2027-03-03',
+                       completion_date='2027-03-03', delivery_date='2027-03-03', method='electronic',
+                       electronic_consent=True, consent_applicability='required', consent_evidence_id='ref-consent',
+                       withdrawal_recorded=True, withdrawal_review_evidence_id='ref-withdrawal-review',
+                       withdrawal_transition=transition_case())
+        self.assertEqual(outcomes(evaluate_valuation_copies(data))['ECOA-VALUATION-COPY'], 'satisfied')
+        transition = version['withdrawal_transition']
+        sent = deepcopy(transition['sends'][0])
+        sent.update(id='ref-after-send', at='2027-03-03T10:02:00Z')
+        transition['sends'].append(sent)
+        self.assertEqual(outcomes(evaluate_valuation_copies(data))['ECOA-VALUATION-COPY'], 'review_required')
+        version.pop('withdrawal_transition')
+        self.assertEqual(outcomes(evaluate_valuation_copies(data))['ECOA-VALUATION-COPY'], 'review_required')

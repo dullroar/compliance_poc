@@ -1,0 +1,10 @@
+{
+  "basis": "The ready YBS branch permits the 1.3 version when its typed supplement is present; missing proof remains held.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "3abe63e394224430a1e043ed00eaa9226774b68b4f013f8e961dcaec65360c48",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Version dispatch guard only; other domains and regulatory coverage remain held.",
+  "test_scope": "The 1.1 installed release preserves default behavior; separately staged verified 1.3 lock d21a0ebc11ee13c691ea34b40f60efeeb5143aa77dacf141543ea751af46957e exercises 1.2 and 1.3 synthetic vectors with native YBS and VMI."
+}

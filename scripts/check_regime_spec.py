@@ -196,6 +196,13 @@ def check(key: str, root: Path = ROOT) -> list[str]:
             if source["id"] not in texts:
                 if hashlib.sha256(local.read_bytes()).hexdigest() != source.get("sha256"):
                     errors.append(f"source '{source['id']}': the file does not have the sha256 of the pack manifest")
+                if (root / "suite.lock.json").exists() or (root / "suite_data").exists():
+                    from compliance_common.suite_data import historical_source
+                    try:
+                        local = historical_source(root, f"compliance_mcp/{key}/pack/manifest.yaml", source)
+                    except (OSError, ValueError, KeyError) as exc:
+                        errors.append(f"source '{source['id']}': unverified alias: {exc}")
+                        continue
                 texts[source["id"]] = squeeze(source_text(local))
             if quote not in texts[source["id"]]:
                 bad(f"{where}: the quote is not in the pinned text of source '{source['id']}'")

@@ -737,3 +737,233 @@ class SampleCaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MLACurrentEvidenceTests(unittest.TestCase):
+    def status(self):
+        return {"event_date": "2026-12-07", "review_date": "2026-12-07", "application_date": "2026-12-07",
+                "obligation_date": "2026-12-07", "subject_ref": "p1", "record_subject_ref": "p1", "method": "dod_database",
+                "result": "covered", "check_date": "2026-12-07", "status_as_of_date": "2026-12-07", "record_id": "status-record",
+                "source_verified": True, "record_retained": True, "scope_confirmed": True, "offer_kind": "application"}
+
+    def mapr(self):
+        return {"event_date": "2026-12-07", "review_date": "2026-12-07", "subject_ref": "p1", "covered_status": "covered",
+                "covered_status_evidence_id": "status-record", "covered_credit": True, "coverage_evidence_id": "coverage", "coverage_transaction_ref": "t1", "coverage_term_version": "v1",
+                "credit_type": "closed_end", "transaction_ref": "t1", "term_version": "v1", "term_version_verified": True,
+                "term_effective_date": "2026-12-07", "calculation_transaction_ref": "t1", "calculation_term_version": "v1",
+                "calculation_date": "2026-12-07", "mapr_percent": "36.000000", "calculation_document_id": "calc",
+                "calculation_verified": True, "fee_inventory_complete": True, "finance_charge_present": True,
+                "fees": [{"fee_id": "interest", "kind": "finance_charge", "amount": "100.00", "included_in_mapr": True},
+                         {"fee_id": "insurance", "kind": "credit_insurance", "amount": "20.00", "included_in_mapr": True}]}
+
+    def purchase(self):
+        return {"event_date": "2026-12-07", "review_date": "2026-12-07", "transaction_ref": "t1", "term_version": "v1",
+                "record_transaction_ref": "t1", "record_term_version": "v1", "property_type": "personal_property",
+                "express_purchase": True, "secured_by_purchased_property": True, "purchase_price": "100000.00",
+                "financed_principal": "80000.00", "use_inventory_complete": True,
+                "financed_uses": [{"use_id": "goods", "kind": "acquisition", "amount": "80000.00"}]}
+
+    def test_person_matched_covered_and_safe_harbor_are_separate(self):
+        from compliance_mcp.mla.current import review_status
+        data = self.status()
+        result = review_status(data)
+        self.assertEqual((result["outcome"], result["safe_harbor"]), ("covered", "not_invoked"))
+        data["result"] = "not_covered"
+        result = review_status(data)
+        self.assertEqual((result["outcome"], result["safe_harbor"]), ("not_covered", "supported"))
+        data["record_subject_ref"] = "spouse"
+        self.assertEqual(review_status(data)["outcome"], "unable_to_determine")
+        data["record_subject_ref"] = "p1"
+        data["check_date"] = data["status_as_of_date"] = "2026-11-06"
+        self.assertEqual(review_status(data)["outcome"], "review_required")
+        data.update(event_date="2027-03-03", review_date="2027-03-03", method="institution_simulator")
+        self.assertEqual(review_status(data)["safe_harbor"], "not_established")
+        data.update(method="dod_database", application_date="2027-03-03", obligation_date="2027-03-03", check_date="2027-03-03", status_as_of_date="2027-03-03")
+        held = review_status(data)
+        self.assertEqual(held["outcome"], "not_covered")
+        self.assertEqual(len(held["policy_rows"]), 5)
+
+    def test_exact_mapr_version_and_required_fee(self):
+        from compliance_mcp.mla.current import review_mapr
+        data, status = self.mapr(), self.status()
+        self.assertEqual(review_mapr(data, status)["outcome"], "satisfied")
+        data["mapr_percent"] = "36.000001"
+        self.assertEqual(review_mapr(data, status)["outcome"], "not_satisfied")
+        data["mapr_percent"] = "36.000000"
+        data["fees"][1]["included_in_mapr"] = False
+        self.assertEqual(review_mapr(data, status)["outcome"], "not_satisfied")
+        data["fees"][1].update(kind="participation_fee", claimed_exemption=True)
+        self.assertEqual(review_mapr(data, status)["outcome"], "review_required")
+        data["calculation_term_version"] = "v2"
+        self.assertEqual(review_mapr(data, status)["outcome"], "unable_to_determine")
+        self.assertEqual(review_mapr(self.mapr())["outcome"], "unable_to_determine")
+        data = self.mapr()
+        data["credit_type"] = "open_end"
+        self.assertEqual(review_mapr(data, status)["outcome"], "unable_to_determine")
+        data["billing_cycle_id"] = "cycle1"
+        self.assertEqual(review_mapr(data, status)["outcome"], "satisfied")
+        data["coverage_term_version"] = "v2"
+        self.assertEqual(review_mapr(data, status)["outcome"], "unable_to_determine")
+
+    def test_purchase_cash_out_and_ancillary_are_not_conflated(self):
+        from compliance_mcp.mla.current import review_purchase_exception
+        data = self.purchase()
+        self.assertEqual(review_purchase_exception(data)["outcome"], "applies")
+        data["financed_principal"] = "80100.00"
+        data["financed_uses"].append({"use_id": "cash", "kind": "cash_out", "amount": "100.00"})
+        self.assertEqual(review_purchase_exception(data)["outcome"], "does_not_apply")
+        data["property_type"] = "vehicle"
+        self.assertEqual(review_purchase_exception(data)["outcome"], "review_required")
+        data["financed_uses"][1]["kind"] = "ancillary"
+        self.assertEqual(review_purchase_exception(data)["outcome"], "review_required")
+        data["record_term_version"] = "v2"
+        self.assertEqual(review_purchase_exception(data)["outcome"], "unable_to_determine")
+        data = self.purchase()
+        data["financed_uses"] = [{"use_id": "cash", "kind": "cash_out", "amount": "80000.00"}]
+        self.assertEqual(review_purchase_exception(data)["outcome"], "unable_to_determine")
+
+    def test_local_review_preserves_separate_supported_results_and_overall_hold(self):
+        from compliance_mcp.mla.current import review_mla_current
+        data = self.purchase()
+        result = review_mla_current(good_case(), self.status(), self.mapr(), data)
+        self.assertEqual((result["outcome"], result["evidence_linkage"]), ("review_required", "matched"))
+        self.assertEqual(result["mapr_review"]["outcome"], "satisfied")
+        self.assertEqual(result["purchase_review"]["outcome"], "applies")
+        data["term_version"] = data["record_term_version"] = "v2"
+        self.assertEqual(review_mla_current(good_case(), self.status(), self.mapr(), data)["evidence_linkage"], "unresolved")
+
+    def test_2027_and_source_or_cap_drift_hold(self):
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.mla import current
+        data, status = self.mapr(), self.status()
+        data.update(event_date="2027-03-03", review_date="2027-03-03")
+        self.assertEqual(current.review_mapr(data, status)["outcome"], "unable_to_determine")
+        original = current._release
+        def changed():
+            lock, pack, settings = original()
+            settings["mla.mapr.maximum"]["rows"][0]["value"] = "37"
+            return lock, pack, settings
+        with patch.object(current, "_release", side_effect=changed), self.assertRaisesRegex(EvaluatorValidationError, "conflicts with the pinned rule"):
+            current.review_mapr(self.mapr(), self.status())
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(current.ROOT / "suite_data", root / "suite_data")
+            shutil.copy2(current.ROOT / "suite.lock.json", root / "suite.lock.json")
+            path = root / "suite_data/config/lending.json"
+            path.write_bytes(path.read_bytes() + b" ")
+            with patch.object(current, "ROOT", root), self.assertRaisesRegex(ValueError, "payload mismatch"):
+                current.review_mapr(self.mapr(), self.status())
+
+
+
+
+class MLAContinuityTest(unittest.TestCase):
+    def test_march_selection_threshold_and_missing(self):
+        from compliance_mcp.mla import current
+        from unittest.mock import patch
+        select = current.select_setting_with_continuity
+        for day in ('2027-03-01', '2027-03-03'):
+            data = good_case()
+            data.update(obligation_date=day, application_date=day, review_date=day, mapr=36)
+            data['borrowers'][0]['status_check']['date'] = day
+            data['database_queries'][0].update(query_date=day, status_as_of_date=day)
+            result = current.evaluate_mla_continuity(data)
+            self.assertEqual(outcomes(result)['MLA-RATE-CAP'], 'satisfied')
+            data['mapr'] = 36.01
+            self.assertEqual(outcomes(current.evaluate_mla_continuity(data))['MLA-RATE-CAP'], 'not_satisfied')
+            with patch.object(current, 'select_setting_with_continuity', side_effect=lambda root, key, event: None if key == 'mla.compliance_dates' else select(root, key, event)):
+                self.assertIsNone(current.evaluate_mla_continuity(data))
+            data['mapr'] = 36
+            def changed(root, key, event):
+                value = select(root, key, event)
+                return {**value, 'value': '35'} if key == 'mla.mapr.maximum' else value
+            with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(outcomes(current.evaluate_mla_continuity(data))['MLA-RATE-CAP'], 'not_satisfied')
+            data.pop('mapr')
+            self.assertEqual(outcomes(current.evaluate_mla_continuity(data))['MLA-RATE-CAP'], 'unable_to_determine')
+
+    def test_historical_card_exemption_without_card_fact_holds(self):
+        from compliance_mcp.mla.current import evaluate_mla_continuity
+        data = good_case()
+        data.update(obligation_date='2017-05-01', application_date='2017-05-01', review_date='2017-05-01')
+        data['credit_card_account'] = True
+        self.assertIsNone(evaluate_mla_continuity(data))
+        del data['credit_card_account']
+        self.assertIsNone(evaluate_mla_continuity(data))
+
+    def test_march_purchase_exception_retains_cash_out_hold(self):
+        from compliance_mcp.mla.current import review_purchase_exception
+        for day in ('2027-03-01', '2027-03-03'):
+            data = MLACurrentEvidenceTests().purchase()
+            data.update(event_date=day, review_date=day)
+            self.assertEqual(review_purchase_exception(data)['outcome'], 'applies')
+            data['financed_uses'] = [{'use_id': 'goods', 'kind': 'acquisition', 'amount': '70000.00'},
+                                     {'use_id': 'cash', 'kind': 'cash_out', 'amount': '10000.00'}]
+            self.assertEqual(review_purchase_exception(data)['outcome'], 'does_not_apply')
+            data['use_inventory_complete'] = False
+            self.assertEqual(review_purchase_exception(data)['outcome'], 'unable_to_determine')
+
+    def test_march_status_and_complete_mapr_evidence(self):
+        from compliance_mcp.mla.current import review_mapr
+        fixture = MLACurrentEvidenceTests()
+        for day in ('2027-03-01', '2027-03-03'):
+            status, data = fixture.status(), fixture.mapr()
+            status.update(event_date=day, review_date=day, application_date=day, obligation_date=day,
+                          check_date=day, status_as_of_date=day)
+            data.update(event_date=day, review_date=day, term_effective_date=day, calculation_date=day)
+            self.assertEqual(review_mapr(data, status)['outcome'], 'satisfied')
+            data['mapr_percent'] = '36.000001'
+            self.assertEqual(review_mapr(data, status)['outcome'], 'not_satisfied')
+            data['mapr_percent'] = '36.0'
+            data['fee_inventory_complete'] = False
+            self.assertEqual(review_mapr(data, status)['outcome'], 'unable_to_determine')
+
+
+class MLARolloverAndPreemptionTest(unittest.TestCase):
+    def test_rollover_requires_matched_covered_credit(self):
+        from compliance_mcp.mla.current import review_rollover
+        status = MLACurrentEvidenceTests().status()
+        day = '2027-03-03'
+        status.update(event_date=day, review_date=day, application_date=day, obligation_date=day,
+                      check_date=day, status_as_of_date=day)
+        data = {'event_date': day, 'review_date': day, 'subject_ref': 'p1',
+                'covered_status_evidence_id': 'status-record', 'transaction_ref': 't1',
+                'coverage_transaction_ref': 't1', 'coverage_evidence_id': 'coverage', 'covered_credit': True,
+                'same_lender_refinance': True, 'covered_at_original': True, 'original_status_evidence_id': 'original-status', 'payday_lender': True,
+                'chartered_bank_savings_or_credit_union': False}
+        original = dict(status, event_date='2027-03-01', review_date='2027-03-01', application_date='2027-03-01',
+                        obligation_date='2027-03-01', check_date='2027-03-01', status_as_of_date='2027-03-01',
+                        record_id='original-status')
+        self.assertEqual(review_rollover(data, status)['outcome'], 'review_required')
+        self.assertEqual(review_rollover(data, status, original)['outcome'], 'not_satisfied')
+        data['covered_at_original'] = None
+        self.assertEqual(review_rollover(data, status)['outcome'], 'review_required')
+        data['covered_at_original'] = True
+        data['payday_lender'] = False
+        self.assertEqual(review_rollover(data, status)['outcome'], 'review_required')
+        data['covered_credit'] = None
+        self.assertEqual(review_rollover(data, status)['outcome'], 'unable_to_determine')
+        data.update(covered_credit=True, payday_lender=True, same_lender_refinance=False)
+        self.assertEqual(review_rollover(data, status)['outcome'], 'does_not_apply')
+        status['record_subject_ref'] = 'another-person'
+        self.assertEqual(review_rollover(data, status)['outcome'], 'unable_to_determine')
+
+    def test_preemption_keeps_missing_state_law_open(self):
+        from compliance_mcp.mla.current import review_preemption
+        result = review_preemption({'event_date': '2027-03-03', 'review_date': '2027-03-03'})
+        self.assertEqual(result['outcome'], 'review_required')
+        self.assertEqual(result['federal_source'], '32 CFR 232.7; 10 USC 987(d)')
+        self.assertTrue(any('State-law source' in item for item in result['issues']))
+
+
+class MLAMinimalEvidenceTest(unittest.TestCase):
+    def test_missing_off_file_evidence_is_structured_hold(self):
+        from compliance_mcp.mla.current import review_mla_current
+        result = review_mla_current(good_case(), None, None, None)
+        self.assertEqual(result['outcome'], 'review_required')
+        self.assertEqual(result['evidence_linkage'], 'unresolved')
+        for key in ('status_review', 'mapr_review', 'purchase_review'):
+            self.assertEqual((result[key]['outcome'], result[key]['stage']), ('unable_to_determine', 'evidence_gap'))

@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/hmda.md",
+  "multiset_sha256": "3789a264cafce4ca7f68c860685096a9d3233b1c01737bf7fb5f3c58b5f0066c",
+  "source_step": "09a-hmda",
+  "identities": 15,
+  "occurrences": 15,
+  "role": "HMDA current register evidence and bounded synthetic reporting policy.",
+  "basis": "Reviewed added register identity and lineage, locked correction proposal, event responsibility, reporting-year guide, policy and non-filing limitations. Native local evidence and originator tests cover missing or conflicting scope, linked corrections and non-filing states; the specification checker validates existing requirement mappings. This does not establish live reporter coverage, guide completeness or filing readiness."
+}

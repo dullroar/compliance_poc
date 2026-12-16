@@ -1,0 +1,59 @@
+{
+  "basis": "Bounded instant offset and JSON pointer validation; pinned 1.1 request and direct helper evidence, without optional release end-to-end claims.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "0101ca9b31ffb62c7536e6de2e0277794c91cce1dd710864a1bb6063f53a9e19",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Instant offset or JSON pointer scope guard: parsed.utcoffset() is None",
+      "basis": "Pinned 1.1 request and focused helper tests exercise valid and invalid instants or pointer tokens; a synthetic null offset object isolates the short-circuit branch."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1c8cce1439ba5027a03dbcdea96c2545591cd03399e34d841f15694be4953c30",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Instant offset or JSON pointer scope guard: token in value",
+      "basis": "Pinned 1.1 request and focused helper tests exercise valid and invalid instants or pointer tokens; a synthetic null offset object isolates the short-circuit branch."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a467912b4dfac9c4e205740c2fe7844f0539b6ec70b253660157944dd2ac08bb",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Instant offset or JSON pointer scope guard: int(token) >= len(value)",
+      "basis": "Pinned 1.1 request and focused helper tests exercise valid and invalid instants or pointer tokens; a synthetic null offset object isolates the short-circuit branch."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "cca6dc222fdba73d5380640c899fa77ccd06e7dd1c081e22b491837559f7421b",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Instant offset or JSON pointer scope guard: int(offset.group(2)) > 23",
+      "basis": "Pinned 1.1 request and focused helper tests exercise valid and invalid instants or pointer tokens; a synthetic null offset object isolates the short-circuit branch."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f0cd1826c7fcd7f729908457d7b84725984c120d2988c09706b04581a25f30c3",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Instant offset or JSON pointer scope guard: str(int(token)) != token",
+      "basis": "Pinned 1.1 request and focused helper tests exercise valid and invalid instants or pointer tokens; a synthetic null offset object isolates the short-circuit branch."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f83a633002f2fff556c601a148837c0d60ab3f469cc3ede1193ce6987c203721",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Instant offset or JSON pointer scope guard: int(offset.group(3)) > 59",
+      "basis": "Pinned 1.1 request and focused helper tests exercise valid and invalid instants or pointer tokens; a synthetic null offset object isolates the short-circuit branch."
+    }
+  ]
+}

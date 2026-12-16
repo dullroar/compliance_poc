@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/rdd_continuity.py",
+  "kind": "python_comparison",
+  "candidate_digest": "27a9bffee4b5b3cc4fd43bb0f3e63f9378d97a73e82dbc223ef0def5f3ee1346",
+  "count": 1,
+  "source": "compliance_common/rdd_continuity.py",
+  "role": "Allow only the specifically listed non-government authority hosts.",
+  "basis": "Canonical synthetic overlay tests exercise all five exact allowed hosts and reject unlisted or lookalike hosts and non-HTTPS URLs."
+}

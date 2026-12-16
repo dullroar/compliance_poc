@@ -1,0 +1,10 @@
+{
+  "basis": "The fixed HPML wire bridge caps supported whole-year terms at 50; tests cover both endpoints, adjacent values and a missing term.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "1a6562590ef19d1045d06c4055742d38288e9e6dcd71ccde5cee80f1d5a774eb",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The fixed HPML wire bridge caps supported whole-year terms at 50; tests cover both endpoints, adjacent values and a missing term."
+}

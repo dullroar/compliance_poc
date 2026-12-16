@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/atr/rules.py",
+  "multiset_sha256": "70cd10612e7f7cf61667d4c94b84eda39ee3d771aef4edd2d644b6682988dec3",
+  "source_step": "07a-atr-trid",
+  "identities": 9,
+  "occurrences": 12,
+  "role": "ATR QM designation use and opted-in released pricing date and bundle bindings.",
+  "basis": "Reviewed all residual source occurrences and all source contexts for shared QM designation and general literals, including higher-priced, payment, QM gating, prepayment, refinancing, relief and released diagnostic uses. Actual native ATR regression suite and released pricing tests exercise representative designation behavior, future-consummation hold, dated threshold selection and bundle mismatch. This is not complete legal coverage, all applications eligible or independent APOR proof."
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "The consumer agreement price is one of two specifically allowed cent-exact resale paths.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "bb81798ce404dee7418bd8672957468368b48a92755d4008a58e13183290f4e8",
+  "count": 1,
+  "source": "compliance_common/review.py:_unproved_decimal",
+  "role": "Exact decimal path guard; not a legal conclusion or broader numeric coverage.",
+  "test_scope": "Default 1.1 and separately staged verified 1.3 lock d21a0ebc11ee13c691ea34b40f60efeeb5143aa77dacf141543ea751af46957e; decision and booked stages, 2026-10-07 source row, equality, one cent over, both sub-cent leaves and off-scope paths."
+}

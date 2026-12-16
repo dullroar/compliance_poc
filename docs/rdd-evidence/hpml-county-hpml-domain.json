@@ -1,0 +1,9 @@
+{
+  "basis": "A receipt from another domain cannot establish the HPML county limit.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "579bae7cdf01477c9ea4a978937770b4ac4d22fef590882d64f45795d2cf5439",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

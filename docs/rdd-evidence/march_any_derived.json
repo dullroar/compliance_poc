@@ -1,0 +1,9 @@
+{
+  "basis": "If no scoped APOR row is derived, projected APOR handling is not requested; once any is derived, the complete provenance guard applies.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "de912df49625533bdaf03a796a32c4f3f0e50771466b508437a534854d760163",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "If no scoped APOR row is derived, projected APOR handling is not requested; once any is derived, the complete provenance guard applies."
+}

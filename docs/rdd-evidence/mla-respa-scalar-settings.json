@@ -1,0 +1,27 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "respa.counseling_list.maximum_age": {
+      "setting": "respa.counseling_list.maximum_age",
+      "reader": "compliance_mcp/respa/current.py:review_counseling_list",
+      "readers": [
+        "compliance_mcp/respa/current.py:_bound",
+        "compliance_mcp/respa/current.py:evaluate_respa_continuity",
+        "compliance_mcp/respa/current.py:review_counseling_list"
+      ],
+      "basis": "The dated 30-day list age is checked against the pinned rule before the recorded list-date comparison; mismatched source fails closed and a 31-day-old list fails. Receipt and transaction evidence remain attested.",
+      "duplicate_reader_reason": "The source-window helper, bounded counseling review and native continuity evaluator use the setting for distinct source and timing checks."
+    },
+    "mla.active_duty.order_period": {
+      "setting": "mla.active_duty.order_period",
+      "reader": "compliance_mcp/mla/current.py:evaluate_mla_continuity",
+      "readers": [
+        "compliance_mcp/mla/current.py:_snapshot",
+        "compliance_mcp/mla/current.py:evaluate_mla_continuity"
+      ],
+      "basis": "The dated 30-day order setting is validated before native recorded active-duty facts are evaluated; unsupported or absent selection holds. The case supplies a recorded 30-days-or-fewer fact, not an independently calculated order period.",
+      "duplicate_reader_reason": "The source-bound snapshot helper and the continuity evaluator use this setting for distinct source and native-review guards."
+    }
+  }
+}

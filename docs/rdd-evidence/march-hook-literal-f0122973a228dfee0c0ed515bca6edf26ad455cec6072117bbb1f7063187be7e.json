@@ -1,0 +1,10 @@
+{
+  "basis": "The diagnostic and projected-APOR dispatch select the recorded request stage.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "f0122973a228dfee0c0ed515bca6edf26ad455cec6072117bbb1f7063187be7e",
+  "count": 2,
+  "source": "compliance_common/review.py:_march_diagnostic and :dispatch",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}

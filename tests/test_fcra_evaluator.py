@@ -1,14 +1,18 @@
 """Tests of the FCRA evaluator: each requirement of specs/regimes/fcra.md, each outcome."""
 import copy
+import hashlib
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from builders.sourcing import normalize
 from compliance_common.templates import examiner
+from compliance_common.suite_data import verify_release
 from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.fcra import evaluate_fcra, validate_fcra_decision_record, validate_fcra_rule_pack
 from compliance_mcp.fcra.server import server
+from compliance_mcp.fcra.current import evaluate_d18_case, release_settings
 from evaluator_contract import contract_tests, outcomes
 
 DROP = object()
@@ -133,6 +137,61 @@ def make(base=None, **changes):
     return case
 
 
+class CurrentD18Tests(unittest.TestCase):
+    def person(self, person, day="2027-03-03"):
+        return {"id": person, "report": {"used": True, "use_verified": True, "purpose": "credit request",
+                    "purpose_record_id": "purpose-" + person, "purpose_verified": True,
+                    "purpose_verified_at": day + "T09:00:00Z", "access_at": day + "T10:00:00Z"},
+                "score": {"used": False, "use_verified": True, "available_score_record_id": "score-" + person},
+                "score_route_qualified": True, "score_route_qualification_verified": True,
+                "notice": {"kind": "score_exception", "document_id": "notice-" + person, "version": "v1",
+                    "recipient_id": person, "written": True, "sent_at": day + "T11:01:00Z", "sent_verified": True,
+                    "received_at": day + "T11:02:00Z", "receipt_verified": True, "score_included": True,
+                    "score_person_id": person, "score_record_id": "score-" + person}}
+
+    def evidence(self, day="2027-03-03"):
+        return {"decision_at": day + "T11:00:00Z", "review_at": day + "T12:00:00Z", "action": "approved",
+                "action_verified": True, "residential": True, "adverse_action_report_used": False,
+                "risk_pricing_trigger": True, "risk_trigger_verified": True, "notice_route": "score_exception",
+                "consumers_complete": True, "consumers": [self.person("a", day), self.person("b", day)]}
+
+    def test_score_notice_per_consumer_and_report_purpose(self):
+        value = self.evidence()
+        found = evaluate_d18_case(value)
+        self.assertEqual([x["risk_pricing_route"] for x in found["consumers"]], ["recorded", "recorded"])
+        self.assertEqual([x["purpose_evidence"] for x in found["consumers"]], ["recorded", "recorded"])
+        self.assertEqual((found["legal_purpose"], found["legal_notice"]), ("not_evaluated", "not_evaluated"))
+        value["consumers"][1]["notice"].pop("received_at")
+        self.assertEqual([x["risk_pricing_route"] for x in evaluate_d18_case(value)["consumers"]], ["recorded", "review"])
+        value["consumers"][1]["notice"]["received_at"] = "2027-03-03T11:02:00Z"
+        value["consumers"][1]["notice"]["score_person_id"] = "a"
+        self.assertEqual(evaluate_d18_case(value)["consumers"][1]["risk_pricing_route"], "review")
+        value["consumers"][0]["report"]["purpose_verified_at"] = "2027-03-03T10:00:00Z"
+        self.assertEqual(evaluate_d18_case(value)["consumers"][0]["purpose_evidence"], "review")
+
+    def test_inquiry_adverse_action_snapshot_and_changed_policy(self):
+        value = self.evidence()
+        value.update(action="inquiry", adverse_action_report_used=False, risk_pricing_trigger=False, notice_route="ordinary")
+        self.assertEqual(evaluate_d18_case(value)["consumers"][0]["risk_pricing_route"], "not_applicable")
+        value.update(action="denied", adverse_action_report_used=True)
+        person = value["consumers"][0]
+        person["score"].update(used=True, score_record_id="score-a")
+        person["notice"]["kind"] = "adverse"
+        self.assertEqual(evaluate_d18_case(value)["consumers"][0]["adverse_notice"], "recorded")
+        person["notice"]["score_included"] = False
+        self.assertEqual(evaluate_d18_case(value)["consumers"][0]["adverse_notice"], "review")
+        snapshot = self.evidence("2026-12-07")
+        self.assertEqual(evaluate_d18_case(snapshot)["consumers"][0]["snapshot_score_notice_evidence"], "recorded")
+        snapshot["consumers"][1]["notice"].pop("received_at")
+        self.assertEqual([x["snapshot_score_notice_evidence"] for x in evaluate_d18_case(snapshot)["consumers"]],
+                         ["recorded", "review"])
+        lock, settings = release_settings()
+        with patch("compliance_mcp.fcra.current.release_settings", return_value=(lock, settings)):
+            settings["lender.d18.residential_score_route"]["rows"][0]["value"] = "unsupported alternate"
+            self.assertEqual(evaluate_d18_case(self.evidence())["consumers"][0]["risk_pricing_route"], "review")
+        self.assertIsNone(evaluate_d18_case(self.evidence())["legal_notice_snapshot"])
+
+
 class _Base(unittest.TestCase):
     def check(self, rule_id, expected, case):
         record = evaluate_fcra(case)
@@ -149,6 +208,26 @@ FCRAContractTests = contract_tests(
 
 
 class ClassificationTests(_Base):
+    def test_released_permissible_purpose_source_is_an_edition_not_a_2027_decision(self):
+        root = Path(__file__).resolve().parents[1]
+        lock = verify_release(root)
+        raw_index = (root / "suite_data/authorities/index.json").read_bytes()
+        self.assertEqual(hashlib.sha256(raw_index).hexdigest(), lock["authority_sha256"])
+        index = json.loads(raw_index)
+        ident = "fcra-15-1681b-2024"
+        digest = "8cc32d288b9f6eb937d0677be0005bf48f2275638982b36c7594ae8430d265de"
+        records = [entry for entry in index["requests"] if entry["request_id"] == ident]
+        self.assertEqual(len(records), 1)
+        entry = records[0]
+        self.assertEqual((entry["status"], entry["sha256"], entry["legal_effective_date"]),
+                         ("acquired", digest, "unknown"))
+        self.assertEqual(index["aliases"][ident], digest)
+        raw = (root / "suite_data/authorities/objects" / digest).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), digest)
+        self.assertIn(b"United States Code, 2024 Edition", raw)
+        self.assertIn(b"credit transaction involving the consumer", raw)
+        self.assertIn(b"Certain use or obtaining of information prohibited", raw)
+
     def test_day_counts_match_the_pinned_statute(self):
         path = Path(__file__).resolve().parents[1] / "compliance_mcp/fcra/pack/sources/15-usc-1681m.htm"
         pinned = normalize(path.read_bytes())
@@ -774,3 +853,51 @@ class SampleCaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class CurrentContinuityFCRATests(unittest.TestCase):
+    def test_per_person_purpose_and_notice(self):
+        from compliance_mcp.fcra.current import evaluate_current_consumers
+        evidence = {'review_at': '2027-03-03T12:00:00Z', 'consummation_at': '2027-03-03T10:00:00Z',
+                    'residential_units': 1, 'consumers_complete': True, 'consumers': [
+            {'id': 'a', 'subject_type': 'individual_guarantor', 'report_type': 'consumer',
+             'purpose': 'credit_transaction', 'purpose_verified': True, 'notice_recipient_id': 'a',
+             'score_person_id': 'a', 'notice_verified': True, 'notice_at': '2027-03-03T09:00:00Z'},
+            {'id': 'entity', 'subject_type': 'entity', 'report_type': 'commercial'}]}
+        result = evaluate_current_consumers(evidence)
+        self.assertEqual(result['disposition'], 'evidence_recorded')
+        self.assertEqual(result['consumers'][0]['score_notice'], 'recorded_before_consummation')
+        self.assertEqual(result['consumers'][1]['scope'], 'outside_consumer_report_scope')
+        evidence['consumers'][0]['score_person_id'] = 'other'
+        self.assertEqual(evaluate_current_consumers(evidence)['disposition'], 'review')
+        evidence['consumers'][0]['purpose_verified'] = False
+        self.assertEqual(evaluate_current_consumers(evidence)['consumers'][0]['purpose'], 'review')
+        with patch('compliance_common.rdd_continuity.select_setting_with_continuity', return_value=None):
+            self.assertEqual(evaluate_current_consumers(evidence)['disposition'], 'review')
+
+    def test_authenticated_person_purpose_and_notice_lineage(self):
+        from compliance_mcp.fcra.current import review_authenticated_use
+        from test_fcra_current_person_notice import case, notice
+        data = case()
+        data['consumers'][1]['notice'] = notice('b', 'residential_score')
+        purpose = [{'request_ref': 'ref-request', 'person_ref': p['id'], 'purpose': 'credit_transaction', 'verified': True,
+                    'source_ref': 'ref-purpose', 'source_version': 'ref-v1', 'report_ref': p['report_ref'],
+                    'report_version': p['report_version'], 'verified_at': '2027-03-03T07:00:00Z',
+                    'access_at': '2027-03-03T08:00:00Z'} for p in data['consumers']]
+        value = {'notice_evidence': data, 'purpose_records': purpose}
+        self.assertEqual(review_authenticated_use(value)['disposition'], 'evidence_recorded')
+        purpose[0]['request_ref'] = 'ref-other'
+        self.assertEqual(review_authenticated_use(value)['people'][0]['purpose'], 'review')
+        purpose[0]['request_ref'] = 'ref-request'
+        purpose[0]['access_at'] = '2027-03-03T06:00:00Z'
+        self.assertEqual(review_authenticated_use(value)['people'][0]['purpose'], 'review')
+        self.assertEqual(review_authenticated_use({})['disposition'], 'review')
+
+    def test_authenticated_use_holds_malformed_and_missing_settings(self):
+        from compliance_mcp.fcra.current import review_authenticated_use
+        from test_fcra_current_person_notice import case
+        for bad in ({}, {'notice_evidence': {'consumers': [None]}}, {'notice_evidence': {'consumers': [{'id': 'x'}]}}):
+            self.assertEqual(review_authenticated_use(bad)['disposition'], 'review')
+        value = {'notice_evidence': case(), 'purpose_records': []}
+        with patch('compliance_common.rdd_continuity.select_setting_with_continuity', return_value=None):
+            result = review_authenticated_use(value)
+            self.assertIn('legal_settings', [item['field'] for item in result['evidence_gap']])

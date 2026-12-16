@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/templates/catalog/ecoa.yaml",
+  "multiset_sha256": "a877b780c1fa669a1eff4c08b1b70daacaab5f1b8dfd305c1aa96567b3e93c28",
+  "source_step": "08a-regulation-b",
+  "identities": 28,
+  "occurrences": 39,
+  "role": "ECOA response catalog current-view entries and institution-record referral labels",
+  "basis": "Reviewed new valuation scope, notice and copy rule matches, descriptions, citations, audience and institution-record referrals, including shared leaf occurrences in historical entries. Specific rules resolve through the actual catalog; this does not establish complete legal compliance."
+}

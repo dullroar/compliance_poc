@@ -1,0 +1,12 @@
+{
+  "setting": "hmda.annual_reporting",
+  "reader": "compliance_mcp/hmda/current.py:review_continuity_deadline",
+  "readers": [
+    "compliance_mcp/hmda/current.py:continuity_reference",
+    "compliance_mcp/hmda/current.py:review_continuity_deadline",
+    "compliance_mcp/hmda/current.py:review_deadline_arithmetic"
+  ],
+  "basis": "Current bounded HMDA evidence applies dated selected value with historical Foundation precedence. Filing readiness and real identity remain separately held.",
+  "duplicate_reader_reason": "The continuity reference exposes provenance; the evaluation or deadline path applies it. The legacy snapshot arithmetic remains separately bounded where present.",
+  "proof": "tests/test_rdd_duty_evidence.py:SettingReaderEvidenceTests.test_hmda_current_setting_boundaries_and_mutations"
+}

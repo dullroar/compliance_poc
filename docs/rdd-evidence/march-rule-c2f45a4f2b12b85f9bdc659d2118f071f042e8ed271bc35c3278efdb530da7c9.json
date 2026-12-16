@@ -1,0 +1,10 @@
+{
+  "basis": "Native rule outcomes must belong to the permitted outcome set; valid, invalid and missing outcomes are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "c2f45a4f2b12b85f9bdc659d2118f071f042e8ed271bc35c3278efdb530da7c9",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "1b474901d24e2b1161f1d1dba1698836ed188916",
+  "role": "Native rule outcomes must belong to the permitted outcome set; valid, invalid and missing outcomes are tested."
+}

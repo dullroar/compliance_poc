@@ -1,0 +1,10 @@
+{
+  "basis": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior.",
+  "path": "compliance_mcp/vmi/wire.py",
+  "kind": "python_literal",
+  "candidate_digest": "2e4265e1ba9601022802b94c626ce5bf9940f8ef351beef1f8936141857475c2",
+  "count": 1,
+  "source": "compliance_mcp/vmi/wire.py",
+  "source_revision": "67f9445379e149df482c535f30322a984f100695",
+  "role": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior."
+}

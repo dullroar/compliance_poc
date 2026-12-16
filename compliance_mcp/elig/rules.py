@@ -378,13 +378,17 @@ def _one_home(case: Case) -> Verdict:
 
 def evaluate_elig(case: Case) -> dict[str, Any]:
     """Evaluate a canonical eligibility case without network or model calls."""
+    return _evaluate_elig(case)
+
+
+def _evaluate_elig(case: Case, *, current_limits=None) -> dict[str, Any]:
     if not isinstance(case, dict):
         raise EvaluatorValidationError("ELIG input must be an object")
     pack = _pack()
     validate_instance(case, pack.input_schema, "canonical ELIG input")
     when = as_date(case["transaction_date"], "transaction_date")
     base = base_record("elig", EVALUATOR_VERSION, pack, case, when)
-    limits = threshold_record(pack.files["thresholds"], when)
+    limits = current_limits if current_limits is not None else threshold_record(pack.files["thresholds"], when)
     base["threshold_record"] = limits
     base["facts_used"] += [{"field": k, "value": v} for k, v in case.items() if k not in ("case_id", "evidence")]
     missing, rules = base["missing_facts"], base["rule_results"]

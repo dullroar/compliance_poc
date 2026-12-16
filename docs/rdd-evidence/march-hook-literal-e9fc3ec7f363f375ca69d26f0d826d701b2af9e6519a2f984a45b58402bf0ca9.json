@@ -1,0 +1,10 @@
+{
+  "basis": "The March lower bound is shared by the diagnostic review date and projected APOR rate-set date.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "e9fc3ec7f363f375ca69d26f0d826d701b2af9e6519a2f984a45b58402bf0ca9",
+  "count": 2,
+  "source": "compliance_common/review.py:_uses_projected_apor and :_march_diagnostic",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}

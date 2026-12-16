@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/auditor/pack/input.schema.json",
+  "multiset_sha256": "d6c2fef234f46e2b92fb967352b4a7a48d4cec3d49dd92a56e5cc6f240e23ea5",
+  "source_step": "10-auditor",
+  "identities": 48,
+  "occurrences": 58,
+  "role": "Auditor native input schema for comparison-evidence structure and field vocabularies.",
+  "basis": "Reviewed remaining schema leaf contexts, including closed objects, evidence fields and enum/format vocabularies, expected and failed agent types, and shared scalar identities also appearing in result fields. Native auditor and evidence-aware tests exercise a valid input, missing or malformed evidence, invalid unit/pointer, extra fields, changed scope and expected-agent types. Schema validation does not establish evidence authenticity, legal correctness or complete comparison coverage; protected schema bytes remain unchanged."
+}

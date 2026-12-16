@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/review_wire.py",
+  "multiset_sha256": "bda43c526acd46bfd56aa2181e702e88f26d91b53f5ddb798f17c3d503838708",
+  "source_step": "04g-wire-v11",
+  "identities": 415,
+  "occurrences": 782,
+  "role": "Offline wire parsing, schema and privacy guards, request evidence scope, authenticated catalog and role-specific response and comparison validation.",
+  "basis": "Reviewed all residual source occurrence contexts after explicit and structural reservations. Pinned 1.1 request/response, evidence mutations, exact arithmetic, catalog, comparison and schema tests provide representative scoped behavior. Primary 1.1 rejects optional 1.2/1.3. Locally measured isolated 1.2 VMI and 1.3 HPML exports exercised optional paths; those exports are not independent trust channels and are not primary release acceptance. No claim of exhaustive input coverage, legal accuracy, provider operation or cross-system completion."
+}

@@ -1,0 +1,11 @@
+{
+  "basis": "The native HPML reader selects the event-dated value; changed threshold or amount changes its result, while missing or ambiguous dated rows are held when the result depends on them. The proof does not extend a source window or establish an APOR observation.",
+  "setting": "hpml.appraisal.small_loan_exemption",
+  "reader": "compliance_mcp/hpml/rules.py:_exemption",
+  "readers": [
+    "compliance_mcp/hpml/rules.py:_evaluate_hpml",
+    "compliance_mcp/hpml/rules.py:_exemption"
+  ],
+  "duplicate_reader_reason": "The exemption calculation selects the dated amount; the native evaluator separately records the selected setting as a fact.",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}

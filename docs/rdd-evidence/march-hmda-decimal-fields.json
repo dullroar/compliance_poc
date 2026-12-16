@@ -1,0 +1,10 @@
+{
+  "basis": "Only three top-level HMDA pricing fields are exempt from the March diagnostic decimal hold; all three, other domains, nested paths and missing data are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "25bd9f4baffc027d5d40761976324cdc6724f2f57411bc441c8a05ba76f2808a",
+  "count": 1,
+  "source": "compliance_common/review.py:_has_decimal",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "Only three top-level HMDA pricing fields are exempt from the March diagnostic decimal hold; all three, other domains, nested paths and missing data are tested."
+}

@@ -1,0 +1,9 @@
+{
+  "basis": "The YBS native adapter result must name the same bundle as the request; mismatch is unavailable.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "92ee137593bf2388d416ccfb050de313e693a1bed4109d826828208715f6f34a",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "The YBS native adapter result must name the same bundle as the request; mismatch is unavailable."
+}

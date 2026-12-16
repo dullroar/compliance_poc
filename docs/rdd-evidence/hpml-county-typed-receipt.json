@@ -1,0 +1,9 @@
+{
+  "basis": "Match the recorded source type, rate-set event, consumer purpose, unit and field meaning.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "78fd77b90c76764e8879adba01ea269f07ce33917eb73ee48d66e0cfd52567f3",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

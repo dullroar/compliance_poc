@@ -1,0 +1,10 @@
+{
+  "basis": "Ready domains without an enabled current route return unavailable with this fixed reason; an opted-in March route is separately tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "92b2ee3327905577ce624a25b66b0e721bbcc7f80180bd4118243d75f813f356",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "Ready domains without an enabled current route return unavailable with this fixed reason; an opted-in March route is separately tested."
+}

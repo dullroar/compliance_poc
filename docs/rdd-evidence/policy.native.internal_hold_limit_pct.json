@@ -1,0 +1,8 @@
+{
+  "setting": "policy.native.internal_hold_limit_pct",
+  "reader": "compliance_mcp/llim/d16.py:evaluate_d16_evidence",
+  "readers": [
+    "compliance_mcp/llim/d16.py:evaluate_d16_evidence"
+  ],
+  "basis": "D16 compares the selected warning percentage separately from the legal limit."
+}

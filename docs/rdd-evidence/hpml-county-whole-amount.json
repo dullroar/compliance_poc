@@ -1,0 +1,9 @@
+{
+  "basis": "The released FHFA workbook limit is recorded in whole dollars.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "4748b2b4c6c891c15ece5675cd06015f6b1ea2097d049e1be62eb5187b6219e4",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

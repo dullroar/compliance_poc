@@ -1,0 +1,9 @@
+{
+  "basis": "The native HPML evaluator selects the rate-set-dated national one-unit baseline. A lower changed baseline or missing, ambiguous or inactive row holds an otherwise baseline-supported result; county-specific and higher-unit cases remain separately evidenced.",
+  "setting": "hpml.fhfa.national_one_unit",
+  "reader": "compliance_mcp/hpml/rules.py:_evaluate_hpml",
+  "readers": [
+    "compliance_mcp/hpml/rules.py:_evaluate_hpml"
+  ],
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}

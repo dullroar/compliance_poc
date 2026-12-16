@@ -1,0 +1,9 @@
+{
+  "basis": "The units pointer identifies the recorded unit-count receipt.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "9d76d7ce216e9af85f0524864e3173a91f04c15bc3f3fec9ebed257105a7822a",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

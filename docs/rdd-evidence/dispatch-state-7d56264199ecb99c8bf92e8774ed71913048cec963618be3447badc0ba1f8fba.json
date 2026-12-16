@@ -1,0 +1,10 @@
+{
+  "basis": "HPML, YBS and opted-in March native exceptions produce the same unavailable reason without exposing exception text.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "7d56264199ecb99c8bf92e8774ed71913048cec963618be3447badc0ba1f8fba",
+  "count": 3,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "HPML, YBS and opted-in March native exceptions produce the same unavailable reason without exposing exception text."
+}

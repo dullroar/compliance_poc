@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/hpml.md",
+  "multiset_sha256": "a5fe154be45feb856c2d56cc38977c9b828dfb6d2ca2eb2263475f864f21759a",
+  "source_step": "04b-hpml",
+  "identities": 12,
+  "occurrences": 12,
+  "role": "Verified annual data, independent APOR product, source windows and office calendar limitations.",
+  "basis": "Reviewed all exact residual contexts for Verified annual data, independent APOR product, source windows and office calendar limitations. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+}

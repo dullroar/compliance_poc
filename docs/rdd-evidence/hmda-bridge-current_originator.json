@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hmda/current_originator.py",
+  "multiset_sha256": "6b5b7bff48b8df34b8bab9b235b68a96cff7425ebcfc070aad3160d7ff0b9707",
+  "source_step": "09a-hmda",
+  "identities": 162,
+  "occurrences": 309,
+  "role": "opaque originator assignment review",
+  "basis": "Verified FIG and D14 selections, opaque assignment scope and chronology, correction approval and linked proposal, and explicit no raw identity, filing, register-write or reportability claims."
+}

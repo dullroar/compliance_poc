@@ -1,0 +1,9 @@
+{
+  "basis": "Only two named HPML resale price paths accept fractional amounts, and both are limited to exact cents. The native replay evaluates equality and one cent above the thresholds and holds the sub-cent input.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "332393d2c93ef50f277f374e115758512d6716fa8f6f393ae2f0e95f3c761dc9",
+  "count": 1,
+  "source": "compliance_common/review.py:_unproved_decimal",
+  "role": "Exact transport precision for the named currency fields"
+}

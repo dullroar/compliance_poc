@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/fcra/current_person_notice.py",
+  "multiset_sha256": "539d4e72ce8c0d9bfb767d2862954988e9b54a97f351e12d31bfef36e4980a51",
+  "source_step": "08b-report-consent",
+  "identities": 143,
+  "occurrences": 262,
+  "role": "FCRA per-consumer attested report, score and notice provenance",
+  "basis": "Reviewed verified D18 source and projection, decision-dated rows, distinct report and score use, person/report ownership and qualification, actual versus presumed receipt and reference/time linkage. Legal applicability, notice content and timing, presumption sufficiency and actual notice action are not evaluated; evidence remains attested."
+}

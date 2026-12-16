@@ -1,0 +1,27 @@
+{
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "basis": "The direct-file checks use fresh temporary test databases and fail on the pinned source; default project collection then selects exact case markers and paths. No tests or runtime were changed. The two successful full marked-acceptance receipts were byte-identical. The fixture initialization dependency remains an explicit risk.",
+  "project_collection": {
+    "command": "python -m pytest -q -p scripts.rdd_acceptance_pytest_plugin (normal project collection with exact catalog marker/path selection)",
+    "independent_runs": 2,
+    "receipt_sha256": "bf28b7c46ab681aa9a2bca19e313d2d3e64da2339680827cb7b739eee6726337",
+    "marked_nodes": 247,
+    "all_passed": true
+  },
+  "isolated_file_failures": [
+    {
+      "id": "AT-35",
+      "command": "python -m pytest -q tests/web/test_a13_shared_pricing.py",
+      "exit_status": 1,
+      "error": "The event type 'EV-02' is not known.",
+      "captured_log_sha256": "6cdfc9c816b53cf96f6b7f374972847207ec5fba64d7fff75274cb2b6f69b462"
+    },
+    {
+      "id": "AT-36",
+      "command": "python -m pytest -q tests/web/test_a14_flood_duty.py",
+      "exit_status": 1,
+      "error": "The event type 'determinations_changed' is not known.",
+      "captured_log_sha256": "53b5927ae35b16762b4401689ccea0b98b6d8efc77b7ea73fb0b77e5be7606d8"
+    }
+  ]
+}

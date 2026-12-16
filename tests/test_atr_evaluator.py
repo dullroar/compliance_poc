@@ -896,3 +896,71 @@ class PrepaymentTests(_Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ATRContinuityTests(unittest.TestCase):
+    def test_2027_term_grace_and_explicit_demo_apor(self):
+        from compliance_mcp.atr.continuity import evaluate_portfolio_term_snapshot, select_small_creditor_asset, select_demo_apor
+        term = {'event_date':'2027-03-03', 'term_months':360, 'term_verified':True, 'portfolio_qm_documented':True}
+        self.assertEqual(evaluate_portfolio_term_snapshot(term)['term_comparison'], 'within_limit')
+        term['term_months'] = 361
+        self.assertEqual(evaluate_portfolio_term_snapshot(term)['term_comparison'], 'over_limit')
+        self.assertIsNone(select_small_creditor_asset('2027-03-03'))
+        self.assertEqual(select_small_creditor_asset('2027-12-01', '2027-03-31')['value'], '2785000000')
+        self.assertEqual(select_small_creditor_asset('2027-12-01', '2027-04-01')['value'], '2885000000')
+        product = 'ref-apor-fixed-30-year'
+        self.assertIsNone(select_demo_apor('2027-03-03', product))
+        self.assertIsNone(select_demo_apor('2027-03-03', 'ref-apor-fixed-15-year', demo_evidence=True))
+        self.assertIsNone(select_demo_apor('2028-01-01', product, demo_evidence=True))
+        self.assertEqual(select_demo_apor('2027-03-03', product, demo_evidence=True)['rate'], '7.280')
+
+    def test_2027_published_qm_tier_and_cent_boundary(self):
+        from compliance_mcp.atr.continuity import evaluate_fee_arithmetic
+        e = {'consummation_date':'2027-03-03','loan_amount':'100000','points_fees':'4296'}
+        self.assertEqual(evaluate_fee_arithmetic(e)['fee_arithmetic'], 'within_limit')
+        e['points_fees'] = '4296.01'
+        self.assertEqual(evaluate_fee_arithmetic(e)['fee_arithmetic'], 'over_limit')
+        e['consummation_date'] = '2028-03-03'
+        self.assertEqual(evaluate_fee_arithmetic(e)['fee_arithmetic'], 'unable_to_determine')
+
+    def test_demo_benchmark_drives_spread_without_creating_qm_decision(self):
+        from compliance_mcp.atr.continuity import evaluate_demo_small_creditor_spread, select_atr_rule_settings
+        product = 'ref-apor-fixed-30-year'
+        selected = select_atr_rule_settings('2027-03-03')
+        self.assertEqual(selected['atr.qm.small_creditor.transfer_count']['value'], '2000')
+        self.assertEqual(evaluate_demo_small_creditor_spread('2027-03-03', product, '10.78', demo_evidence=True, apr_verified=True)['comparison'], 'at_or_above')
+        self.assertEqual(evaluate_demo_small_creditor_spread('2027-03-03', product, '10.77', demo_evidence=True, apr_verified=True)['comparison'], 'below')
+        self.assertEqual(evaluate_demo_small_creditor_spread('2027-03-03', product, '10.78', apr_verified=True)['reason'], 'evidence_gap')
+        self.assertEqual(evaluate_demo_small_creditor_spread('2027-03-03', 'ref-apor-fixed-15-year', '10.78', demo_evidence=True, apr_verified=True)['reason'], 'evidence_gap')
+
+    def test_asset_comparison_requires_application_and_correct_reporting_year(self):
+        from compliance_mcp.atr.continuity import evaluate_small_creditor_assets
+        e = {'consummation_date':'2027-12-01', 'application_date':'2027-03-31', 'assets_as_of':'2025-12-31',
+             'assets':'2784999999.99', 'verified':True, 'source_ref':'ref-assets'}
+        self.assertEqual(evaluate_small_creditor_assets(e)['comparison'], 'within_limit')
+        e['assets'] = '2785000000'
+        self.assertEqual(evaluate_small_creditor_assets(e)['comparison'], 'at_or_above_limit')
+        e.update(application_date='2027-04-01', assets_as_of='2026-12-31', assets='2884999999.99')
+        self.assertEqual(evaluate_small_creditor_assets(e)['comparison'], 'within_limit')
+        e['assets'] = '2885000000'
+        self.assertEqual(evaluate_small_creditor_assets(e)['comparison'], 'at_or_above_limit')
+        e['assets_as_of'] = '2025-12-31'
+        self.assertEqual(evaluate_small_creditor_assets(e)['comparison'], 'review')
+        e.pop('application_date')
+        self.assertEqual(evaluate_small_creditor_assets(e)['comparison'], 'review')
+
+    def test_current_native_path_preserves_financial_evidence_gap(self):
+        from compliance_mcp.atr.continuity import review_atr_current
+        result = review_atr_current(good_case())
+        self.assertEqual(result['d17_evidence']['reason'], 'evidence_gap')
+        self.assertEqual(result['asset_evidence']['reason'], 'evidence_gap')
+        self.assertIn('rule_results', result['historical_native_decision'])
+
+    def test_d17_reconciliation_policy_is_dated_separately_from_reference(self):
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from compliance_mcp.atr.current import evaluate_d17_evidence, ROOT
+        from test_atr_current_reader import case as evidence_case
+        data = evidence_case()
+        self.assertEqual(evaluate_d17_evidence(data)['reconciliation'], 'met')
+        self.assertEqual(select_setting_with_continuity(ROOT, 'reference.atr.native_dti_agreement_tolerance_points', '2027-03-01')['value'], '0.05')
+        data['event_date'] = '2027-03-01'
+        self.assertIsNone(evaluate_d17_evidence(data))

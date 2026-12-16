@@ -22,6 +22,18 @@ The facts come from the case. The evaluator does not read documents. It does not
 
 The pinned regulation text is 12 CFR 1026.35 in `compliance_mcp/hpml/pack/sources/`, as issued on 2026-10-07. The pack file `thresholds.yaml` repeats the three spread thresholds of the quoted text. They are not institution policy requirements.
 
+### Joined review and release evidence
+
+The standalone `evaluate_hpml` keeps the historical pack behavior. A joined review can call `compliance_mcp.hpml.rules.evaluate_hpml_current`. This entry point verifies the installed Foundation release before it reads its settings. The decision records the bundle and selected row IDs. It selects the national limit and county table on the rate-set date. It selects the small-credit appraisal amount on the consummation date. A county lookup requires the state and county FIPS codes and the number of units. A conflicting supplied limit leaves the comparison undetermined. The county workbook and the selected row are bound to the released digest.
+
+The Foundation 1.0 wire contract does not admit the two local FIPS fields. The joined adapter must use admitted evidence or hold geography-limited cases until the shared contract is amended and repinned. The local lookup tests do not prove that the fields can cross that boundary.
+
+The current path also requires independent `pricing_product` evidence. It compares fixed or adjustable amortization and term with the recorded APOR product and its dated table. For an adjustable loan the term is years to first adjustment. Unsupported, missing or conflicting product evidence holds the spread. The Foundation 1.0 wire contract does not admit this local object. Step 12 must establish it from verified admitted fields or hold the comparison; it must not infer the loan product from the APOR record itself.
+
+The release bounds its spread and resale settings to their source dates. A date outside those windows remains undetermined. The release does not contain the future February 2027 APOR observation. A synthetic observation does not close that gap. The current path requires a dated independent review before accepting a selected small-creditor escrow exemption. Other recorded exceptions remain separate.
+
+For step 07a, the shared creditor calendar needs actual dated office closures and exceptional open dates. A weekday pattern alone cannot establish a holiday or an exceptional office closure. HPML uses the general creditor-business-day definition; the TRID precise calendar is a separate clock. Until dated office evidence is supported, a case crossing such a date requires review.
+
 ## Out of scope
 
 - Funds pricing, loan servicing and the general ledger. This includes the operation and the cancellation of an escrow account (1026.35(b)(3)).
@@ -116,6 +128,9 @@ authority:
   - source: fhfa-2026-cll-release
     cite: "FHFA announces conforming loan limit values for 2026, high-cost areas"
     quote: "the applicable loan limit will be higher than the baseline loan limit"
+  - source: fhfa-national-2027
+    cite: "FHFA 2027 national limit release"
+    quote: "the 2027 CLL for one-unit properties will be $855,400, an increase of $22,650 from 2026"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -192,6 +207,9 @@ authority:
   - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-3"
     quote: "From January 1, 2026, through December 31, 2026, the threshold amount is $34,200."
+  - source: hpml-2027
+    cite: "2027 HPML appraisal exemption annual rule"
+    quote: "$34,200 to $35,500, effective January 1, 2027."
   - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4"
     quote: "A transaction is exempt under § 1026.35(c)(2)(ii) if the creditor makes an extension of credit at consummation that is equal to or below the threshold amount in effect at the time of consummation."

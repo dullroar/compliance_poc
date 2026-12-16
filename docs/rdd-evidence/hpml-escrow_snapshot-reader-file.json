@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hpml/escrow_snapshot.py",
+  "multiset_sha256": "47f7bf73d466729191ec636a6738581a72db79a67d86016237a0a8ec67fd752a",
+  "source_step": "04b-hpml",
+  "identities": 107,
+  "occurrences": 172,
+  "role": "HPML source-date escrow evidence screen",
+  "basis": "Reviewed authenticated 2026-10-07 source, first-lien no-exemption scope, dated pricing and account reference chronology, native escrow outcome and unknown holds. Inputs remain attested; exception availability, QM and legal compliance are not evaluated."
+}

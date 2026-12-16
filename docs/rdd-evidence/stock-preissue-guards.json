@@ -1,0 +1,131 @@
+{
+  "basis": "Attested pre-issue evidence shape, binding and ordering guards; no independent verification or legal determination.",
+  "members": [
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "0cd94de9408d6645f8fdf202156605ebceb61b6ea191e804b05f2073984b31fc",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: issue['issued'] is not True",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1288b58a6808c9099dabd548b56c24bba4042952b3a11c5afd5f501d6349eca5",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: rec['shares'] != cost['shared_cost'].get('shares')",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "286efbf6c8a2254711847de7fb9e45563b30633d351b62c6a3a50dd9fc8ee5d9",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: issue['holder_ref'] != cost.get('holder_ref')",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "393183173111c5b54fd7a8be64c657ee233264bfc01a0cc192fc9b22f1285390",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: reconciled < issued <= reviewed",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "3ae88536170f6f9bc5656a6420b1a86b443ecc73517a6f43360ace6e1ec59f9c",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: set(evidence) != {'cost_evidence', 'reconciliation', 'issue', 'review_at'}",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "490a706f94ea328afa38ca354c5a6340afb846dfee87ff537c8d60ad866cf834",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: set(rec) != rec_fields",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "4c4707e403c399ccbd8259697e4bc5a61d82106371cae51f982ad99439d7b404",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: len(issue['loan_refs']) != len(set(issue['loan_refs']))",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5ccc4942469fc98971316be1c24c0fc84a8b1185b7f1ba0f87f02b22262b344f",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: REF.fullmatch(value) is not None",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a51f4358bcd56bbe40859d885fef9f3ac1bf2e53e541165fd7abaece78c9ca76",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: rec['cost_source_ref'] != cost['shared_cost'].get('source_ref')",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "dc1eb00861d32707f72e95c5af9722370a295fff1c8556a3f6cea4a186ff2df3",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: set(issue['loan_refs']) != {loan['id'] for loan in loans}",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "e128bf1c55c4354927c30c97b4fbb566c4f448e765040a60f1a082d6bbbf0808",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: rec['cost_source_version'] != cost['shared_cost'].get('source_version')",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ea716beca5e0beedafe2f9a31676cb95f4acde8011feb6f047f9989ab83da837",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: rec['holder_ref'] != cost.get('holder_ref')",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f523096583b0e8cbc6becc0238bdc498cc33225b6073229a4eecb9f6301d4371",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: reconciled.date().isoformat() != cost.get('event_date')",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f5701b75df57cb2f8f604c428245eeff11ac03161575433a64f410e2110515ba",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "Attested pre-issue evidence guard: set(issue) != issue_fields",
+      "basis": "A real released policy fixture exercises matching evidence and targeted adversarial mutations; the result states evidence is attested and excludes legal and settlement conclusions."
+    }
+  ]
+}

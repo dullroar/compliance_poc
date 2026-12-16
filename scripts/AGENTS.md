@@ -27,14 +27,28 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: I changed or moved any Markdown file, and before every pull request.
 * [check_plan.py](./check_plan.py)
   Run me when: you create or change a plan or step, and before a plan loop starts.
+* [check_rdd_coverage.py](./check_rdd_coverage.py)
+  Run me when: checking the Foundation candidate and duty inventories.
+* [check_rdd_demo_domains.py](./check_rdd_demo_domains.py)
+  Run me when: replaying released synthetic domain cases and scoped auditor probes offline.
+* [check_rdd_docs.py](./check_rdd_docs.py)
+  Run me when: checking the release's business directory and setup links.
+* [check_rdd_issues.py](./check_rdd_issues.py)
+  Run me when: checking the frozen issue accounting for the joined proof.
 * [check_regime_spec.py](./check_regime_spec.py)
   Run me when: you wrote or changed a file in specs/regimes/, a pinned source of a rule pack, or a pack file `authorities.yaml`.
 * [check_wording.py](./check_wording.py)
   Run me when: you changed a rule message of an evaluator or an entry of a template catalog file.
+* [collect_rdd_acceptance.py](./collect_rdd_acceptance.py)
+  Run me when: collecting pinned LOS acceptance-reference evidence offline.
 * [controls-requirements.txt](./controls-requirements.txt)
   Run me when: I install or upgrade the pinned deterministic-controls library (the check_context.py shim reads this pin).
 * [ctx_common.py](./ctx_common.py)
   Run me when: you edit a context script that uses file discovery or front matter.
+* [fzd_amount_reconstruction.py](./fzd_amount_reconstruction.py)
+  Run me when: you need to reproduce the separate building and contents amount check.
+* [import_rdd.py](./import_rdd.py)
+  Run me when: installing or checking a trusted offline RDD Foundation release.
 * [install_hooks.sh](./install_hooks.sh)
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [openai_cost_estimator.py](./openai_cost_estimator.py)
@@ -53,6 +67,14 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: step 4 of /prit merged the PR, or the user asks to remove obsolete branches.
 * [prit-lib.sh](./prit-lib.sh)
   Run me when: never directly. The prit-*.sh scripts source it.
+* [project_rdd.py](./project_rdd.py)
+  Run me when: you install or check the Foundation release's native pack values.
+* [rdd_acceptance_evidence.py](./rdd_acceptance_evidence.py)
+  Run me when: validating pinned LOS acceptance-reference execution evidence.
+* [rdd_acceptance_pytest_plugin.py](./rdd_acceptance_pytest_plugin.py)
+  Run me when: collecting exact LOS acceptance markers during a pinned pytest run.
+* [rdd_candidate_context.py](./rdd_candidate_context.py)
+  Run me when: reviewing exact Python candidate identities and their source contexts.
 * [scan_context_secrets.py](./scan_context_secrets.py)
   Run me when: you run the context secret scan with the old command name.
 * [scan_secrets.py](./scan_secrets.py)

@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone material-successor reader selects the issuance-dated policy and checks the attested assigned evaluator against the successor issuer and the recorded independence flags. Changed, missing, ambiguous and inactive policy rows and mismatched issuer evidence hold. It does not independently verify assignment, appraiser status or independence.",
+  "setting": "lender.d08.assigned_independent_evaluator",
+  "reader": "compliance_mcp/cev/current_successor.py:module",
+  "readers": [
+    "compliance_mcp/cev/current_successor.py:module"
+  ],
+  "source_revision": "2b4941edfe7581fb5c77eae1a711d6b9a43df2ff"
+}

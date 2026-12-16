@@ -1,0 +1,10 @@
+{
+  "basis": "The YBS domain literal selects the bounded YBS wire route; real active, inactive and missing-evidence YBS cases and independent HPML and unsupported-domain routes are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "1e675a9b956227e7390dc017200ffbca27b7caaab6a86e8368a3f1fe4d425ee0",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The YBS domain literal selects the bounded YBS wire route; real active, inactive and missing-evidence YBS cases and independent HPML and unsupported-domain routes are tested."
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/fcra/current.py",
+  "multiset_sha256": "3e5bdb08dc2c9e17b502dad5505995302cc566f33fcdd80573509f2aac56d0b2",
+  "source_step": "10e-notice-readers",
+  "identities": 257,
+  "occurrences": 482,
+  "role": "FCRA dated policy selection, per-person evidence checks and scoped native-rule replay",
+  "basis": "Reviewed schema fields, timestamps and dated rows; per-person purpose, score, route and notice evidence; authenticated purpose linkage; native score factors, proxy, tier and information-request selectors and unsupported route handling. Evidence and selected native rules do not establish full FCRA legal or identity coverage."
+}

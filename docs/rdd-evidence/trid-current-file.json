@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/trid/current.py",
+  "multiset_sha256": "a3fbdd4d50b2a9ca908f8d6a9e3f55942da32e2eeacd97267f4c974302a52fea",
+  "source_step": "10c-mortgage-readers",
+  "identities": 253,
+  "occurrences": 405,
+  "role": "Dated TRID source and calendar selection, including the scoped aggregate tolerance review.",
+  "basis": "The dated reader originates in 10c-mortgage-readers. This review also covers the scoped 11-reconcile tolerance amendment, including actual release selection, hold cases, and a changed allowance with the same applicant evidence."
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "r\"ref-apor-fixed-([1-9]|[1-4][0-9]|50)-year\" specifies HPML fixed-product format used in _hpml_wire_case; focused tests exercise complete and missing evidence, source changes, product mapping and native product mismatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "e9a7059122ab7bcea741c41ca5ab5f1e5149722929debf49f960de71fa3d59b8",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "r\"ref-apor-fixed-([1-9]|[1-4][0-9]|50)-year\" specifies HPML fixed-product format used in _hpml_wire_case; focused tests exercise complete and missing evidence, source changes, product mapping and native product mismatch."
+}

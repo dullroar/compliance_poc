@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/ybs.md",
+  "multiset_sha256": "598c2dde878425b0a224a49b30aae672a5bf687fdad74053e4ec2bd76608f941",
+  "source_step": "04c-ybs",
+  "identities": 5,
+  "occurrences": 5,
+  "role": "Bounded synthetic classification, decimal income, experience and owner evidence.",
+  "basis": "Reviewed all exact residual contexts for Bounded synthetic classification, decimal income, experience and owner evidence. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+}

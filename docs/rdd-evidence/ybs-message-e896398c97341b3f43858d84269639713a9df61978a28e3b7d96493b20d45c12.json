@@ -1,0 +1,10 @@
+{
+  "basis": "This exact literal occurs exclusively as the sole argument of an explicit YBS EvaluatorValidationError raise; it is rejection text, and each guard remains a separate candidate.",
+  "path": "compliance_mcp/ybs/current.py",
+  "kind": "python_literal",
+  "candidate_digest": "e896398c97341b3f43858d84269639713a9df61978a28e3b7d96493b20d45c12",
+  "count": 1,
+  "source": "compliance_mcp/ybs/current.py:explicit-EvaluatorValidationError-raise",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "This exact literal occurs exclusively as the sole argument of an explicit YBS EvaluatorValidationError raise; it is rejection text, and each guard remains a separate candidate."
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/atr/current.py",
+  "multiset_sha256": "4bfcddf2fdda364b044bc52aa281ac98a65209b026763281891f8202d007ecb8",
+  "source_step": "10c-mortgage-readers",
+  "identities": 161,
+  "occurrences": 216,
+  "role": "D17 dated institution-policy selection and bounded reconciliation of attested monthly cash-flow records.",
+  "basis": "Reviewed all residual source occurrences, including exact policy texts, release projection/source matching, date and reference checks, unique evidence and tradeline matching, exact tolerance calculations and hold states. Primary 1.1 release tests cover each policy mutation, documented portfolio and no-universal-cutoff text selections, verified income and obligations, source drift, missing evidence, tolerance changes and review attestations. This is not independent evidence verification, a legal ATR/QM or capacity decision, or a universal cutoff; exhaustive failures are not claimed."
+}

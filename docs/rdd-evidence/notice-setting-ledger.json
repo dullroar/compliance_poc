@@ -1,0 +1,228 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "fcra.credit_score.maximum_key_factors": {
+      "setting": "fcra.credit_score.maximum_key_factors",
+      "reader": "compliance_mcp/fcra/current.py:review_score_factors_current",
+      "readers": [
+        "compliance_mcp/fcra/current.py:review_score_factors_current"
+      ],
+      "basis": "FCRA score notice review uses selected maximum factors; value mutation changes outcome and missing selection holds."
+    },
+    "fcra.information_request.timing": {
+      "setting": "fcra.information_request.timing",
+      "reader": "compliance_mcp/fcra/current.py:review_information_request_current",
+      "readers": [
+        "compliance_mcp/fcra/current.py:review_information_request_current"
+      ],
+      "basis": "FCRA information request review uses dated timing values; third-party and affiliate mutations change outcomes and missing selection holds."
+    },
+    "fcra.proxy.recalculation_timing": {
+      "setting": "fcra.proxy.recalculation_timing",
+      "reader": "compliance_mcp/fcra/current.py:review_proxy_timing_current",
+      "readers": [
+        "compliance_mcp/fcra/current.py:review_proxy_timing_current"
+      ],
+      "basis": "FCRA proxy or tier review uses selected dated values; value mutation changes outcome and missing selection holds."
+    },
+    "fcra.tiered_pricing.thresholds": {
+      "setting": "fcra.tiered_pricing.thresholds",
+      "reader": "compliance_mcp/fcra/current.py:review_tiered_pricing_current",
+      "readers": [
+        "compliance_mcp/fcra/current.py:_review_dated_native_rule",
+        "compliance_mcp/fcra/current.py:review_tiered_pricing_current"
+      ],
+      "basis": "FCRA proxy or tier review uses selected dated values; value mutation changes outcome and missing selection holds.",
+      "duplicate_reader_reason": "The public current tiered-pricing reader passes the key to the shared dated-native rule helper; the helper also checks this key to validate its supported tier bounds."
+    },
+    "lender.d03.combined_notice": {
+      "setting": "lender.d03.combined_notice",
+      "reader": "compliance_mcp/ecoa/current.py:review_counteroffer_policy",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:review_counteroffer_policy"
+      ],
+      "basis": "D03 current counteroffer review selects the decision-date policy, holding when a policy is missing or unsupported."
+    },
+    "lender.d03.independent_counteroffer_clock": {
+      "setting": "lender.d03.independent_counteroffer_clock",
+      "reader": "compliance_mcp/ecoa/current.py:review_counteroffer_policy",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:review_counteroffer_policy"
+      ],
+      "basis": "D03 current counteroffer review selects the decision-date policy, holding when a policy is missing or unsupported."
+    },
+    "lender.d03.separate_amounts": {
+      "setting": "lender.d03.separate_amounts",
+      "reader": "compliance_mcp/ecoa/current.py:review_counteroffer_policy",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:review_counteroffer_policy"
+      ],
+      "basis": "D03 current counteroffer review selects the decision-date policy, holding when a policy is missing or unsupported."
+    },
+    "lender.d03.written_all_business_sizes": {
+      "setting": "lender.d03.written_all_business_sizes",
+      "reader": "compliance_mcp/ecoa/current.py:review_counteroffer_policy",
+      "readers": [
+        "compliance_mcp/ecoa/current.py:review_counteroffer_policy"
+      ],
+      "basis": "D03 current counteroffer review selects the decision-date policy, holding when a policy is missing or unsupported."
+    },
+    "lender.d21.class_retention": {
+      "setting": "lender.d21.class_retention",
+      "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
+        "compliance_mcp/records/current.py:evaluate_committee_record"
+      ],
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
+    },
+    "lender.d21.holds_and_loan_life": {
+      "setting": "lender.d21.holds_and_loan_life",
+      "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
+        "compliance_mcp/records/current.py:evaluate_committee_record"
+      ],
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
+    },
+    "lender.d21.longest_legal_floor": {
+      "setting": "lender.d21.longest_legal_floor",
+      "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
+        "compliance_mcp/records/current.py:evaluate_committee_record"
+      ],
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
+    },
+    "lender.d21.missing_trigger_review": {
+      "setting": "lender.d21.missing_trigger_review",
+      "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
+        "compliance_mcp/records/current.py:evaluate_committee_record"
+      ],
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
+    },
+    "lender.d21.no_automatic_purge": {
+      "setting": "lender.d21.no_automatic_purge",
+      "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record",
+        "compliance_mcp/records/current.py:evaluate_committee_record"
+      ],
+      "basis": "Dated D21 policy governs review scheduling for final committee dispositions and ATR origination snapshots. Missing policy, unsupported triggers and active holds prevent scheduling. The ATR review uses caller-attested floor dates and establishes no statutory minimum.",
+      "duplicate_reader_reason": "The committee schedule and the ATR origination-snapshot review use D21 policy in separate record classes."
+    },
+    "lender.d23.inquiry_context": {
+      "setting": "lender.d23.inquiry_context",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d23.lawful_marital_basis": {
+      "setting": "lender.d23.lawful_marital_basis",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d23.marital_terms": {
+      "setting": "lender.d23.marital_terms",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d23.no_narrative_answers": {
+      "setting": "lender.d23.no_narrative_answers",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d23.restricted_monitoring": {
+      "setting": "lender.d23.restricted_monitoring",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d23.uncertain_inquiry_review": {
+      "setting": "lender.d23.uncertain_inquiry_review",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d23.voluntary_response": {
+      "setting": "lender.d23.voluntary_response",
+      "reader": "compliance_mcp/vmi/current.py:review_inquiry_context",
+      "readers": [
+        "compliance_mcp/vmi/current.py:review_inquiry_context"
+      ],
+      "basis": "D23 inquiry review selects event-date policy; missing or unsupported text requires review."
+    },
+    "lender.d24.covered_person_scope": {
+      "setting": "lender.d24.covered_person_scope",
+      "reader": "compliance_mcp/mla/current.py:review_status",
+      "readers": [
+        "compliance_mcp/mla/current.py:review_status"
+      ],
+      "basis": "D24 status review selects event-date policy; missing or unsupported text leaves coverage undetermined and safe harbor unestablished."
+    },
+    "lender.d24.own_method_not_relied_on": {
+      "setting": "lender.d24.own_method_not_relied_on",
+      "reader": "compliance_mcp/mla/current.py:review_status",
+      "readers": [
+        "compliance_mcp/mla/current.py:review_status"
+      ],
+      "basis": "D24 status review selects event-date policy; missing or unsupported text leaves coverage undetermined and safe harbor unestablished."
+    },
+    "lender.d24.permitted_source": {
+      "setting": "lender.d24.permitted_source",
+      "reader": "compliance_mcp/mla/current.py:review_status",
+      "readers": [
+        "compliance_mcp/mla/current.py:review_status"
+      ],
+      "basis": "D24 status review selects event-date policy; missing or unsupported text leaves coverage undetermined and safe harbor unestablished."
+    },
+    "lender.d24.simulator_not_safe_harbor": {
+      "setting": "lender.d24.simulator_not_safe_harbor",
+      "reader": "compliance_mcp/mla/current.py:review_status",
+      "readers": [
+        "compliance_mcp/mla/current.py:review_status"
+      ],
+      "basis": "D24 status review selects event-date policy; missing or unsupported text leaves coverage undetermined and safe harbor unestablished."
+    },
+    "lender.d24.stale_or_unclear_review": {
+      "setting": "lender.d24.stale_or_unclear_review",
+      "reader": "compliance_mcp/mla/current.py:review_status",
+      "readers": [
+        "compliance_mcp/mla/current.py:review_status"
+      ],
+      "basis": "D24 status review selects event-date policy; missing or unsupported text leaves coverage undetermined and safe harbor unestablished."
+    },
+    "policy.native.retention_class_anchors": {
+      "setting": "policy.native.retention_class_anchors",
+      "status": "bound",
+      "reader": "compliance_mcp/records/current.py:evaluate_atr_record",
+      "readers": [
+        "compliance_mcp/records/current.py:evaluate_atr_record"
+      ],
+      "basis": "The adopted continuity row maps an origination snapshot to the loan-ownership-ended trigger. The ATR review uses that class anchor and holds when the row is missing or unsupported. An applicable retention period requires separate attested evidence.",
+      "counsel_review_required_before_production": true
+    }
+  }
+}

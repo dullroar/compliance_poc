@@ -1,0 +1,9 @@
+{
+  "basis": "The receipt recorded time is parsed and bounded by effective and review instants.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "9f811b14b43cb8db0517ff642ce7375ef8f64871455604b41fd8cebf859ecd47",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

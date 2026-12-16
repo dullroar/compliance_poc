@@ -1,0 +1,11 @@
+{
+  "basis": "The native HPML reader selects the event-dated value; changed threshold or amount changes its result, while missing or ambiguous dated rows are held when the result depends on them. The proof does not extend a source window or establish an APOR observation.",
+  "setting": "hpml.rate_spread_thresholds",
+  "reader": "compliance_mcp/hpml/rules.py:_evaluate_hpml",
+  "readers": [
+    "compliance_mcp/hpml/current.py:module",
+    "compliance_mcp/hpml/rules.py:_evaluate_hpml"
+  ],
+  "duplicate_reader_reason": "The native evaluator selects dated spread thresholds; the separate current module identifies the same key to verify the opt-in synthetic March assumptions.",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}

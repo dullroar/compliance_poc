@@ -1,0 +1,86 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:ATR-CONSIDER-INCOME": {
+      "repository": "compliance",
+      "id": "ATR-CONSIDER-INCOME",
+      "status": "different_scope",
+      "role": "Income consideration and dwelling exclusion versus verified LOS income components.",
+      "basis": "Compliance evaluates recorded income or asset consideration and a dwelling-value fact. LOS calculates verified income components and holds included securing-dwelling value. Independent synthetic cases do not establish a shared loan, all income sources or duty equivalence.",
+      "proof_test": "test_atr_considered_and_los_verified_factors",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_test": "docs/rdd-evidence/los-atr-factor-probe.py::test_los_atr_factors_different_scope",
+      "los_test_result": "1 passed in pinned LOS checkout; probe derives from pinned test_atr_general_evidence_stays_separate_from_non_qm",
+      "probe_sha256": "3f7ec50dfdd7d35d236b1b44893c8f249e6ba7f1e86306b66868cda912995695",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; shared loan and complete duty equivalence remain unresolved."
+    },
+    "compliance:ATR-CONSIDER-EMPLOYMENT": {
+      "repository": "compliance",
+      "id": "ATR-CONSIDER-EMPLOYMENT",
+      "status": "different_scope",
+      "role": "Employment consideration versus LOS verified factor status.",
+      "basis": "Compliance evaluates recorded employment consideration when employment income is relied on. LOS requires a verified or not-applicable employment factor within its documented evidence. Reliance and status are not matched to a shared loan; duty equivalence remains open.",
+      "proof_test": "test_atr_considered_and_los_verified_factors",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_test": "docs/rdd-evidence/los-atr-factor-probe.py::test_los_atr_factors_different_scope",
+      "los_test_result": "1 passed in pinned LOS checkout; probe derives from pinned test_atr_general_evidence_stays_separate_from_non_qm",
+      "probe_sha256": "3f7ec50dfdd7d35d236b1b44893c8f249e6ba7f1e86306b66868cda912995695",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; shared loan and complete duty equivalence remain unresolved."
+    },
+    "compliance:ATR-MORTGAGE-OBLIGATIONS": {
+      "repository": "compliance",
+      "id": "ATR-MORTGAGE-OBLIGATIONS",
+      "status": "different_scope",
+      "role": "Recorded mortgage-obligation inclusion versus LOS verified factor and component amounts.",
+      "basis": "Compliance compares each recorded mortgage obligation and included amount. LOS requires the mortgage-obligations factor and calculates verified monthly components. Independent synthetic cases do not establish a complete or matched obligation inventory or duty equivalence.",
+      "proof_test": "test_atr_considered_and_los_verified_factors",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_test": "docs/rdd-evidence/los-atr-factor-probe.py::test_los_atr_factors_different_scope",
+      "los_test_result": "1 passed in pinned LOS checkout; probe derives from pinned test_atr_general_evidence_stays_separate_from_non_qm",
+      "probe_sha256": "3f7ec50dfdd7d35d236b1b44893c8f249e6ba7f1e86306b66868cda912995695",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; shared loan and complete duty equivalence remain unresolved."
+    },
+    "compliance:ATR-CONSIDER-CREDIT-HISTORY": {
+      "repository": "compliance",
+      "id": "ATR-CONSIDER-CREDIT-HISTORY",
+      "status": "different_scope",
+      "role": "Recorded credit-history consideration versus LOS verified factor status.",
+      "basis": "Compliance evaluates whether credit history was recorded as considered. LOS requires a verified or not-applicable credit-history factor. These independent synthetic cases do not establish matched history or duty equivalence.",
+      "proof_test": "test_atr_considered_and_los_verified_factors",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "src/los/rules/ar22_ability_to_repay.py": "22bdc8fee715232221b0b5a19c2f63c761e7aa8b8d50bc101cfddfd35a64486b",
+        "src/los/calc/dti.py": "8c29db41cb94cdb7be67c05b8d0fde703d3192c8f9b706bdc8d1dfbbd6ee6963",
+        "tests/rules/test_ar22.py": "76f4b65532636567841d77a24ca1c42bfad10926be1d8a06962ce005eb5c5c0f",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_test": "docs/rdd-evidence/los-atr-factor-probe.py::test_los_atr_factors_different_scope",
+      "los_test_result": "1 passed in pinned LOS checkout; probe derives from pinned test_atr_general_evidence_stays_separate_from_non_qm",
+      "probe_sha256": "3f7ec50dfdd7d35d236b1b44893c8f249e6ba7f1e86306b66868cda912995695",
+      "compliance_test": "tests/test_atr_evaluator.py",
+      "scope_limit": "Independent synthetic cases; shared loan and complete duty equivalence remain unresolved."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "A missing, empty or non-list native rule result raises a bounded diagnostic error.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "8397acf69af03696cd662f21ef683ad2b9cc50f5a47bb08b3352e95fdd7ef053",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}

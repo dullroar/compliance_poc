@@ -1,0 +1,9 @@
+{
+  "basis": "Require the APOR table evidence source to be distinct from both loan-term evidence sources before bridging; the check prevents shared provenance from proving independent inputs.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "e8949edb4b36547877445e157d15f4bca77992e64f200c2cf7c70ab64e0488b6",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Require the APOR table evidence source to be distinct from both loan-term evidence sources before bridging; the check prevents shared provenance from proving independent inputs."
+}
