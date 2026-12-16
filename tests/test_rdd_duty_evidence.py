@@ -1354,3 +1354,45 @@ class EligServiceIncomeBindingTests(unittest.TestCase):
             return None if chosen == key else original(root, chosen, day)
         with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
             self.assertIsNone(current.evaluate_elig_current(value))
+
+class FrozenTridHolidayRegulatoryProof(unittest.TestCase):
+    def test_frozen_trid_holiday_record_roles(self):
+        import csv
+        from datetime import date
+        import yaml
+        from compliance_common.calendar import holidays,specific_business_day
+        from compliance_common.suite_data import verify_release
+        from scripts.check_rdd_coverage import digest,validate_frozen_cohort_evidence
+        verify_release(ROOT)
+        manifest=json.loads((ROOT/'suite_data/manifest.json').read_text())
+        ledger=json.loads((ROOT/'docs/rdd-evidence/trid-frozen-holiday-cohort.json').read_text())['entries']
+        self.assertEqual(len(ledger),1);identity,entry=next(iter(ledger.items()))
+        self.assertEqual(manifest['core']['native_pins']['compliance'],entry['native_revision'])
+        raw=(ROOT/'suite_data/native/compliance'/entry['path']).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),entry['source_sha256'])
+        self.assertEqual((ROOT/entry['path']).read_bytes(),raw)
+        record=yaml.safe_load(raw);self.assertEqual(len(record['holidays']),11)
+        def leaves(node,loc='$',parts=()):
+            if isinstance(node,dict):
+                for k,v in node.items():yield from leaves(v,loc+'/k'+digest(k)[:16],parts+(k,))
+            elif isinstance(node,list):
+                for n,v in enumerate(node):yield from leaves(v,loc+'/i'+str(n),parts+(str(n),))
+            else:yield loc,parts,node
+        locations={loc:(parts,value) for loc,parts,value in leaves(record)}
+        with (ROOT/'suite_data/inventory/candidates.csv').open() as f:sites={r['site_id']:r for r in csv.DictReader(f)}
+        with (ROOT/'suite_data/inventory/regulatory.csv').open() as f:records=list(csv.DictReader(f))
+        group=('compliance',entry['path'],'structured_leaf','compliance:'+str(Path(entry['path']).parent))
+        self.assertEqual(digest(group),identity)
+        selected=[(r,sites[r['site_id']]) for r in records if r['disposition'] in ('unresolved','policy_review') and tuple(sites[r['site_id']][k] for k in ('repository','path','kind','owner'))==group]
+        self.assertEqual(len(selected),40)
+        self.assertEqual(digest(sorted((r['site_id'],c['value_sha256']) for r,c in selected)),entry['candidate_digest'])
+        for _,candidate in selected:
+            parts,value=locations[candidate['locator']]
+            self.assertEqual(digest(value),candidate['value_sha256'])
+            self.assertEqual(parts[0],'holidays')
+            self.assertIn(parts[2],('name','month_day','month','weekday','nth','first_year'))
+        validate_frozen_cohort_evidence(identity,entry,'',True,entry['candidate_digest'])
+        rules=record['holidays'];self.assertNotIn(date(2020,6,19),holidays(2020,rules));self.assertIn(date(2021,6,19),holidays(2021,rules))
+        day=specific_business_day(rules)
+        self.assertTrue(day(date(2026,7,3)));self.assertFalse(day(date(2026,7,4)));self.assertFalse(day(date(2026,7,5)))
+        self.assertIn('Saturday observance',entry['basis'])

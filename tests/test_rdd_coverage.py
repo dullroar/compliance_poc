@@ -2691,3 +2691,52 @@ class ECOACurrentExportProof(unittest.TestCase):
         self.assertEqual(result['scope'],'completed_approval_notice_timing_only')
         self.assertEqual(result['rule']['outcome'],'satisfied')
         self.assertIsNone(ecoa.evaluate_ecoa_current(fixture.case(business_credit=True)))
+
+
+class YbsCurrentReaderReceiptTests(unittest.TestCase):
+    def test_ybs_current_reader_evidence(self):
+        from compliance_common.suite_data import verify_release
+        from test_ybs_evaluator import YBSCurrentEvidenceTests
+        from test_rdd_farm_current_settings import YbsDatedGuidanceTests
+        path = 'compliance_mcp/ybs/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = YBSCurrentEvidenceTests()
+        test.test_dated_legacy_and_current_evidence()
+        test.test_deduplicates_and_holds_conflicting_source_and_missing_approval()
+        test.test_experience_anniversary_and_crossing()
+        test.test_owner_boundaries_inventory_and_specialist_review()
+        test.test_material_policy_mutation_changes_result()
+        test.test_income_policy_mutation_and_missing_proof()
+        test.test_source_overlap_affects_case_not_person_facts()
+        test.test_current_aggregate_cent_boundaries()
+        test.test_missing_owner_and_trust_require_review()
+        test.test_source_drift_fails_closed()
+        YbsDatedGuidanceTests().test_selected_guidance_changes_comparison_and_missing_window_holds()
+
+    def test_ybs_attestation_reader_evidence(self):
+        from compliance_common.suite_data import verify_release
+        from test_ybs_current_attestation import YbsAttestationTests
+        path = 'compliance_mcp/ybs/current_attestation.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = YbsAttestationTests()
+        test.test_age_35_36_and_no_birth_date()
+        test.test_normal_income_cent_boundary()
+        test.test_missing_stale_and_tax_proxy_hold()
+        test.test_changed_missing_ambiguous_threshold_and_source_mismatch()
+
+class ECOACurrentCLIFileProof(unittest.TestCase):
+    def test_explicit_modes_and_private_failure_are_bounded(self):
+        from test_ecoa_current_reader import CurrentECOAClockTests,CurrentECOAProcessTests
+        from test_ecoa_prompt_policy import PromptPolicyTests,PromptPolicyProcessTests
+        path='compliance_mcp/ecoa/current_cli.py'
+        case=CurrentECOAClockTests().case(case_id='private-marker')
+        proc=CurrentECOAProcessTests().run_cli(case,'--current-clock')
+        self.assertEqual(proc.returncode,0);self.assertEqual(json.loads(proc.stdout)['state'],'evaluated')
+        no_mode=CurrentECOAProcessTests().run_cli(case)
+        self.assertNotEqual(no_mode.returncode,0);self.assertEqual(no_mode.stdout,b'')
+        self.assertEqual(no_mode.stderr,b'ECOA clock unavailable.\n');self.assertNotIn(b'private-marker',no_mode.stderr)
+        prompt=PromptPolicyProcessTests().run_cli(PromptPolicyTests().case(),'--prompt-policy')
+        self.assertEqual(prompt.returncode,0);self.assertEqual(json.loads(prompt.stdout)['state'],'evaluated')
+        self.assertEqual(path,'compliance_mcp/ecoa/current_cli.py')
