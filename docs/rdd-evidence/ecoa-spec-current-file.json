@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/ecoa.md",
+  "multiset_sha256": "e0ca434f695f3a1c80a64943d098fe71aac41a33d2f5c16e7648da6cb5bddd3e",
+  "source_step": "08a-regulation-b",
+  "identities": 30,
+  "occurrences": 43,
+  "role": "ECOA valuation and synthetic counteroffer policy specification and shared rule markup.",
+  "basis": "Reviewed exact current valuation scope, notice and copy text, dated D03 policy distinction, source and exclusion statements, revision and shared YAML rule markup in every occurrence. The specification checker verifies rule and authority mappings; local native valuation and policy tests exercise representative positive, missing and changed evidence. Local synthetic policy remains distinct from an independent legal clock; no complete legal coverage is claimed."
+}

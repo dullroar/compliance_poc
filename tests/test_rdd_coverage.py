@@ -1579,6 +1579,40 @@ class BoundedWireParsingProof(unittest.TestCase):
         with self.assertRaises(wire.ContractError): wire.canonical(['a'*4096]*65)
 class StockPreissueCandidateProof(unittest.TestCase):
     def test_attested_preissue_exact_guards(self):
+        reviewed = (
+            '07fc8d79c14030a65ce30121969b77f904df4496f0192b0b020ae40d6fb0f54f',
+            '0a73e829d0708184fb9225be0653db52e1ee5a97ac8c64aa8a59c7f3edddf7fa',
+            '0e96c0ce5675f56528c2789050b9b89cff868cf1e394eb91542a62ba2f5e1666',
+            '1420e22c21e182e885a0123a59ca34f4dcf73dd4852036c31bb8c50d519d7871',
+            '17478dc8ab20b5f1372bcffea24eecdae5f233d1483c2a1bcca592d4542848b4',
+            '2ab974254eb4cb950a9a59f2576d223e399959376ed27203e5564fe2c216db7b',
+            '2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b',
+            '38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3',
+            '3b3cdceea90118f1e92c777fe791fcd5cfcd329bbf64f2dc0bffc2aee5e47200',
+            '4da439f9f7c05cb28a7e74f247d330c57c1984612c5c8934670b5b0fad92d95b',
+            '56a041db53df7299df922410ded8bcc7fe102417bcb91b826500fbfe973b366c',
+            '599999dbd00487c20937b3b73200b32e232f3767822f47eaabf5b80c66d88286',
+            '609f1fec562c149d92d0f298922764a4a768df0bca753d2dd053f53541fa251e',
+            '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
+            '6c70a4e2bf1da8a817ddb7a1670effb3a60c9a1a189e379d105acf2de4c0f8e5',
+            '6f84385a5a80b3e569a278b71644693873914cdbd23ff157419d34b380347ca2',
+            '78af74f2c1866154a1e8124d14003f2bbe850bcdefaa435e48c4aa6fb9dd438a',
+            '7df20c281422920248f5790e255af8ce2ff351ad48b110c49a7e15d7026b88a8',
+            '7ee9b5713802275c95540a51f40d082062121779d0b5682d4285e4eead0ceb24',
+            '826ae002f104d6172a0692e8d589b891b81849c0161d87c09c5dd7c01bfe2b3e',
+            '8776d672111f0f818a506cef7a22c715456d8fc93769645a6c3d3685ac8ba2cf',
+            'b33d34f485aa141880b4c886a9a627d38b7761c29d89ca9b1f954b01cf9a36fe',
+            'cc0ff3542c0016cd82a6a14dad60f2ab959972a1cf50c4f9f60d22629dda555c',
+            'd12a7c23a0ef5de47d1b8f1918c2e55090448334ad39cfb5c29190bc9bfab3ad',
+            'd2d46cd2be97f2fc2ea5f241bc759bcee7c27f244426d349c5e51f5a53ec5c51',
+            'e1c553cd2cb56600917fbb968b4e5fb3b02aecc32df46150801928e3e6ac8149',
+            'ec696d7da30390a24ae14e4b8ababb549b1e9ba80f60a0cbfd53cb661ec0a99d',
+            'f80768a970467c673a886f7ac8b8f76daebf2b800c8083d65699e9eccf45751c',
+            'fa0831fb377bfbabb77d5bd8f5beb41024ae4ac2fea9847f8b1e0b71e16c6a85',
+            'fad04f36b1abe783720f4b52daf37acf9aeb5225390617fc761670700986f2e5',
+        )
+        receipt = json.loads((ROOT / 'docs/rdd-evidence/stock-preissue-members.json').read_text())
+        self.assertEqual(set(reviewed), {member['candidate_digest'] for member in receipt['members']})
         # 5ccc4942469fc98971316be1c24c0fc84a8b1185b7f1ba0f87f02b22262b344f
         # 3ae88536170f6f9bc5656a6420b1a86b443ecc73517a6f43360ace6e1ec59f9c
         # 490a706f94ea328afa38ca354c5a6340afb846dfee87ff537c8d60ad866cf834
@@ -3316,3 +3350,265 @@ class FloodAmountAndAdoptionReceiptTests(unittest.TestCase):
             self.assertEqual(current_adoption.review_adoption_date('2026-01-15', True, '2026-02-01')['adoption_result'], 'applies')
             changed['rows'].clear()
             self.assertIsNone(current_adoption.review_adoption_date('2027-03-03'))
+
+class HPMLCurrentManifestFileProof(unittest.TestCase):
+    def test_annual_acquired_sources_and_pack_pin(self):
+        from copy import deepcopy
+        from compliance_common.pack import load_yaml
+        from compliance_common.suite_data import historical_source, verify_release
+        from compliance_mcp.hpml.rules import _pack
+        path = 'compliance_mcp/hpml/pack/manifest.yaml'
+        lock = verify_release(ROOT); manifest = load_yaml(ROOT/path)
+        self.assertEqual(lock['contract_version'],'1.1')
+        self.assertEqual(_pack().manifest['version'],manifest['version'])
+        self.assertEqual([s['id'] for s in manifest['sources'][:2]],['fhfa-national-2027','hpml-2027'])
+        for source in manifest['sources']:
+            obj = historical_source(ROOT,path,source)
+            self.assertEqual(hashlib.sha256(obj.read_bytes()).hexdigest(),source['sha256'])
+        for source in manifest['sources'][:2]:
+            altered = deepcopy(source); altered['citation'] = 'unsupported'
+            with self.assertRaises(ValueError): historical_source(ROOT,path,altered)
+        self.assertEqual(path,'compliance_mcp/hpml/pack/manifest.yaml')
+
+class HPMLCurrentAuthoritiesFileProof(unittest.TestCase):
+    def test_annual_authority_quotes_bind_to_offline_sources(self):
+        from compliance_common.pack import load_yaml
+        from compliance_common.suite_data import historical_source, verify_release
+        from compliance_common.text import normalize
+        from scripts.check_regime_spec import check, squeeze
+        path = 'compliance_mcp/hpml/pack/authorities.yaml'; manifest_path = 'compliance_mcp/hpml/pack/manifest.yaml'
+        verify_release(ROOT); authorities = load_yaml(ROOT/path)
+        sources = {s['id']:s for s in load_yaml(ROOT/manifest_path)['sources']}
+        for rule, source_id in [('HPML-SPREAD','fhfa-national-2027'),('HPML-APPRAISAL','hpml-2027')]:
+            authority = next(a for a in authorities['rules'][rule]['authority'] if a['source'] == source_id)
+            obj = historical_source(ROOT,manifest_path,sources[source_id])
+            self.assertEqual(hashlib.sha256(obj.read_bytes()).hexdigest(),authority['source_sha256'])
+            self.assertIn(squeeze(authority['quote']),squeeze(normalize(obj.read_bytes())))
+        self.assertEqual(check('hpml',ROOT),[])
+        self.assertEqual(path,'compliance_mcp/hpml/pack/authorities.yaml')
+
+class ECOACurrentSpecificationFileProof(unittest.TestCase):
+    def test_valuation_rule_mapping_and_policy_separation(self):
+        from scripts.check_regime_spec import check, parse
+        path = 'specs/regimes/ecoa.md'; spec = parse('ecoa',ROOT)
+        self.assertEqual(spec['meta']['revision'],5)
+        self.assertEqual(check('ecoa',ROOT),[])
+        for name in ('ECOA-VALUATION-SCOPE','ECOA-VALUATION-NOTICE','ECOA-VALUATION-COPY'):
+            self.assertEqual(spec['requirements'][name]['basis'],'regulatory')
+        text = (ROOT/path).read_text()
+        self.assertIn('synthetic lender policy',text)
+        self.assertIn('independent adverse-action duty',text)
+        self.assertIn('independent HPML duty',text)
+        self.assertEqual(path,'specs/regimes/ecoa.md')
+
+
+class HmdaFigDenialCountMembersProof(unittest.TestCase):
+    def test_each_reviewed_candidate_and_attested_count(self):
+        from scripts.check_rdd_coverage import python_candidates
+        from test_rdd_hmda_fig_count import FigCountTests
+        from compliance_mcp.hmda.fig_denial_count import review_denial_reason_count
+        from compliance_common.suite_data import verify_release
+        path = "compliance_mcp/hmda/fig_denial_count.py"
+        expected = {
+            ('python_comparison', '03a9561a92a9532096279aacd5ff20e7e23a5e03828a1f7cf6c9637de0fffa52'): 1,
+            ('python_comparison', '15c136cbb83eb7809d173cb5bb4a161c157bc2321ee88c242690d143837dcc4c'): 1,
+            ('python_comparison', '16dde0629104f5a66e3425576a870298bcb6059b06c8cbf34f64a1caec758747'): 1,
+            ('python_comparison', '1cf913f6223f906a941a4093c71457ad1b5880098b018ef3bbb0bbf028d721a0'): 1,
+            ('python_comparison', '2657de70f8e6638dbdca6a9b3f6ec20f70d92e29518a2013a44710c7bcd40517'): 1,
+            ('python_comparison', '29c44fec861070cd070de7609e06f95ea96d8bbfab68fba7f61ed93e174fdf46'): 1,
+            ('python_comparison', '2d101481237a9de8766a9ec97c86e5d740f73c2fdb2cf8459810bfa51aa747be'): 1,
+            ('python_comparison', '2e82726f0a80890f3e5cf5a7f4c35f9d342c9d2478b05ff4d25e407ae9598b40'): 1,
+            ('python_comparison', '2ffbae36fd81b947596ef5d4722bf358eac4d54e4e58993a9da1f78189f66d8a'): 1,
+            ('python_comparison', '350234259f85646c03dfcc323fe1faca38ad87787bcd3faef2937f9e4900c59d'): 2,
+            ('python_comparison', '36d0145fbdc07756fafd63f1571676b76f0713e2fab38b16b6ce5439cce4ae94'): 1,
+            ('python_comparison', '3a07e2826279bf961171bb3bf6bc041f408f4c3e9145a8c6918d3f9b9f806de5'): 1,
+            ('python_comparison', '51681f1e07450f39c30c3296b98ce245e7fb9f8615d0bbc59771d4f99169013a'): 1,
+            ('python_comparison', '55351072df5ad0d62bb99d53188817f1bacda4985aa6ff8352fc1ab19646514b'): 1,
+            ('python_comparison', '79de625d6bbcfe5440efaf961539a41368063f5293ba054c5e916f3bcb71b811'): 1,
+            ('python_comparison', '825f817074126ce45881fe751675205e144251e633309f78969032ad412f8be0'): 1,
+            ('python_comparison', '8703cd0bfe0374af493b500454df4899f0b35349cc7d49862f10af0284ab40df'): 1,
+            ('python_comparison', 'd84c899db485ae62d68fb594f979e0590e219657ef4d7ecfacb9ce1a0a646562'): 1,
+            ('python_comparison', 'ea7059d5b0324d279b103e6885db34e63c3173adeb2ce6559a79c63c06b71674'): 1,
+            ('python_comparison', 'ebe3ff255fe2e81a5965ef5afdddcf9de9cac9ebedaab346a89546fefc2e2a42'): 1,
+            ('python_fallback', '1db94abf8ff7d31a2ccdd3c2bc67ff4ed774bd219ddadf8b33e0305ea1af7f20'): 1,
+            ('python_fallback', '544c7deafd223d1474cc26471e410e95264d93be7d53fdefc27e7d41c00cb284'): 1,
+            ('python_literal', '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab'): 1,
+            ('python_literal', '17478dc8ab20b5f1372bcffea24eecdae5f233d1483c2a1bcca592d4542848b4'): 1,
+            ('python_literal', '1a3157a6ab26ec45bc8cf7878774027d59b5a5751ef536cda7736b4f8fdad837'): 2,
+            ('python_literal', '20031a08ea54b030cf1baa0627da4bf2354a18b47fa10b5772d960cf470584ec'): 1,
+            ('python_literal', '24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0'): 1,
+            ('python_literal', '2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b'): 1,
+            ('python_literal', '2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601'): 2,
+            ('python_literal', '38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3'): 2,
+            ('python_literal', '403b8c7cfec849d83e6306684146a6754eb475715c05f4ab6ee92f4b9770d2e3'): 2,
+            ('python_literal', '5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e'): 1,
+            ('python_literal', '5399a322cdc9a520e6e827f87a138bfb2fbe85e7844f0053cb079a0adef43e32'): 1,
+            ('python_literal', '5f94f98a72edec6956bcd5b032909f1214b0dc6a084ccc0ee5da13ee1337ef2b'): 3,
+            ('python_literal', '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9'): 3,
+            ('python_literal', '66ec3a977d4784063946c22d3681414031f0fee6d55683342f0ef70783301b3e'): 1,
+            ('python_literal', '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b'): 3,
+            ('python_literal', '6e8e1ea7570b09d58996629a48b5a957d81df046319808c75fd8df6836e8dfd2'): 1,
+            ('python_literal', '6f84385a5a80b3e569a278b71644693873914cdbd23ff157419d34b380347ca2'): 2,
+            ('python_literal', '84cf81478b9524fb0eb9525f590f3e6ad4bb590155692dc8c86065ba8259d74d'): 1,
+            ('python_literal', '86a3d4125c91d4621cfc34f7d2ac1f2fb7df908cae63aef232d0b9e0713171db'): 1,
+            ('python_literal', '8a797117e84515c7f0aa31a1266cfb461df695fceaed6d1f3e1636eae1c38f59'): 1,
+            ('python_literal', '92fd6b768c6ffafa860ae0ae49b934f58c79c7c2a99720bd779aa5f2221debe1'): 1,
+            ('python_literal', '97b83da863f4346626c78a79211bd03c9c2462b1deb612c0cd08596523c5afe7'): 1,
+            ('python_literal', '97cdabca76704e463253cf979673e1dd6c6816a88bdcb927e13d5f336468f4e2'): 1,
+            ('python_literal', '98089e6d36f78e9766c9ea34d5acb3611f3a92cd81c5eb102095d924ffc7d08b'): 1,
+            ('python_literal', '9db962f7b5d6b6eef75b61a160e5d0aa289b28e452992573bcc6ff3d4624ad03'): 1,
+            ('python_literal', 'a06f8d2b34341c055c01d2ce67b63bc1f29391e8efaacd42c9d719bcff66b685'): 1,
+            ('python_literal', 'a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1'): 1,
+            ('python_literal', 'a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae'): 1,
+            ('python_literal', 'aeda63a77ff2f84c5158082feee429dd1d50dd2818c62bfb28883c53448300f1'): 2,
+            ('python_literal', 'b254eac1e5bc2048a4b7cd3c72aaa083da0dcc5f1f8f032c19691b175e0e8e82'): 3,
+            ('python_literal', 'b799d4f6c2f56e4c7460ed677ee0bcf32eb24243477050edc07bd56250e33974'): 1,
+            ('python_literal', 'bb894e256c101d183cfd51432eebb3feb183cf155da5994b19a45406a3e24aac'): 1,
+            ('python_literal', 'c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189'): 4,
+            ('python_literal', 'c5382b76b2520290047d45c6cc7bb2051aa1ee9b6800d72a2ec468cf895ed5f4'): 1,
+            ('python_literal', 'cb5935d87ff4757894d82d38506c9bc11df4c9ab49e15d1f00e6b17d1a417323'): 1,
+            ('python_literal', 'cc3ec73cd71163b2b0ee5faeb2a908226ac15c35c7207d9a626e63ccc47f0ffa'): 1,
+            ('python_literal', 'd0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274'): 2,
+            ('python_literal', 'd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35'): 1,
+            ('python_literal', 'e1c553cd2cb56600917fbb968b4e5fb3b02aecc32df46150801928e3e6ac8149'): 1,
+            ('python_literal', 'f09a0649f9b2551784c6b23101d322b9af52cbf26b360aa3211bcfc312e7734c'): 1,
+            ('python_literal', 'f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444'): 2,
+            ('python_literal', 'f98ab5b9260d592b8aa2b733e72f0620121964e26f64d525b0f09dfaba9b7dd7'): 1,
+            ('python_literal', 'fa0831fb377bfbabb77d5bd8f5beb41024ae4ac2fea9847f8b1e0b71e16c6a85'): 1,
+        }
+        observed = python_candidates(path, (ROOT / path).read_text())
+        for (kind, value_hash), count in expected.items():
+            with self.subTest(kind=kind, digest=value_hash):
+                self.assertGreaterEqual(observed[(path, kind, value_hash)], count)
+        checks = FigCountTests()
+        checks.test_year_specific_guide_and_count()
+        checks.test_changed_missing_duplicate_and_year_boundary()
+        checks.test_registry_projection_mismatch_holds_each_key()
+        result = review_denial_reason_count(2027, 4)
+        self.assertEqual(result['bundle_id'], verify_release(ROOT)['bundle_id'])
+        self.assertEqual(result['count_evidence'], 'attested_not_independently_verified')
+        self.assertEqual((result['reasons'], result['reportability'], result['filing']),
+                         ('not_read', 'not_evaluated', 'not_performed'))
+
+
+class MlaCurrentCliMembersProof(unittest.TestCase):
+    def test_each_reviewed_candidate_and_offline_opt_in(self):
+        from scripts.check_rdd_coverage import python_candidates
+        from test_mla_current_reader import CurrentMaprProcessTests
+        path = "compliance_mcp/mla/current_cli.py"
+        expected = {
+            ('python_comparison', '7001a3e4fb7895dd98ca70e18eb4e017137425319945f753d77b1a15fe2a6844'): 1,
+            ('python_comparison', '76a3204e4a5000e823cebaaff327a14a7ec3755f1ee28451067e6c79c745a106'): 1,
+            ('python_comparison', '7d0fb85eff03f6541cef83055852ded446aa1cac94add18d3a055efa5f1163d6'): 1,
+            ('python_comparison', '89330bc7f918df31414cebd56a082b16128dd861bb41557a8324b432a146e229'): 1,
+            ('python_literal', '172dde8f898e41e54397ec7ba7817078cc264323fe988a7d4a11a32ec404d503'): 1,
+            ('python_literal', '2ae49f36a4b0af09e8d2c3f6b584429b166d897a9dcf2f1d12cf08ad6dbae78d'): 1,
+            ('python_literal', '30e83da369c8fbf802622a1ab65ee5b475bef3521e136b88f7089688e98e9d17'): 1,
+            ('python_literal', '53011fdd3030adace3d04cecb8677c87d70805202329a3a96957d10d96e0d6b9'): 1,
+            ('python_literal', '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9'): 1,
+            ('python_literal', '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b'): 4,
+            ('python_literal', '7fc0b2bc72787c7e6facc50fbb84002b7cd4ba5ddb86b7feb8653e0015c6eb2f'): 1,
+            ('python_literal', '893b2dd1cf4689b777dc07159e30d0cbfe232cf59762ab30298fb1b892b84aa3'): 1,
+            ('python_literal', '8b1c83717f4b8645607b1285aa1b0bb0d1026e66d12734b8ac4179094fc0ca70'): 1,
+            ('python_literal', 'ec833b19d159ba681e50bda3b3397116bad0053bb383e42149b8ac22a17a580f'): 1,
+        }
+        observed = python_candidates(path, (ROOT / path).read_text())
+        for (kind, value_hash), count in expected.items():
+            with self.subTest(kind=kind, digest=value_hash):
+                self.assertGreaterEqual(observed[(path, kind, value_hash)], count)
+        checks = CurrentMaprProcessTests()
+        checks.test_opt_in_conditional_result_and_date_hold()
+        checks.test_no_opt_in_and_trace_fail_closed()
+
+class HMDACurrentSpecificationFileProof(unittest.TestCase):
+    def test_current_register_evidence_spec_scope(self):
+        from scripts.check_regime_spec import check
+        path = 'specs/regimes/hmda.md'; text = (ROOT/path).read_text()
+        self.assertEqual(check('hmda',ROOT),[])
+        self.assertIn('linked amendment proposal',text)
+        self.assertIn('does not prove all code-list parity or filing',text)
+        self.assertIn('does not establish real reporter coverage',text)
+        self.assertEqual(path,'specs/regimes/hmda.md')
+
+class BRRCurrentSpecificationFileProof(unittest.TestCase):
+    def test_current_notice_spec_policy_and_legal_scope(self):
+        from scripts.check_regime_spec import check
+        path = 'specs/regimes/brr.md'; text = (ROOT/path).read_text()
+        self.assertEqual(check('brr',ROOT),[])
+        self.assertIn('separate lender courtesy',text)
+        self.assertIn('not a statutory failure',text)
+        self.assertIn('do not decide legal promptness',text)
+        self.assertIn('legacy rule',text)
+        self.assertEqual(path,'specs/regimes/brr.md')
+
+class ResidualYbsAndProcessProof(unittest.TestCase):
+    def test_ybs_recorded_income_cent_boundaries(self):
+        reviewed = (
+            '2a0e1834f7fd68d6c5f178ebd838919733f8b5fecd01fc111a2230c60e62ce4e',
+            'd49b864a6a35defbebeeec30da44449e3747926d74d76e5dd0a02444438f3a5d',
+            '2242f48e85af6f7c401ad3e8357c3ea90a2e0b23889ff7ae1b75a7cfd54b7a86',
+            '25e5d13d4ff2788fabc8fb470ea831f4880655f21d44dd68cb444e57aa62b9b7',
+            '30f8b180d63559f2512b744f60449e1245803dd6b6af9766e11acac8ddca0aae',
+            '43af78ba61aaa8abfd6fb1491a659bed89ea09aae03a804d022c1e6adc336c4d',
+            '52109349dabf69106e04ec2f493fb8b6ade94ea100227cccce6559ab8b96553f',
+            '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9',
+            '66fa5300470633b7ae338c6dfcdff2cacd4e6d825f5c74e8d5aef158dad7736e',
+            '71750417006c3cdf38f1cc6f58a77666e89bf680b8828dfda5d00b5f06b5af2a',
+            '7d94fa1a89dc4b75264c21da835b61327349b46655a72d794d196a4c971e6630',
+            '98095ee94fd4887f75410a3d279b7ba7fbebaf853972c9ef3770081e2e077c6b',
+            '9a7fd7416058c864d81c6be4398c32699b0ea84b8e40d34e731032d5d256b35f',
+            'aba01f631ac0955fdffeb6d89a980eabc6ece69cdd9e7260523d4df782a86624',
+            'cc604d82cd4adce260754172ef6ed304b078462cc640014b176709292711464a',
+            'd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35',
+        )
+        self.assertEqual(len(set(reviewed)), 16)
+        from compliance_mcp.ybs import evaluate_ybs
+        from test_ybs_evaluator import case, person
+        for income, expected, phrase in ((174999.99, 'eligible', '$349,999.99 is below $350,000.00'),
+                                         (175000, 'not_eligible', '$350,000.00 is equal to $350,000.00'),
+                                         (175000.01, 'not_eligible', '$350,000.01 is above $350,000.00')):
+            subjects = [person(annual_gross_cash_farm_income=175000), person('p2', annual_gross_cash_farm_income=income)]
+            result = evaluate_ybs(case(subjects))
+            rule = next(x for x in result['rule_results'] if x['rule_id'] == 'YBS-CASE-SMALL-OBLIGORS')
+            self.assertEqual(rule['outcome'], expected)
+            self.assertIn(phrase, rule['message'])
+
+    def test_process_rejects_invalid_argument_and_oversized_input(self):
+        reviewed = (
+            '1ab0b3d4e8da3e2065aa702ef75d93d9d2580b147fccf758f194ba56c00b73f2',
+            '76a3204e4a5000e823cebaaff327a14a7ec3755f1ee28451067e6c79c745a106',
+            '8796a9b01d3c808595418e9f70e0cb652732ffa02adf6db43b7cbf7afce32f05',
+            '89330bc7f918df31414cebd56a082b16128dd861bb41557a8324b432a146e229',
+            '2aa4bdfd850d8d1d66238fb8e5906637254e370a5e3fbecec67bfbe7dcd200eb',
+            '53011fdd3030adace3d04cecb8677c87d70805202329a3a96957d10d96e0d6b9',
+            '5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9',
+            '6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
+            '8b1c83717f4b8645607b1285aa1b0bb0d1026e66d12734b8ac4179094fc0ca70',
+            'f83c5ea2ccd51674fb31b53422107f483a5f70187a382769ffcf03c532233e61',
+        )
+        self.assertEqual(len(set(reviewed)), 10)
+        import subprocess
+        import sys
+        from compliance_common import review_wire
+        for args, payload in ((['--bad-option'], b'private'), ([], b'x' * (review_wire.MAX_BYTES + 1))):
+            result = subprocess.run([sys.executable, '-m', 'orchestrator.los_review', *args], input=payload, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, b'')
+            self.assertEqual(result.stderr, b'Review unavailable.\n')
+
+    def test_process_counts_transport_newline_in_output_limit(self):
+        import io
+        import sys
+        from unittest.mock import patch
+        from orchestrator import los_review
+        from compliance_common import review_wire
+        for size, expected in ((review_wire.MAX_BYTES - 1, 0), (review_wire.MAX_BYTES, 1)):
+            output = io.TextIOWrapper(io.BytesIO(), encoding='utf-8')
+            errors = io.StringIO()
+            with patch.object(sys, 'argv', ['los_review']), patch.object(sys, 'stdin', io.TextIOWrapper(io.BytesIO(b'{}'))), \
+                    patch.object(sys, 'stdout', output), patch.object(sys, 'stderr', errors), \
+                    patch.object(los_review.review_views, 'assemble', return_value=({}, None, None)), \
+                    patch.object(los_review.review_wire, 'canonical', return_value=b'x' * size):
+                self.assertEqual(los_review.main(), expected)
+            self.assertEqual(len(output.buffer.getvalue()), review_wire.MAX_BYTES if expected == 0 else 0)
+            self.assertEqual(errors.getvalue(), '' if expected == 0 else 'Review unavailable.\n')
