@@ -128,6 +128,23 @@ def _receipt_comparisons(request, decisions):
     return [{"domain": domain, "proof": proof} for domain in domains]
 
 
+def _role_summary(domains, findings):
+    """Use only reviewed states, never treat a held domain as a clear result."""
+    if findings or any(row['comparison'] == 'conflict' or row['state'] == 'not_satisfied' for row in domains):
+        return 'Review needs attention.'
+    if any(row['state'] not in ('satisfied', 'not_applicable') or row['comparison'] != 'match' for row in domains):
+        return 'Review is limited.'
+    return 'Review is available.'
+
+
+def _officer_actions(domains, findings):
+    """Offer one generic referral per supported, non-restricted finding domain."""
+    eligible = {finding['domain'] for finding in findings}
+    return [{'category': 'with_others', 'actor': 'specialist',
+             'text': 'Ask a specialist to review.', 'link_id': row['domain']}
+            for row in domains if row['domain'] in eligible and row.get('reason') != 'restricted']
+
+
 def project(request, dispatched, *, march_fixture=False):
     """Return a role-only response and internal decisions for assembly verification."""
     lock = wire.verify_release(wire.ROOT)
@@ -212,12 +229,11 @@ def project(request, dispatched, *, march_fixture=False):
     response.update(decisions_digest=sha256(wire.canonical(decisions)).hexdigest(),
                     comparison_digest=wire.comparison_digest(proofs), domains=domains,
                     auditor=auditor, operational_state="unknown", overflow=False)
+    summary = _role_summary(domains, findings)
     if request["role"] == "examiner":
-        response["view"] = {"kind": "examiner", "summary": "Review is limited.", "findings": findings, "comparisons": proofs}
+        response["view"] = {"kind": "examiner", "summary": summary, "findings": findings, "comparisons": proofs}
     else:
-        actions = ([{"category": "with_others", "actor": "specialist", "text": "Ask a specialist to review.", "link_id": "hpml"}]
-                   if findings else [])
-        response["view"] = {"kind": "loan_officer", "summary": "Review is limited.", "actions": actions}
+        response["view"] = {"kind": "loan_officer", "summary": summary, "actions": _officer_actions(domains, findings)}
     response["decision_digest"] = wire.decision_digest(response)
     wire.validate_response(response, request, proofs)
     return response, decisions, proofs

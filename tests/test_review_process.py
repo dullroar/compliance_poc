@@ -168,5 +168,47 @@ class ReviewProcessTests(unittest.TestCase):
             wire.catalog_rule(catalog, "hpml", "YBS-CASE-SMALL-OBLIGORS")
 
 
+    def test_child_role_summary_and_scoped_referral(self):
+        # compliance_common/review_views.py projects only the verified HPML fact.
+        responses = []
+        for role in ('examiner', 'loan_officer'):
+            request = self.hpml_request()
+            request['role'] = role
+            process = self.run_process(wire.canonical(request))
+            self.assertEqual((process.returncode, process.stderr), (0, b''))
+            response = wire.loads(process.stdout)
+            self.assertEqual([row['domain'] for row in response['domains']], list(wire.DOMAIN_KEYS))
+            for case, row in zip(request['cases'], response['domains']):
+                if case['state'] != 'ready':
+                    self.assertIn(row['state'], ('unavailable', 'not_run', 'unable_to_determine', 'missing_proof'))
+                    self.assertEqual(row['coverage'], 'unknown')
+            self.assertEqual(response['view']['summary'], 'Review needs attention.')
+            if role == 'examiner':
+                self.assertEqual(response['view']['findings'][0]['fact'],
+                                 {'field':'/escrow_established_before_consummation', 'value':False})
+            else:
+                self.assertEqual(response['view']['actions'], [{'category':'with_others', 'actor':'specialist',
+                    'text':'Ask a specialist to review.', 'link_id':'hpml'}])
+                self.assertNotIn('findings', response['view'])
+            responses.append(response)
+        self.assertEqual(responses[0]['decisions_digest'], responses[1]['decisions_digest'])
+        self.assertEqual(responses[0]['comparison_digest'], responses[1]['comparison_digest'])
+        self.assertEqual(responses[0]['input_digest'], responses[1]['input_digest'])
+
+    def test_child_rejects_unapproved_role_and_injected_case_field(self):
+        # orchestrator/los_review.py keeps transport errors sanitized.
+        request = self.request('loan_officer')
+        request['role'] = 'staff'
+        process = self.run_process(wire.canonical(request))
+        self.assertNotEqual(process.returncode, 0)
+        self.assertEqual((process.stdout, process.stderr), (b'', b'Review unavailable.\n'))
+        request = self.request('examiner')
+        next(c for c in request['cases'] if c['state'] == 'ready')['case']['staff_notes'] = 'private-detail'
+        request['input_digest'] = wire.input_digest(request)
+        process = self.run_process(wire.canonical(request))
+        self.assertNotEqual(process.returncode, 0)
+        self.assertEqual((process.stdout, process.stderr), (b'', b'Review unavailable.\n'))
+
+
 if __name__ == "__main__":
     unittest.main()

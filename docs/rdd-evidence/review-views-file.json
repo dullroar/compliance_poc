@@ -1,9 +1,9 @@
 {
-  "basis": "The joined projection validates native rule identity before supplying successful siblings to either existing audit route. The evidence-scoped decision audit receives actual assembled inputs and explicit failures. Validation, role-specific presentation, commitments and existing scope restrictions are preserved.",
-  "identities": 182,
-  "multiset_sha256": "93f96c47ba9e86fb0697cc325f548f11d861758406c695be78b804e6a32005f9",
-  "occurrences": 299,
+  "basis": "The immutable role responses preserve all 18 ordered domains, scoped holds, separate auditor, approved examiner findings and comparison proofs. Officer referrals are deduplicated by domain and withhold restricted detail. Both roles share the same native evidence commitments, and response schema validation remains mandatory.",
+  "identities": 190,
+  "multiset_sha256": "443e2d6ace5dec76f9374f812f4bf8739660dfc454065092aa10ffd65d4bd077",
+  "occurrences": 319,
   "path": "compliance_common/review_views.py",
-  "role": "Protected projection and vetted auditor dispatch",
-  "source_step": "12-engine"
+  "role": "Role-specific joined summaries and grounded referrals",
+  "source_step": "13-views"
 }
