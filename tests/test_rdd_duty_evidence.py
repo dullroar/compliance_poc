@@ -2068,8 +2068,8 @@ class ScopedComplianceDutyLedgerTests(unittest.TestCase):
         from test_atr_evaluator import AbilityTests
         from test_fzd_evaluator import FZDNoticeEscrowAndMonitoringTests
         verify_release(ROOT)
-        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_bytes())['rows']
-        entries = json.loads((ROOT / 'docs/rdd-evidence/compliance-duties-ledger.json').read_bytes())['entries']
+        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_text())['rows']
+        entries = json.loads((ROOT / 'docs/rdd-evidence/compliance-duties-ledger.json').read_text())['entries']
         indexed = {(r['repository'], r['id']): r for r in catalog}
         self.assertEqual(len(entries), 350)
         for key, entry in entries.items():

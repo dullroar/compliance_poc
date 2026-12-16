@@ -1,6 +1,6 @@
 ---
 id: 11-reconcile
-status: pending
+status: done
 depends_on: [10a-dated-readers, 10f-hvcre-policy, 10g-llim-exceptions, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
@@ -38,9 +38,9 @@ touches:
 lane: none
 gate: python3 scripts/check_rdd_coverage.py --strict && python3 scripts/project_rdd.py --check && python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --matrix --check && python3 -m builders.build verify-prompts && PYTHONPATH=tests python3 -m unittest -v test_rdd_join
 requirements: [R2]
-claimed_by: ""
+claimed_by: Terra workers and plan lead
 claimed_at: ""
-evidence: ""
+evidence: "Exact offline gate passed on 1177fc09. Strict coverage has zero in-scope holds. Six join tests and 246 coverage/duty tests passed."
 ---
 
 # Join the packs, update trace and validate shared samples
@@ -508,3 +508,20 @@ Owner decision (recorded in Sections 5.7–5.9 of [regulatory-decisions.md](../r
 3. **Reconcile all 1,961 remaining frozen cohorts (`24 policy_cohort + 715 cohort + 1,222 regulatory_cohort`) via batch grouped ledgers:** Do **not** copy historical `.py` files into `docs/rdd-evidence/*.txt` or hand-author per-function ledgers. Generate deterministic grouped ledgers directly from `suite_data/inventory/` (`docs/rdd-evidence/frozen-policy-cohorts-ledger.json`, `docs/rdd-evidence/frozen-review-cohorts-ledger.json`, and `docs/rdd-evidence/frozen-regulatory-cohorts-ledger.json` or per-family splits) preserving exact frozen `candidate_digest` values and honest baseline `2878a0cb` role/continuity-boundary provenance. Verify each ledger with one data-driven integrity + representative-behavior test method in `tests/test_rdd_duty_evidence.py` or `tests/test_rdd_coverage.py`.
 4. **Support active downstream steps in `validate_delta_source_step()`:** Update `validate_delta_source_step()` in `scripts/check_rdd_coverage.py` (and matching coverage test in `tests/test_rdd_coverage.py`) per Section 5.9 so downstream steps `11a-issues`, `12-engine`, and `13-views` can refresh their own file-level `current_delta_cohort` receipts while active (all `depends_on` predecessors `done`, `path` matched by `step.touches`), keeping `15-offline` green.
 5. **Close `11-reconcile`:** Refresh `docs/rdd-evidence/rdd-structural-plumbing.json` if needed, run the exact unchanged header gate (`check_rdd_coverage.py --strict` through `test_rdd_join`) until exit 0, and hand off to `11a-issues`.
+
+### Verified scoped closure · 2026-12-15
+
+The retained step branch contains all 90 commits from `c1e595e8`
+and the owner update `cc7f730b`. The batch ledgers bind 23 existing
+settings, account for 350 Compliance and 340 LOS duties, and resolve
+24 policy, 715 review and 1,222 regulatory cohorts within supported-reader
+scope. The HVCRE guidance reader records the released guidance row
+and uses its implementation cutoff. Its risk-weight selection is dated.
+Missing risk-weight evidence and unavailable guidance each produce a
+hold. The ledgers retain the deferred production boundaries.
+
+The exact header gate passed offline in an isolated network namespace.
+The coverage and duty-evidence modules passed 246 tests, including
+the active-step receipt checks and every new ledger proof. The
+structural receipt still matches the census. Handoff is to
+[11a-issues](11a-issues.md).
