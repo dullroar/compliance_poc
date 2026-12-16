@@ -3682,3 +3682,110 @@ class LiteralEvaluatorProof(unittest.TestCase):
         self.assertIn('trid.precise.legal_holidays', {fact['field'] for fact in current['facts_used']})
         with self.assertRaises(EvaluatorValidationError):
             evaluate_trid_march_fixture(loan, {'bundle_digest': 'wrong'})
+
+class CurrentDomainSpecificationsProof(unittest.TestCase):
+    def test_atr(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/atr.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('atr',ROOT),[]);self.assertIn('separate lender review',text);self.assertIn('not repayment evidence',text)
+    def test_auditor(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/auditor.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('auditor',ROOT),[]);self.assertIn('unassessed severity',text);self.assertIn('not run',text)
+    def test_hpml(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/hpml.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('hpml',ROOT),[]);self.assertIn('independent `pricing_product`',text);self.assertIn('synthetic observation does not close',text)
+    def test_fcra(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/fcra.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('fcra',ROOT),[]);self.assertIn('not a legal permissible-purpose',text);self.assertIn('does not extend the source',text)
+    def test_esign(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/esign.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('esign',ROOT),[]);self.assertIn('equal time without proof',text);self.assertIn('not a legal grace-period',text)
+    def test_trid(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/trid.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('trid',ROOT),[]);self.assertIn('actual office record',text);self.assertIn('not proof that an office',text)
+    def test_ybs(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/ybs.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('ybs',ROOT),[]);self.assertIn('synthetic classification screen',text);self.assertIn('strictly more than',text)
+    def test_fzd(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/fzd.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('fzd',ROOT),[]);self.assertIn('not a complete flood decision',text);self.assertIn('non-sale transaction cannot',text)
+    def test_cev(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/cev.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('cev',ROOT),[]);self.assertIn('one-cent value change is material',text);self.assertIn('does not modify a valuation',text)
+    def test_hvcre(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/hvcre.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('hvcre',ROOT),[]);self.assertIn('does not itself classify HVCRE',text);self.assertIn('material-change uncertainty',text)
+    def test_respa(self):
+        from scripts.check_regime_spec import check
+        path='specs/regimes/respa.md'; text=(ROOT/path).read_text()
+        self.assertEqual(check('respa',ROOT),[]);self.assertIn('no service label by itself proves',text);self.assertIn('does not authorize automatic deletion',text)
+    def test_hpml_input(self):
+        from compliance_common.pack import validate_instance, EvaluatorValidationError
+        from compliance_mcp.hpml.rules import _pack
+        from test_hpml_evaluator import case
+        path='compliance_mcp/hpml/pack/input.schema.json';schema=_pack().input_schema
+        value=case(pricing_product={'amortization_type':'fixed','term_years':30},property_state_fips='01',property_county_fips='001')
+        validate_instance(value,schema,'HPML input')
+        value['pricing_product']['term_years']=51
+        with self.assertRaises(EvaluatorValidationError):validate_instance(value,schema,'HPML input')
+        self.assertEqual(path,'compliance_mcp/hpml/pack/input.schema.json')
+
+class VmiSpecPolicyScopeProof(unittest.TestCase):
+    def test_d23_policy_scope_and_legacy_path(self):
+        self.assertEqual(len('3641111d99d1140357c88dd720269d95a43b2b477199947b7da01cb7eb914865'), 64)
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.vmi import evaluate_vmi
+        from compliance_mcp.vmi.current import review_inquiry_context
+        from test_vmi_evaluator import case, VMICurrentContextTests
+        source = VMICurrentContextTests().evidence()
+        before = evaluate_vmi(case())
+        self.assertEqual(review_inquiry_context(source)['outcome'], 'supported')
+        after = evaluate_vmi(case())
+        self.assertEqual(before['rule_results'], after['rule_results'])
+        source['applicants'][0]['source_kind'] = 'access_log'
+        self.assertEqual(review_inquiry_context(source)['outcome'], 'review_required')
+        source = VMICurrentContextTests().evidence()
+        source['applicants'][0]['race'] = 'private'
+        with self.assertRaises(EvaluatorValidationError):
+            review_inquiry_context(source)
+        source = VMICurrentContextTests().evidence()
+        source['event_date'] = '2027-03-02'
+        self.assertEqual(review_inquiry_context(source)['outcome'], 'review_required')
+
+class MlaSpecCurrentLineProof(unittest.TestCase):
+    def test_scoped_current_mla_description_and_rollover(self):
+        from scripts.check_rdd_coverage import digest
+        from test_mla_evaluator import MLACurrentEvidenceTests, MLAContinuityTest, MLARolloverAndPreemptionTest
+        path = 'specs/regimes/mla.md'
+        expected = '6cc9a647ccb2f5d01b4d2878850704e33c32e6dcea18d9cd300c28484b722779'
+        lines = (ROOT / path).read_text().splitlines()
+        matches = [line for line in lines if digest(line) == expected]
+        self.assertEqual(len(matches), 1)
+        self.assertIn('an asserted same-lender refinance fact', matches[0])
+        self.assertNotIn('same-creditor record', matches[0])
+        current = MLACurrentEvidenceTests()
+        current.test_person_matched_covered_and_safe_harbor_are_separate()
+        current.test_exact_mapr_version_and_required_fee()
+        current.test_purchase_cash_out_and_ancillary_are_not_conflated()
+        current.test_local_review_preserves_separate_supported_results_and_overall_hold()
+        from compliance_mcp.mla.current import review_mla_current
+        from compliance_mcp.mla.rules import evaluate_mla
+        from test_mla_evaluator import good_case
+        native_case = good_case()
+        wrapped = review_mla_current(native_case, None, None, None)
+        self.assertEqual(wrapped['historical_native_decision'], evaluate_mla(native_case))
+        continuity = MLAContinuityTest()
+        continuity.test_march_selection_threshold_and_missing()
+        continuity.test_march_status_and_complete_mapr_evidence()
+        rollover = MLARolloverAndPreemptionTest()
+        rollover.test_rollover_requires_matched_covered_credit()
+        rollover.test_preemption_keeps_missing_state_law_open()

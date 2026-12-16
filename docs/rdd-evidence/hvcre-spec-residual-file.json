@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/hvcre.md",
+  "multiset_sha256": "10a507ef9cba210b284556501cd3b38ade8f951bf71c3cec5e22a2a9281ebe8a",
+  "source_step": "06a-valuation-flood",
+  "identities": 3,
+  "occurrences": 3,
+  "role": "Dated LTV category and independent transition and lender-adoption review.",
+  "basis": "Reviewed all exact residual contexts for Dated LTV category and independent transition and lender-adoption review. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+}

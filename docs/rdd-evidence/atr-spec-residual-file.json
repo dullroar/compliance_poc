@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/atr.md",
+  "multiset_sha256": "3fc4c3c5a7699dc743bac2cdde093366bc1bff551848be5d02fdad4e4670c636",
+  "source_step": "07a-atr-trid",
+  "identities": 13,
+  "occurrences": 13,
+  "role": "D17 lender reconciliation, independent capacity and documented portfolio/QM limits.",
+  "basis": "Reviewed all exact residual contexts for D17 lender reconciliation, independent capacity and documented portfolio/QM limits. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+}

@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/cev.md",
+  "multiset_sha256": "e32ca49ca5de450f18ad1106e5bcc24fe6e6288cc0ceab6054b579a27e68b4fb",
+  "source_step": "06a-valuation-flood",
+  "identities": 3,
+  "occurrences": 3,
+  "role": "Dated valuation thresholds, successor lineage and review-required limits.",
+  "basis": "Reviewed all exact residual contexts for Dated valuation thresholds, successor lineage and review-required limits. The named specification and corresponding focused native evidence tests exercise representative supported and missing or conflicting inputs. The claim is bounded to described local behavior and pinned sources; it does not establish complete current legal coverage."
+}
