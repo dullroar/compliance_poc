@@ -96,8 +96,10 @@ class DocumentTests(unittest.TestCase):
 
     def test_the_readme_and_the_documents_index_point_to_the_guide(self):
         readme = text("README.md")
+        self.assertIn("GETTING_STARTED.md", readme)
+        guide = text("GETTING_STARTED.md")
         for needed in ("--engine langgraph", "requirements-langgraph.txt", "docs/langgraph-engine.md"):
-            self.assertIn(needed, readme)
+            self.assertIn(needed, guide)
         self.assertIn("(./langgraph-engine.md)", text("docs/README.md"))
 
     def test_the_design_premise_is_recorded_and_indexed(self):
