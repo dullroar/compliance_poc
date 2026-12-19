@@ -1,0 +1,13 @@
+# Dependabot opens one pull request each month for each group below.
+# Security fixes do not wait for this schedule. They are a setting of the repository.
+# Python packages are not listed. Dependabot cannot read requirements files that name a .lock constraint file.
+# Update the requirements and their .lock files together, by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

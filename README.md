@@ -1,52 +1,39 @@
-# Compliance Agent Orchestrator
+# Regulation-Driven Compliance Reviewer (Independent Second-Line Proof)
+
+An independent, regulation-driven compliance review system covering **18 federal lending regulatory domains** plus a **Cross-Domain Policy Audit** for a fictional Farm Credit System direct lender (**Demonstration Farm Credit, ACA**).
+
+Every compliance decision is made by **deterministic rules traced directly to pinned regulatory text**—never by AI guesswork. Where AI is used, it plays a strictly bounded supporting role: summarizing verified rule findings into plain language inside automated guardrails that reject invented numbers, dates, or uncited rules.
 
 Can a reviewer explain which evidence supports a rule outcome for this particular loan? The loan origination system records the loan and its operational decision. This independent reviewer evaluates available cases and keeps unsupported and missing checks visible. A loan officer receives actions. An examiner receives findings and provenance. The institution retains responsibility for loan decisions and compliance sign-off.
 
-A2A fan-out orchestrator for Farm Credit ACA compliance agents: 18 deterministic-evaluator domain agents, a cross-regime
-auditor, and an optional narrative report agent.
-Supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each agent is backed by a
-system prompt in `prompts/<key>.md`. Each regime has a specification with quotes from the pinned regulation text in
-[`specs/regimes/`](specs/regimes/README.md). Versions live inside the prompt header, not in filenames; git carries history.
+**Nothing here is legal advice.** All data is fictional. A verification script confirms that each cited quote exists verbatim in its pinned regulatory text; nothing proves that a rule reads the regulation correctly. No lawyer reviewed these specifications. The [issue ledger](docs/rdd-issues.md) records the remaining legal questions for counsel review.
 
-**Testing uses Claude only for now (owner decision of 2026-12-11).** A live check uses the Anthropic API, inside the spending
-rules of `AGENTS.md`. The local Ollama code stays, and so do its offline tests. Each live test of a local model is skipped, also
-when its `RUN_LIVE_*` variable is set. To put local models back, set `LOCAL_MODELS_IN_TESTING = True` in
-`tests/live_parity_common.py`, when the owner says so. See `memory/claude-only-testing.md`.
-The plans are model-neutral (owner decision of 2026-12-12): a plan agent step names no agent. Claude starts it, and
-`plans/archive/regaudit/tools/series.py` hands the plan to Codex when Claude reaches a usage limit. Live checks still use Claude only.
+## Why we are here
 
-The source checks verify quotations against pinned text. Tests exercise the supported cases and their evidence boundaries. The issue ledger records remaining legal questions for counsel review.
+Most compliance reviews happen too late—when an examiner pulls loan files after go-live and issues Matters Requiring Attention (MRAs). Regulation-Driven Development (RDD) treats those exact regulatory obligations and MRA failure patterns as executable **requirements** *before* a project starts.
 
-Read next:
+This four-repository suite grew out of two LinkedIn articles and an initial 225-item requirements inventory:
 
-- [Compliance review directory](docs/rdd-directory.md): all 18 domain reviews and their authority links.
-- [Getting started](GETTING_STARTED.md): setup, offline checks and usage.
+- **Article 1:** [Why I Have Learned to Love "The Regs"](https://www.linkedin.com/pulse/why-i-have-learned-love-regs-jim-lehmer-t6qhc/) — *"Don't say 'Regulations' anymore. Say 'Requirements.'"*
+- **Article 2:** [Getting Specs From "The Regs"](https://www.linkedin.com/pulse/getting-specs-from-regs-jim-lehmer-lenjc/) — Deriving 225 initial LOS requirements across 15 business capabilities before kickoff.
+- **Origin Gist:** [Initial 225-Item Regulatory Requirements Inventory](https://gist.github.com/dullroar/52eb08c42e9eead4e39e08e4fe37d2dd)
 
-- [docs/regimes.md](docs/regimes.md): what a regime is and how to add one.
-- [docs/traceability.md](docs/traceability.md): each requirement with its citations and tested outcomes (generated).
-- [docs/kickoff.md](docs/kickoff.md): the material and the open questions for a project team and a vendor.
-- [docs/suite.md](docs/suite.md): this repository and the loan origination proof of concept.
-- [docs/audit-2026-12.md](docs/audit-2026-12.md): the audit of each regime against its regulation, December 2026, for an examiner.
-- [docs/design/](docs/design/README.md): architectural decisions and constraints.
+## The four-repository RDD suite
 
-The regimes are `atr`, `brr`, `cev`, `ecoa`, `elig`, `esign`, `fcra`, `fzd`, `hmda`, `hpml`, `hvcre`, `llim`, `mla`,
-`respa`, `terr`, `trid`, `vmi` and `ybs`, plus the cross-regime `auditor`. Two checkers keep them honest:
+| Repository | Role in the Suite | Start Here If You Want To… |
+| --- | --- | --- |
+| **[reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc)** *(Primary Showcase)* | Working Loan Origination System built from regulatory requirements | See RDD working end-to-end across 11 lending roles, screens, hard-stop controls, and audit trails |
+| **[rdd-playbook](https://github.com/dullroar/rdd-playbook)** | The methodology, templates, and lessons learned | Understand the business case, build order, result vocabulary, and how to run RDD on a real program |
+| **[rdd-foundation](https://github.com/dullroar/rdd-foundation)** | Shared library of pinned regulatory texts and lender policy decisions | See how law, official interpretations, and institution policy stay separated and dated |
+| **[compliance_poc](https://github.com/dullroar/compliance_poc)** *(You are here — Supporting Proof)* | Independent compliance reviewer across 18 regulatory domains | See how deterministic rules, adversarial audits, and two-audience reports catch silent compliance gaps |
 
-```bash
-python3 scripts/check_regime_spec.py --all   # each quote is in its pinned source
-python3 scripts/trace_spec.py --all          # evaluator, tests, templates and specification agree
-```
+## What this proof demonstrates
 
-## Related repository
-
-This repository is one of a pair of demonstrations of regulation-driven development for a Farm Credit lender.
-
-- [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) is a loan origination system that is built from a specification that comes from the regulations. It decides at origination.
-- This repository reviews a loan file. Deterministic evaluators decide each compliance regime, and agents explain the results.
-
-[docs/suite.md](docs/suite.md) lists each regime with its IDs in the loan origination specification, and says what neither repository holds.
-
----
+- **Deterministic compliance across 18 regulatory domains + cross-domain audit:** Evaluates loan files against **390 traced requirements** (343 quotes verified verbatim against pinned statutes and CFR text, 9 institution policy rules, and 38 demonstration assumptions), plus a **Cross-Domain Policy Audit** that flags cross-file contradictions (such as mismatched HMDA and HPML rate spreads) and missing domain reviews.
+- **"Code decides; AI only explains":** Each domain's evaluator runs deterministically—the same loan facts always yield the same decision ID and outcome. AI is restricted to writing short, guard-checked summaries (at most 80 words per domain; 150 words overall) and falls back to code-written prose if any check fails.
+- **Two audiences from one verified record:** Produces both a plain-language **Loan Officer Action Sheet** (*Get / Do / With others*—never asking a borrower to fix an internal bank error) and concise **Examiner Findings** (one line per finding citing exact CFR/U.S.C. paragraphs). See [sample_loan_narrative.md](sample_loan_narrative.md) for a live generated example.
+- **Proof that "all tests green" is not enough:** In December 2026, after every quote check and traceability check passed across all 18 domains, an independent read-the-law-first audit probed the evaluators—and **zero domains passed clean**. It surfaced **65 wrong answers, 65 omitted duties, and 146 wording/citation faults**, each converted into a permanent regression test ([December 2026 audit report](docs/audit-2026-12.md)).
+- **Day-1 project kickoff agenda:** Captures **150 open questions** (down from 223 after audit), pre-sorted by decision owner (**Institution**, **Counsel**, or **Vendor**), so a real project starts with decisions instead of paying for months of vendor discovery ([kickoff package](docs/kickoff.md)).
 
 ## Paired review example
 
@@ -54,7 +41,18 @@ A recorded booked March fixture carries a December APOR observation forward as a
 
 The [Foundation release](https://github.com/dullroar/rdd-foundation) supplies the shared directory and settings. The LOS [executive overview](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-overview.md) and [editable briefing](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx) are present in a local LOS integration revision. These cross-repository publication links are pending until the LOS branch is released. [Setup and offline smoke](GETTING_STARTED.md) contains the operational commands.
 
-The optional `--engine langgraph` uses `requirements-langgraph.txt`; see [the optional engine guide](docs/langgraph-engine.md). It is not required for the offline review smoke.
+## Scope: 18 regulatory domains + cross-domain audit
+
+Covers origination compliance across Farm Credit–specific rules (**ELIG, TERR, LLIM, BRR, CEV, YBS, HVCRE**) and federal lending rules (**TRID, ATR/QM, HPML, ECOA, VMI, HMDA, FCRA, E-SIGN, RESPA, FZD, MLA**), plus the **Cross-Domain Policy Audit** (`auditor`). Funds pricing, loan servicing, and general ledger accounting are out of scope. See the [Shared 18-Domain Directory](https://github.com/dullroar/rdd-foundation/blob/main/docs/coverage.md) for primary federal authorities, the [compliance review directory](docs/rdd-directory.md) for what each review checks, and [specs/regimes/](specs/regimes/README.md) for each domain specification.
+
+## Where to go next
+
+| If you are… | Read this next |
+| --- | --- |
+| **An executive or sponsor** | Start with the primary showcase in [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) and the [RDD White Paper](https://github.com/dullroar/rdd-playbook/blob/main/playbook/white-paper.md) |
+| **A compliance officer, risk manager, or examiner** | [December 2026 independent audit report](docs/audit-2026-12.md), [sample review report](sample_loan_narrative.md), and [traceability matrix](docs/traceability.md) |
+| **A project sponsor or RFP/vendor lead** | [Kickoff package: 150 pre-sorted open questions](docs/kickoff.md) and [four-repository suite guide](docs/suite.md) |
+| **A developer or technical evaluator** | **[GETTING_STARTED.md](GETTING_STARTED.md)** (installation, Docker offline checks, CLI batch/chat usage, LLM provider setup, builders, benchmarks, and API/JSON contracts), [docs/regimes.md](docs/regimes.md), and [docs/design/](docs/design/README.md) |
 
 ## Directory
 
@@ -139,3 +137,7 @@ The 18 entries below are the sealed directory. CEV and FZD are local suite abbre
 ### AUD
 
 **AUD — Cross-Regime Audit** is an institution policy check of actual results and missing siblings, not a regulation. [Audit policy](https://github.com/dullroar/compliance_poc/blob/2878a0cb6e3abfe352712c4ed22a962b335e15ef/compliance_mcp/auditor/pack/audit-policy.yaml).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

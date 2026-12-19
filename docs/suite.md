@@ -1,17 +1,23 @@
 ---
-gist: "Read me when: you want to know how this repository and the loan origination proof of concept fit together."
+gist: "Read me when: you want to know how all four Regulation-Driven Development repositories fit together."
 ---
 
-# The pair of repositories
+# The four-repository RDD suite
 
-Two demonstrations show how far regulation-driven development can go for a Farm Credit lender. The [Foundation](https://github.com/dullroar/rdd-foundation) release supplies a common directory, source records and dated settings. A matching bundle does not make each native reader complete. The 18-domain [business directory](rdd-directory.md) and the separate auditor are not the LOS legacy dashboard count.
+Four repositories work together to prove Regulation-Driven Development (RDD) for one fictional Farm Credit direct lender (**Demonstration Farm Credit, ACA**), growing out of two LinkedIn articles—[*Why I Have Learned to Love "The Regs"*](https://www.linkedin.com/pulse/why-i-have-learned-love-regs-jim-lehmer-t6qhc/) and [*Getting Specs From "The Regs"*](https://www.linkedin.com/pulse/getting-specs-from-regs-jim-lehmer-lenjc/)—and the [initial 225-item requirements Gist](https://gist.github.com/dullroar/52eb08c42e9eead4e39e08e4fe37d2dd):
+
+- **[reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc)** *(Primary Showcase)*: A working loan origination system built directly from a regulation-derived specification. It decides, enforces hard-stop gates, and records audit lineage at origination.
+- **[rdd-playbook](https://github.com/dullroar/rdd-playbook)**: The methodology, 8-phase build order, standardized 9-state result vocabulary, templates, and lessons learned.
+- **[rdd-foundation](https://github.com/dullroar/rdd-foundation)**: The shared dated library of pinned federal authorities, canonical 18-domain directory, and fictional lender policy decisions (D01–D25) consumed by both systems.
+- **[compliance_poc](https://github.com/dullroar/compliance_poc)** *(This repository — Independent Reviewer)*: Independently reviews a loan file against 18 regulatory domains and a cross-domain policy audit. Deterministic evaluators decide each rule, and bounded AI narrators explain the verified results.
+
+Together, they prove that regulations can drive a working origination system *and* an independent second-line reviewer—while giving a project team kickoff-ready specifications, executable tests, and pre-sorted open questions before vendor discovery begins.
+
+## Evidence limits
+
+The [Foundation](https://github.com/dullroar/rdd-foundation) release supplies a common directory, source records and dated settings. A matching bundle does not make each native reader complete. The 18-domain [business directory](rdd-directory.md) and the separate auditor are not the LOS legacy dashboard count.
 
 The booked March witness uses a fictional loan and an explicitly projected APOR. It proves a scoped comparison, not the full suite. The separate HPML/YBS witness uses a different synthetic loan. See [assumptions](rdd-demo-assumptions.md) and the [issue inventory](rdd-issues.md) before using either result. The [lender decisions](../plans/archive/rdd-review/reference/lender-decisions.md) and [regulatory decisions](../plans/archive/rdd-review/reference/regulatory-decisions.md) record the policy choices and source windows. The installed Foundation contract is 1.1; matching it does not remove recorded holds. The table below is a dated audit of IDs recorded in older specifications; it is not a current completeness claim.
-
-- [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) is a loan origination system. It decides at origination from a regulation-driven specification.
-- This repository reviews a loan file. Deterministic evaluators decide each regime, agents explain the results, and each finding names its regulation text.
-
-The product of both is not a working system. It is specifications and test suites that a lender can bring to the start of a project.
 
 ## Regimes and their loan origination IDs
 
