@@ -35,6 +35,7 @@ paths = [
   ".dockerignore",
   "requirements*.txt",
   "requirements*.lock",
+  "scripts/run_tests.py",
   "scripts/test_docker.sh",
 ]
 level = "full"

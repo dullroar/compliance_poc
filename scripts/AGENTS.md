@@ -75,6 +75,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: collecting exact LOS acceptance markers during a pinned pytest run.
 * [rdd_candidate_context.py](./rdd_candidate_context.py)
   Run me when: reviewing exact Python candidate identities and their source contexts.
+* [run_tests.py](./run_tests.py)
+  Run me when: you need the full offline suite and do not want to wait for a serial run. The Docker gate uses me.
 * [scan_context_secrets.py](./scan_context_secrets.py)
   Run me when: you run the context secret scan with the old command name.
 * [scan_secrets.py](./scan_secrets.py)

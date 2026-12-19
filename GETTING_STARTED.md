@@ -209,7 +209,7 @@ Run from a Git checkout on Linux or WSL with Bash, GNU tar, and access to a Dock
 bash scripts/test_docker.sh
 ```
 
-The script builds from the current worktree contents of files in the Git index, including staged new files. It works in a linked Git worktree. It runs the context checks and the offline Python suite, including MCP stdio, as a normal container user. It uses synthetic fixtures, a temporary output directory and an isolated network. The gate needs no API credentials, Ollama, GPU or FUSE device.
+The script builds from the current worktree contents of files in the Git index, including staged new files. It works in a linked Git worktree. It runs the context checks and the offline Python suite, including MCP stdio, as a normal container user. [`scripts/run_tests.py`](scripts/run_tests.py) runs the test files in parallel, one process for each file, and prints one combined report. It uses synthetic fixtures, a temporary output directory and an isolated network. The gate needs no API credentials, Ollama, GPU or FUSE device.
 
 To build a standalone image from a clean checkout, run:
 
@@ -315,6 +315,10 @@ The default suite runs deterministic fixtures, schema/source-manifest checks, an
 Run the offline test suite with:
 
 ```bash
+# Parallel, one process for each test file
+python3 scripts/run_tests.py
+
+# Serial
 python3 -m unittest discover -s tests -v
 
 # Requires a running local Ollama with gemma4:26b; runs the YBS prompt twice.

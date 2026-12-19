@@ -1,0 +1,10 @@
+# Give each checkout the committed bytes. Many files here are pinned by a SHA-256 digest of their bytes:
+# the release bundle, the rule packs, the specifications and some code. A CRLF conversion breaks the digest.
+* text=auto eol=lf
+
+# Never convert evidence, in either direction. Its digest covers the bytes as the publisher sent them.
+/suite.lock.json -text
+/suite_data/** -text
+/compliance_mcp/*/pack/sources/** -text
+/compliance_mcp/*/sources/** -text
+*.blob -text

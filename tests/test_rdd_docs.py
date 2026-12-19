@@ -71,6 +71,13 @@ class ReleasedReaderCheck(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'executive artifact'):
             check_release_artifacts(self.root)
 
+    def test_published_links_are_not_called_pending(self):
+        from scripts.check_rdd_docs import check_release_artifacts
+        path = self.root / 'README.md'
+        path.write_text(path.read_text(encoding='utf-8') + '\nThese publication links are pending.\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'not pending'):
+            check_release_artifacts(self.root)
+
     def test_changed_directory_rejected(self):
         from scripts.check_rdd_docs import check_release_artifacts
         path = self.root / 'suite_data/contracts/directory.json'
