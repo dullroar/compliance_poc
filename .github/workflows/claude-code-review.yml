@@ -12,6 +12,8 @@ on:
 
 jobs:
   claude-review:
+    # A Dependabot pull request cannot read the secret that this job needs.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     # Optional: Filter by PR author
     # if: |
     #   github.event.pull_request.user.login == 'external-contributor' ||
