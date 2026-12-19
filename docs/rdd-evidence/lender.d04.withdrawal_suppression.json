@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone screen selects the receipt-dated policy and reports an exception for attested scoped electronic sends from receipt until fresh consent. Complete send history is attested; actual suppression and delivery are not independently verified.",
+  "setting": "lender.d04.withdrawal_suppression",
+  "reader": "compliance_mcp/esign/current_transition.py:module",
+  "readers": [
+    "compliance_mcp/esign/current_transition.py:module"
+  ],
+  "source_revision": "a8215d0f420e8ef30edc5364ff5ebf889224118c"
+}

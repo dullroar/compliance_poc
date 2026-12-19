@@ -1,0 +1,10 @@
+{
+  "basis": "The lazy diagnostic catalog requires the verified bundle identity to match the request; mismatch withholds diagnostic siblings.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "478aa004179ed865110545551322e58d9f17ebb2a0c30e76241c83426c75b93d",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The lazy diagnostic catalog requires the verified bundle identity to match the request; mismatch withholds diagnostic siblings."
+}

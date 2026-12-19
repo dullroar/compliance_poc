@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/auditor/rules.py",
+  "multiset_sha256": "7cd6ccb907456d98e6d32e04f94e431b25209a4cefde5c796be113d0d62aa66f",
+  "source_step": "10-auditor",
+  "identities": 70,
+  "occurrences": 87,
+  "role": "Historical and evidence-scoped native auditor comparison, hold and result roles.",
+  "basis": "Reviewed residual identities across historical shared comparisons, field names and severity labels, rate-spread rounding guard, evidence identity grouping, scoped check exclusions and not-run reasons, released directory and policy selection, and isolated result assembly. Native historical and scoped auditor suites exercise matching and conflicting facts, all identity dimensions, missing or ambiguous scope and protected field-specific APOR behavior. This receipt does not alter evaluator or pack and does not establish current rounding policy, complete legal coverage or independent evidence authenticity."
+}

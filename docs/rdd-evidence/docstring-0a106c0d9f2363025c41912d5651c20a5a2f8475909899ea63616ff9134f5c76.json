@@ -1,0 +1,9 @@
+{
+  "basis": "Exact Python literal occurs only as a module, class or function docstring; it is descriptive text, not a policy value or executable comparison.",
+  "path": "compliance_mcp/hpml/current.py",
+  "kind": "python_literal",
+  "candidate_digest": "0a106c0d9f2363025c41912d5651c20a5a2f8475909899ea63616ff9134f5c76",
+  "count": 1,
+  "source": "compliance_mcp/hpml/current.py:docstring",
+  "role": "Exact Python literal occurs only as a module, class or function docstring; it is descriptive text, not a policy value or executable comparison."
+}

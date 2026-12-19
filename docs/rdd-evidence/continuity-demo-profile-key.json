@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/rdd_continuity.py",
+  "kind": "python_comparison",
+  "candidate_digest": "39676039dc960a969f0208e85e9ed8a448863af289e2d2ff53a3559035eb495d",
+  "count": 1,
+  "source": "compliance_common/rdd_continuity.py",
+  "role": "Select only the reserved synthetic HMDA profile key.",
+  "basis": "A canonical valid profile is returned under its reserved key, while the same entry under an unrelated key is not returned."
+}

@@ -1,0 +1,22 @@
+{
+  "basis": "LOS renders ordered coded reasons in N-01. Compliance assesses whether recorded reasons are specific; it does not generate or rank the LOS notice. Different scope does not prove equivalent notice behavior.",
+  "execution_context": "Offline clean pinned LOS checkout; pytest with no cache provider.",
+  "failed": 0,
+  "files_sha256": {
+    "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+    "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+    "src/los/notices/render.py": "4c6aa629b5a2c417e484dcf3f4f5ff36436e2c44af0866ff72af9a9aefacfd85",
+    "src/los/notices/templates/N-01.txt.j2": "c707f1ac302ebb234f2e823ca86da8b81d816393f5d326bc47732edeb321378d",
+    "tests/notices/test_n01_n03.py": "a96e89f7d5a9e59cdee5f1a8a230735d2e5de383d34ffb8d936846fed2e8ef3d"
+  },
+  "id": "N-R1",
+  "log_sha256": "570d6eca2cee31278223b2b6adcac2ab615ae9199c8a0c16418279c36414f36e",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "los_tests": [
+    "tests/notices/test_n01_n03.py::test_n01_reasons_print_in_rank_order",
+    "tests/notices/test_n01_n03.py::test_n01_reasons_are_codes_only_and_free_text_is_not_read"
+  ],
+  "passed": 2,
+  "repository": "los",
+  "status": "different_scope"
+}

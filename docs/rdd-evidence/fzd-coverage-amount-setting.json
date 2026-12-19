@@ -1,0 +1,16 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "fzd.coverage_minimum": {
+      "setting": "fzd.coverage_minimum",
+      "reader": "compliance_mcp/fzd/current.py:review_single_building_coverage",
+      "readers": [
+        "compliance_mcp/fzd/current.py:review_fzd_current",
+        "compliance_mcp/fzd/current.py:review_single_building_coverage"
+      ],
+      "basis": "The 11 amendment checks the selected amount and condition for an attested matched single-building comparison, using the dated NFIP table as an upper guard. Other property, contents, legal coverage and premium remain held or unevaluated.",
+      "duplicate_reader_reason": "The existing wrapper selects the source to gate native applicability; the independent bounded review uses the selected definition for single-building amounts."
+    }
+  }
+}

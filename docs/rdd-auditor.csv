@@ -1,0 +1,16 @@
+seed,evidence,residual
+AUDITOR-001,AuditorAuthorityTests.test_a_narrative_that_cites_a_paragraph_the_record_lacks,Examiner template paragraphs remain deferred
+AUDITOR-002,ReviewAuditorTests.test_old_standalone_and_different_meaning,Date identity only in review path; counsel and other comparisons remain open
+AUDITOR-003,AuditorCoverageFactTests.test_the_dwelling_comparisons_have_their_own_rule_ids,Owner confirmation remains open
+AUDITOR-004,AuditorAuthorityTests.test_an_authority_id_that_the_pack_table_does_not_have,Owner confirmation remains open
+AUDITOR-005,adapter.NARRATE_CASE and AuditorAuthorityTests.test_records_inside_their_authorities_are_satisfied,Shared builder prompt is outside scope; review builder output
+AUDITOR-006,AuditorRecordFactTests.test_a_bad_or_absent_review_date_gives_no_evaluation_date,Historical conclusion remains; current unresolved status needs full integration proof
+AUDITOR-007,AuditorSharedFactTests.test_each_decision_date_field_is_compared,Current explicit identity handling needs CEV and ELIG tests; counsel remains
+AUDITOR-008,AuditorFarmerStatusTests.test_hvcre_facts_that_differ,Multiple borrower identity remains unresolved; counsel remains
+AUDITOR-009,AuditorFarmerStatusTests.test_ybs_facts_that_differ,Subject identity and guidance interpretation remain unresolved
+AUDITOR-010,AuditorRegZCoverageTests.test_an_exempt_mla_fact_against_a_covered_trid_result_is_not_satisfied,Partial exemptions and identity remain unresolved; counsel remains
+AUDITOR-011,AuditorEsignTridTests.test_a_consent_withdrawn_before_the_electronic_delivery_is_not_satisfied,Per-person and document identity and same-day order remain unresolved
+AUDITOR-012,AuditorMaritalTests.test_a_community_property_fact_that_differs_is_not_satisfied,Lawful inquiry context and protected subject identity remain unresolved
+AUDITOR-013,AuditorEscrowTests.test_no_respa_escrow_and_an_escrow_elsewhere_is_not_satisfied,Event identity and current lender class policy remain unresolved
+AUDITOR-014,specs/regimes/issues/auditor.md question 14,All six historical exclusions require review against current native fields
+AUDITOR-015,AuditorEsignTridTests.test_a_fact_that_is_not_recorded_gives_no_result,Unknown withdrawal remains unknown; D04 per-person delivery scope remains unresolved

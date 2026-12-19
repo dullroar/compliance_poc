@@ -1,0 +1,8 @@
+{
+  "setting": "respa.lender.annual_volume",
+  "reader": "compliance_mcp/respa/current.py:evaluate_respa_continuity",
+  "readers": [
+    "compliance_mcp/respa/current.py:evaluate_respa_continuity"
+  ],
+  "basis": "Dated RESPA coverage uses the volume threshold; equality, change and absent evidence are tested."
+}

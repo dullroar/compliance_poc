@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/atr/portfolio_term_snapshot.py",
+  "multiset_sha256": "b268cecf64a5eb2c1bf7aeb676d61d2cabacc948b0b7fff7ea5f2a06a0b1b67f",
+  "source_step": "07a-atr-trid",
+  "identities": 65,
+  "occurrences": 90,
+  "role": "One dated released portfolio-QM term snapshot source and bounded term comparison.",
+  "basis": "Reviewed all residual roles: verified registry/projection identity and metadata, exact one-day snapshot, whole-month positive input, unique dated row and numeric value guards, comparison and explicit limits. Actual 1.1 release and focused tests cover boundary values, out-of-window, unsupported input, source and operator drift and changed/missing/duplicate rows. This is not a QM determination, creditor eligibility or evaluation of other conditions; the snapshot does not establish another date."
+}

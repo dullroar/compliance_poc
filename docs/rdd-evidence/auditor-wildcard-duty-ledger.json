@@ -1,0 +1,38 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:AUD-PRICING-*": {
+      "repository": "compliance",
+      "id": "AUD-PRICING-*",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native standalone auditor tests exercise each concrete rule and supported shared field for agreement and conflict; joined review retains independent evidence and not-run limits. This is not a paired LOS duty.",
+      "proof_test": "test_auditor_wildcard_duty_ledger"
+    },
+    "compliance:AUD-DATES-*": {
+      "repository": "compliance",
+      "id": "AUD-DATES-*",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native standalone auditor tests exercise each concrete rule and supported shared field for agreement and conflict; joined review retains independent evidence and not-run limits. This is not a paired LOS duty.",
+      "proof_test": "test_auditor_wildcard_duty_ledger"
+    },
+    "compliance:AUD-DWELLING-*": {
+      "repository": "compliance",
+      "id": "AUD-DWELLING-*",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native standalone auditor tests exercise each concrete rule and supported shared field for agreement and conflict; joined review retains independent evidence and not-run limits. This is not a paired LOS duty.",
+      "proof_test": "test_auditor_wildcard_duty_ledger"
+    },
+    "compliance:AUD-COVERAGE-FLAGS-*": {
+      "repository": "compliance",
+      "id": "AUD-COVERAGE-FLAGS-*",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native standalone auditor tests exercise each concrete rule and supported shared field for agreement and conflict; joined review retains independent evidence and not-run limits. This is not a paired LOS duty.",
+      "proof_test": "test_auditor_wildcard_duty_ledger"
+    }
+  }
+}

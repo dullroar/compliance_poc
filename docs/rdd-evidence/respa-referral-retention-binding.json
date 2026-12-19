@@ -1,0 +1,10 @@
+{
+  "setting": "respa.referral_records.retention",
+  "reader": "compliance_mcp/respa/current.py:evaluate_respa_continuity",
+  "readers": [
+    "compliance_mcp/respa/current.py:_bound",
+    "compliance_mcp/respa/current.py:evaluate_respa_continuity"
+  ],
+  "duplicate_reader_reason": "_bound checks dated source availability for referral activity and does not evaluate retention; evaluate_respa_continuity passes the selected scalar to the native documented retention rule.",
+  "basis": "Authenticated dated scalar drives native recorded-document retention comparison, with equality, changed value and missing source tested. Referral activity uses the setting only to establish source availability; this does not establish document inventory or actual retention."
+}

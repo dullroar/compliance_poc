@@ -1,0 +1,9 @@
+{
+  "basis": "The typed YBS reader returns no decision before adoption. The dispatcher reports missing proof with this reason. The same typed case evaluates on the adoption date. A request without the typed supplement is held for a different reason.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "707a6e3bca07f72ff474fa83975056a4133995e9cba72c25b41af58e9399ba5f",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Public reason for a typed YBS case held before policy adoption."
+}

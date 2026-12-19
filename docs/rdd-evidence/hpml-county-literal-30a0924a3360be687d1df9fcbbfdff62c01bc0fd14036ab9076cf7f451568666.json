@@ -1,0 +1,9 @@
+{
+  "basis": "The FIPS field receipts use the none unit.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "30a0924a3360be687d1df9fcbbfdff62c01bc0fd14036ab9076cf7f451568666",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

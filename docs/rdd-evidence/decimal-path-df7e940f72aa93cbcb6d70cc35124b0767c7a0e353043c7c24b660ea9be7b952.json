@@ -1,0 +1,10 @@
+{
+  "basis": "This literal participates in JSON-pointer construction in both decimal-path guards; tests distinguish allowed top-level fields from escaped, nested and missing paths.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "df7e940f72aa93cbcb6d70cc35124b0767c7a0e353043c7c24b660ea9be7b952",
+  "count": 6,
+  "source": "compliance_common/review.py:_unproved_decimal/_has_decimal",
+  "source_revision": "1b474901d24e2b1161f1d1dba1698836ed188916",
+  "role": "This literal participates in JSON-pointer construction in both decimal-path guards; tests distinguish allowed top-level fields from escaped, nested and missing paths."
+}

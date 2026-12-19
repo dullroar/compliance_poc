@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ecoa/prompt_policy.py",
+  "multiset_sha256": "f6cc30383f795354760e1f197c4f8832eae3246e59db00793377ac64e5fcdc9c",
+  "source_step": "08a-regulation-b",
+  "identities": 87,
+  "occurrences": 137,
+  "role": "ECOA D01 dated institution-policy selection and recorded event calculation.",
+  "basis": "Reviewed verified release projection and source binding, event dates and ordering, dated unique setting selection, supported values and target or escalation results. Focused native tests exercise actual released settings, changed values, missing and ambiguous rows, invalid metadata and projection mismatch. This is an institution-policy screen of supplied events, not a legal clock or evidence of communication."
+}

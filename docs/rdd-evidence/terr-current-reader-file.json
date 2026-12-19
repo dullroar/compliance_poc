@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/terr/current.py",
+  "multiset_sha256": "d759a0c8e425d3dc928d8ef04268847edacad54075afab71f89b6f6bd9c0073c",
+  "source_step": "05b-farm-eligibility",
+  "identities": 165,
+  "occurrences": 259,
+  "role": "Territory and peer-policy evidence screen",
+  "basis": "Reviewed verified D05 and dated territory source selection, charter and search scope, chronological peer responses or independent no-peer signoff, policy identity and unavailable evidence holds. Peer search and charter are attested; legal territory and peer discovery are not evaluated."
+}

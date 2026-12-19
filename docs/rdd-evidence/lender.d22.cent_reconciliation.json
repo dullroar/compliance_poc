@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone preissue wrapper checks exact cent allocation against an attested reconciliation, matching cost source version, holder and loan group, strictly before an attested issue. It does not issue, settle or independently verify the underlying records.",
+  "setting": "lender.d22.cent_reconciliation",
+  "reader": "compliance_mcp/stock/current.py:module",
+  "readers": [
+    "compliance_mcp/stock/current.py:module"
+  ],
+  "source_revision": "31d60826eee930d25d2018ddd50c6c225f25428f"
+}

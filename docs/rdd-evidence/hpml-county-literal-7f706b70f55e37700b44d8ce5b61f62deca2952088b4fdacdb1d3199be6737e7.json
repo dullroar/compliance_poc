@@ -1,0 +1,9 @@
+{
+  "basis": "Documentation string only; it does not select a source or decide a legal outcome.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "7f706b70f55e37700b44d8ce5b61f62deca2952088b4fdacdb1d3199be6737e7",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

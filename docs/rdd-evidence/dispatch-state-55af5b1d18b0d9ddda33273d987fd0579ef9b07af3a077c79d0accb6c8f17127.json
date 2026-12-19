@@ -1,0 +1,15 @@
+{
+  "basis": "The dispatcher reads the validated input state and writes an explicit state on each native result or hold; focused tests exercise input holds, evaluated outcomes, missing typed proof, trace, release mismatch and native failures.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "55af5b1d18b0d9ddda33273d987fd0579ef9b07af3a077c79d0accb6c8f17127",
+  "count": 20,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The dispatcher reads the validated input state and writes an explicit state on each native result or hold; focused tests exercise input holds, evaluated outcomes, missing typed proof, trace, release mismatch and native failures.",
+  "supplementary_tests": [
+    "tests/test_review_dispatch.py",
+    "tests/test_ybs_wire.py",
+    "tests/test_review_engine.py"
+  ]
+}

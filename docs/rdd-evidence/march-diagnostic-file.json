@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/march_diagnostic.py",
+  "multiset_sha256": "b7e283b26bf3a93c3d3ce748bac882f6102f1bff9943604abee1019d30656753",
+  "source_step": "15b-march-assumptions",
+  "identities": 88,
+  "occurrences": 122,
+  "role": "Pinned synthetic March numeric diagnostic",
+  "basis": "Reviewed independent release pins, exact synthetic scenario and source row binding, numeric validation, March date boundary and conditional BRR designation, ECOA timing and LLIM amount computations. This is an explicit synthetic opt-in and does not establish real applicability, loan facts or primary 1.1 coverage."
+}

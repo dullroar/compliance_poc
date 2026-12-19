@@ -17,7 +17,7 @@ rules:
   - match: HPML-SPREAD
     kind: G
     basis: regulation
-    cite: 12 CFR 1026.35(a)(1)(i); 12 CFR 1026.35(a)(1)(ii); 12 CFR 1026.35(a)(1)(iii); 12 CFR 1026.35(a)(2); FHFA announces conforming loan limit values for 2026, one-unit limit; FHFA announces conforming loan limit values for 2026, high-cost areas
+    cite: 12 CFR 1026.35(a)(1)(i); 12 CFR 1026.35(a)(1)(ii); 12 CFR 1026.35(a)(1)(iii); 12 CFR 1026.35(a)(2); FHFA announces conforming loan limit values for 2026, one-unit limit; FHFA announces conforming loan limit values for 2026, high-cost areas; FHFA 2027 national limit release
     requirement: A loan is a higher-priced mortgage loan when its APR exceeds the APOR by the threshold for its lien and amount, or more.
     action: Record the APOR, its table date and source, and the loan limit.
     who: loan operations
@@ -31,7 +31,7 @@ rules:
   - match: HPML-APPRAISAL
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(3)(i); 12 CFR 1026.35(c)(2); 12 CFR 1026.35(c)(2)(vii); 12 CFR 1026.35(c)(2)(vii)(C); Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-3; Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4; Supplement I to 12 CFR part 1026, comment 35(c)(2)(iii)-1; 12 CFR 1026.35(c)(2)(viii)(A); 12 CFR 1026.35(c)(2)(viii)(B)
+    cite: 12 CFR 1026.35(c)(3)(i); 12 CFR 1026.35(c)(2); 12 CFR 1026.35(c)(2)(vii); 12 CFR 1026.35(c)(2)(vii)(C); Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-3; 2027 HPML appraisal exemption annual rule; Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4; Supplement I to 12 CFR part 1026, comment 35(c)(2)(iii)-1; 12 CFR 1026.35(c)(2)(viii)(A); 12 CFR 1026.35(c)(2)(viii)(B)
     requirement: A higher-priced mortgage loan needs, before consummation, a written appraisal by a certified or licensed appraiser who visited the interior, unless an exemption applies.
     action: Record the appraisal review, or name the exemption and its criteria.
     who: closing staff
@@ -69,12 +69,30 @@ fields:
     source: institution records
     label: the APOR table date
     why: The APOR table must be the one in effect on the rate-set date.
+  - match: pricing_product
+    rule: HPML-SPREAD
+    route: refer
+    source: loan file
+    label: loan pricing product
+    why: Independent amortization and term evidence must match the APOR product.
+  - match: apor_reference.product
+    rule: HPML-SPREAD
+    route: refer
+    source: institution records
+    label: APOR product
+    why: The documented APOR product must match the loan pricing product.
   - match: applicable_conforming_limit
     rule: HPML-SPREAD
     route: refer
     source: institution records
     label: the conforming loan limit
     why: The loan limit decides which spread threshold applies to this amount.
+  - match: units
+    rule: HPML-SPREAD
+    route: refer
+    source: loan file
+    label: dwelling unit count
+    why: The released county limit depends on the property unit count.
   - match: conforming_limit_source
     rule: HPML-SPREAD
     route: refer
@@ -99,6 +117,12 @@ fields:
     source: closing file
     label: commitment to a non-qualifying acquirer
     why: A commitment to a person that fails the exemption conditions removes the exemption.
+  - match: escrow_exemption_review_date
+    rule: HPML-ESCROW
+    route: refer
+    source: institution records
+    label: independent exemption review
+    why: A selected exemption needs dated independent review by consummation.
   - match: appraisal_requirements_met
     rule: HPML-APPRAISAL
     route: refer

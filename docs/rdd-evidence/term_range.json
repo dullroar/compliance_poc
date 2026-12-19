@@ -1,0 +1,9 @@
+{
+  "basis": "Permit integer loan terms from 1 through 50 years for this bounded fixed-rate bridge; outside values remain unbridged.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "c86e13aeb4dbdafb31e517f7d94e32028664b99ffbe8ee5d6421353b6318a038",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Permit integer loan terms from 1 through 50 years for this bounded fixed-rate bridge; outside values remain unbridged."
+}

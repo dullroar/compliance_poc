@@ -1,0 +1,9 @@
+{
+  "basis": "The county conforming limit is used for the first-lien spread choice.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "0fc4aaddee274ab6f9b7a22da9516f24284f6c3e77c347d0e5528068670b3a3c",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

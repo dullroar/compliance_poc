@@ -1,0 +1,9 @@
+{
+  "basis": "The dispatcher validates the selected request and release, keeps the ordered domain roster, isolates VMI and other native failures, and preserves successful siblings. The existing dispatch guards retain their exact protected assertions. March auditors consume the resulting successes and bounded failures.",
+  "identities": 40,
+  "multiset_sha256": "10a8692f48a43f21906ea75ab69c65177ee69dab26056760774277b5e1b39dc6",
+  "occurrences": 88,
+  "path": "compliance_common/review.py",
+  "role": "Verified domain dispatch and isolated native failures",
+  "source_step": "12-engine"
+}

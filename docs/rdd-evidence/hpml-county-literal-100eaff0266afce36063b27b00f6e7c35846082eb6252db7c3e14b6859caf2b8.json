@@ -1,0 +1,9 @@
+{
+  "basis": "The typed receipt requires the recorded consumer-purpose label.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "100eaff0266afce36063b27b00f6e7c35846082eb6252db7c3e14b6859caf2b8",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

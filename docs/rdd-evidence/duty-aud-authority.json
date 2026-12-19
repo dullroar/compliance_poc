@@ -1,0 +1,11 @@
+{
+  "id": "AUD-AUTHORITY",
+  "repository": "compliance",
+  "status": "one_sided",
+  "basis": "The native Compliance auditor checks authority IDs, source hashes and narrative citations against each domain record and its pack. A real ECOA record passes and a changed source hash fails; the native authority test class covers the other documented branches. The Foundation-pinned LOS audit-cross-regime-evidence issue explicitly says its product has no equivalent authority-ID registry and distinguishes unknown configured rules from unresolved citation strings. This is an architectural distinction for the pinned LOS, not a claim that LOS lacks citation visibility or that legal authority is complete.",
+  "compliance_proof": "tests/test_rdd_duty_aud_authority.py:AuthorityDutyTests.test_native_authority_result_and_changed_source; tests/test_auditor_evaluator.py:AuditorAuthorityTests",
+  "los_proof": "tests/test_rdd_duty_aud_authority.py:AuthorityDutyTests.test_pinned_los_has_no_equivalent_authority_id_registry",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "los_source": "docs/spec/issues/audit-cross-regime-evidence.md",
+  "source_revision": "321d4cff9499cf6b28c38545e047629d692e4881"
+}

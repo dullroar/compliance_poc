@@ -1,0 +1,86 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:189": {
+      "repository": "los",
+      "id": "189",
+      "status": "deferred_boundary",
+      "role": "CECL initial loss measurement: Expected funding of applicable commitments",
+      "basis": "CECL loss measurement is a new regulatory and accounting family outside the approved origination review scope. The LOS catalog marks this obligation unsupported; no duty completion is asserted.",
+      "proof_test": "test_excluded_cecl_loss_measurement",
+      "native_state": "unsupported",
+      "native_reason": "Expected funding of commitments for CECL is not built; a real system needs a funding model.",
+      "next_action": "Build a funding model for applicable commitments.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    },
+    "los:191": {
+      "repository": "los",
+      "id": "191",
+      "status": "deferred_boundary",
+      "role": "CECL initial loss measurement: Individual versus collective evaluation determination",
+      "basis": "CECL loss measurement is a new regulatory and accounting family outside the approved origination review scope. The LOS catalog marks this obligation unsupported; no duty completion is asserted.",
+      "proof_test": "test_excluded_cecl_loss_measurement",
+      "native_state": "unsupported",
+      "native_reason": "The CECL individual versus collective evaluation determination is not built; a real system needs the pooling policy.",
+      "next_action": "Establish and implement the pooling policy for individual versus collective evaluation.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    },
+    "los:192": {
+      "repository": "los",
+      "id": "192",
+      "status": "deferred_boundary",
+      "role": "CECL initial loss measurement: Expected prepayments and contractual-life assumptions",
+      "basis": "CECL loss measurement is a new regulatory and accounting family outside the approved origination review scope. The LOS catalog marks this obligation unsupported; no duty completion is asserted.",
+      "proof_test": "test_excluded_cecl_loss_measurement",
+      "native_state": "unsupported",
+      "native_reason": "CECL prepayment and contractual-life assumptions are not built; a real system needs the assumption set.",
+      "next_action": "Build the prepayment and contractual-life assumption set.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    },
+    "los:193": {
+      "repository": "los",
+      "id": "193",
+      "status": "deferred_boundary",
+      "role": "CECL initial loss measurement: Collateral recovery and guarantee assumptions",
+      "basis": "CECL loss measurement is a new regulatory and accounting family outside the approved origination review scope. The LOS catalog marks this obligation unsupported; no duty completion is asserted.",
+      "proof_test": "test_excluded_cecl_loss_measurement",
+      "native_state": "unsupported",
+      "native_reason": "CECL collateral recovery and guarantee assumptions are not built; a real system needs the loss model.",
+      "next_action": "Build the collateral recovery and guarantee assumptions in the loss model.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    },
+    "los:194": {
+      "repository": "los",
+      "id": "194",
+      "status": "deferred_boundary",
+      "role": "CECL initial loss measurement: Initial expected credit loss calculation",
+      "basis": "CECL loss measurement is a new regulatory and accounting family outside the approved origination review scope. The LOS catalog marks this obligation unsupported; no duty completion is asserted.",
+      "proof_test": "test_excluded_cecl_loss_measurement",
+      "native_state": "unsupported",
+      "native_reason": "The CECL initial expected credit loss calculation is not built; a real system needs the full loss model.",
+      "next_action": "Build the full initial expected credit loss model.",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29"
+      }
+    }
+  }
+}

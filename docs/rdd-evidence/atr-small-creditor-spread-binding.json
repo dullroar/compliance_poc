@@ -1,0 +1,12 @@
+{
+  "setting": "atr.qm.small_creditor.higher_priced_spread",
+  "reader": "compliance_mcp/atr/continuity.py:evaluate_small_creditor_snapshot",
+  "readers": [
+    "compliance_mcp/atr/continuity.py:_row",
+    "compliance_mcp/atr/continuity.py:evaluate_small_creditor_snapshot",
+    "compliance_mcp/atr/continuity.py:evaluate_demo_small_creditor_spread",
+    "compliance_mcp/atr/continuity.py:select_atr_rule_settings"
+  ],
+  "duplicate_reader_reason": "_row selects snapshot or continuity provenance; select_atr_rule_settings exposes records only; the actual-evidence and explicit-synthetic comparison paths are tested separately.",
+  "basis": "Dated first-lien spread comparison uses attested APR and comparable APOR with selected threshold; a separate explicitly synthetic demo path uses the same threshold. Equality, mutation and absent source are tested. APOR, creditor eligibility and legal QM are not independently established."
+}

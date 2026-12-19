@@ -1,0 +1,9 @@
+{
+  "basis": "Reject duplicate native registry keys before evaluating any case. Set equality alone cannot establish uniqueness.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "3827c51a37501918f17c28f8c7082fd9e5858036bd084c985738e0447b28119b",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Reject duplicate native registry keys before evaluating any case. Set equality alone cannot establish uniqueness."
+}

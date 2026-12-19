@@ -319,6 +319,15 @@ built by `builders/`. This regime does not change it. Plan `regaudit` changes th
 `NARRATE_CASE = False` and for authorities with no quote. Step `s02-audit-policy` of this plan gives the auditor
 authorities a quote. Who decides: the owner of plan `regaudit`.
 
+## 2026-12-15 APOR shared-gap decision
+
+The current evaluator treats APOR table date and product as separate shared facts.
+Two agents missing the same table date produce `AUD-SHARED-GAP-APOR-TABLE-DATE`;
+missing the same product produces `AUD-SHARED-GAP-APOR-PRODUCT`. Mixed missing
+fields do not form a shared gap. The historical `apor_reference` pack entry is
+a composite. Splitting that raw key requires a future Foundation release and
+new pin. The historical issue text below records the prior design.
+
 ## APOR gap that AUD-SHARED-GAP misses (AUD-F06)
 
 Kind: error

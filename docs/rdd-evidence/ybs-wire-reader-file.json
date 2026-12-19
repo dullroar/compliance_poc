@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ybs/wire.py",
+  "multiset_sha256": "d58da288a29ee962b2fddf52e73402c8299a95ed23964a06d50b086bb35d13e8",
+  "source_step": "04h-ybs-dispatch",
+  "identities": 58,
+  "occurrences": 83,
+  "role": "Minimized YBS wire mapping and per-person projection",
+  "basis": "Reviewed typed evidence mapping and canonical amounts, authenticated request release, inactive and conflicting source holds, undisclosed Young evidence, resealing and validation, and bounded per-person duplicate projection. This requires the validated 1.1 envelope; native decision and evidence remain scoped and no Young facts are transferred."
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "Every native rule result must supply a unique string ID checked against the released catalog.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "5e97912a6511ce3d6017a574c11ee7020823e3bebad9d0e5055fe5a59d365333",
+  "count": 4,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}

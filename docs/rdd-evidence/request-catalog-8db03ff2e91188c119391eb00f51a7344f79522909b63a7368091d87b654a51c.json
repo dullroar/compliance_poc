@@ -1,0 +1,10 @@
+{
+  "basis": "A diagnostic catalog is loaded lazily and reused for the remainder of that request; separate concurrent requests have separate loads.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "8db03ff2e91188c119391eb00f51a7344f79522909b63a7368091d87b654a51c",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "A diagnostic catalog is loaded lazily and reused for the remainder of that request; separate concurrent requests have separate loads."
+}

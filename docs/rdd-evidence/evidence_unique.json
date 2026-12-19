@@ -1,0 +1,9 @@
+{
+  "basis": "Require exactly one scoped evidence entry for each of the loan amortization type, term and APOR table product before bridging.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "d25769116999a5a8c818e4f24c3c02aef38280fd389ee1b9b326de812ed9c044",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Require exactly one scoped evidence entry for each of the loan amortization type, term and APOR table product before bridging."
+}

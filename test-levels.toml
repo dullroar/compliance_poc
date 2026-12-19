@@ -1,0 +1,57 @@
+schema_version = 1
+
+[levels.regression]
+# Run with the offline dependencies installed in the active Python environment.
+# This slice covers the review process and the installed release boundary.
+commands = [
+  "PYTHONPATH=tests python3 -m unittest -v test_review_dispatch test_review_engine test_review_process test_review_views test_review_wire test_suite_import",
+]
+timeout_minutes = 15
+ids = "unittest-verbose"
+
+[levels.full]
+# The Docker command uses the offline CI environment, including LangGraph.
+commands = [
+  "python3 scripts/check_context.py",
+  "python3 scripts/secret_guard.py --tracked",
+  "python3 scripts/plan_preflight.py --all",
+  "bash scripts/test_docker.sh",
+]
+timeout_minutes = 60
+exclusive = true
+ids = "unittest-verbose"
+ci_workflow = ".github/workflows/context.yml"
+ci_only = ['python3 scripts/secret_guard.py --range "$BASE_SHA..$HEAD_SHA"']
+
+[[escalate]]
+reason = "shared fixtures, discovery and the Docker environment can change which tests run"
+paths = [
+  "tests/fixtures/**",
+  "tests/response_fixtures.py",
+  "tests/__init__.py",
+  "tests/**/__init__.py",
+  "tests/**/load_tests.py",
+  "Dockerfile",
+  ".dockerignore",
+  "requirements*.txt",
+  "requirements*.lock",
+  "scripts/test_docker.sh",
+]
+level = "full"
+compare_ids = true
+
+[[escalate]]
+reason = "security controls and test infrastructure protect every step"
+paths = [
+  ".github/workflows/**",
+  "controls.toml",
+  "scripts/check_context.py",
+  "scripts/controls-requirements.txt",
+  "scripts/install_hooks.sh",
+  "scripts/plan_preflight.py",
+  "scripts/scan_context_secrets.py",
+  "scripts/scan_secrets.py",
+  "scripts/secret_guard.py",
+  "tests/test_levels_parity.py",
+]
+level = "full"

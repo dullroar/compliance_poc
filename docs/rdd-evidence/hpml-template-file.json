@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/templates/catalog/hpml.yaml",
+  "multiset_sha256": "95b23de2e6b0adf5a2f9fac215c879d8deb1f2ec876786f13b3037d4de33f435",
+  "source_step": "04b-hpml",
+  "identities": 19,
+  "occurrences": 26,
+  "role": "HPML response template labels, source referrals and scoped rule text",
+  "basis": "Reviewed spread and escrow rule identifiers and citations, appraisal citation, pricing and APOR product, unit-count and exemption-review fields and shared referral/source leaves. These describe reader and rendering roles, not legal conclusions, optional county proof or LOS pairing."
+}

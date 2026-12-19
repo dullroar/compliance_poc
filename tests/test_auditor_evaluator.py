@@ -1163,9 +1163,13 @@ class AuditorOpenDaysTests(unittest.TestCase):
             self.assertIn(self.RULE, not_run(r))
         self.assertEqual(not_run(self.run_case(self.WEEK))[self.RULE], ["hpml_case.creditor_open_days"])
 
-    def test_the_hpml_schema_has_no_closed_dates_so_the_pair_waits_for_a_regime_that_records_them(self):
+    def test_hpml_closed_dates_are_typed_but_optional(self):
         schema = json.loads((ROOT / "compliance_mcp" / "hpml" / "pack" / "input.schema.json").read_text(encoding="utf-8"))
-        self.assertNotIn("creditor_closed_dates", schema["properties"])
+        closed_dates = schema["properties"]["creditor_closed_dates"]
+        self.assertEqual(closed_dates["type"], "array")
+        self.assertEqual(closed_dates["items"], {"type": "string", "format": "date"})
+        self.assertTrue(closed_dates["uniqueItems"])
+        self.assertNotIn("creditor_closed_dates", schema.get("required", []))
 
     def test_the_adapter_passes_the_lists_of_text(self):
         loan = {"trid_case": {"creditor_open_days": self.WEEK, "creditor_closed_dates": ["2026-12-25"]},
@@ -1236,11 +1240,10 @@ class AuditorRelatedFactPathTests(unittest.TestCase):
 
     def test_each_path_of_the_five_rules_is_in_the_schema_of_its_regime(self):
         paths = [*(p for pair in MARITAL_PAIRS for p in pair), RESPA_ESCROW_FIELD, *ESCROW_OTHER_FIELDS, *NATURAL_PERSON_FIELDS, *LENDER_KIND_FIELDS,
-                 *(p for trid, hpml, required in OPEN_DAYS_PAIRS for p in (trid, hpml) if required)]
+                 *(p for trid, hpml, _ in OPEN_DAYS_PAIRS for p in (trid, hpml))]
         for path in paths:
             with self.subTest(path):
                 self.assertTrue(self.schema_has(path))
-        self.assertFalse(self.schema_has("hpml_case.creditor_closed_dates"))      # the open question of the issue file
 
     def test_each_path_is_in_the_pack_policy(self):
         facts = load_yaml(ROOT / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["related_facts"]

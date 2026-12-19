@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/vmi/wire.py",
+  "multiset_sha256": "161926a491416e0bda9e228ed3152c2e796edde59af1ea1a04b256a129f08196",
+  "source_step": "08a-regulation-b",
+  "identities": 101,
+  "occurrences": 142,
+  "role": "VMI release-bound minimized wire route",
+  "basis": "Verified manifest, projection and source selection, date and numeric guards, opt-in synthetic March fixture, minimized facts, typed receipt and bundle checks, trace hold and error hold. Primary 1.1 does not enter this typed route; optional route tests are not a released 1.2 end-to-end proof."
+}

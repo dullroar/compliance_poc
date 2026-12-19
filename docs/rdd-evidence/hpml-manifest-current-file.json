@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hpml/pack/manifest.yaml",
+  "multiset_sha256": "0c33655f3177df1934948375fcd7cc7934593fe755e6aca39528c94a1d6423cb",
+  "source_step": "04b-hpml",
+  "identities": 16,
+  "occurrences": 19,
+  "role": "HPML acquired annual source metadata and native pack revision.",
+  "basis": "Reviewed native pack version and two acquired annual sources including IDs, regulatory types shared with other sources, citations, dates, formats and content-addressed hashes. Offline verified release resolves every manifest source; changed acquired metadata is rejected. This records provenance rather than current legal applicability."
+}

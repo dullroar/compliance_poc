@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hpml/pack/authorities.yaml",
+  "multiset_sha256": "a84be1c1dd95190e39a7e6f0cb69e911bbbb4a8e3d7508b0a0a67c8d96e9b39d",
+  "source_step": "04b-hpml",
+  "identities": 12,
+  "occurrences": 12,
+  "role": "HPML acquired annual spread and appraisal exemption authority references.",
+  "basis": "Reviewed exact two 2027 annual authority references, source IDs, citation, issue dates, source hashes and quoted text. Offline verified release authenticates both source objects and quotations; the specification gate compares exported authorities. These are bounded source references rather than a claim of complete legal coverage."
+}

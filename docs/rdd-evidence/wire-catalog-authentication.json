@@ -1,0 +1,59 @@
+{
+  "basis": "Verified 1.1 catalog source, manifest membership, size and digest integrity, and duplicate native duty rejection.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "00675122ccc35c321583b285f489c80ff33b4cbd3d2d12b31d7a5d37386bb5d8",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Authenticated native catalog boundary: item[\"path\"] == \"catalog/mapping.json\"",
+      "basis": "Verified 1.1 manifest/catalog positive and isolated corruption or separately authenticated malformed fixtures exercise this specific rejection guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "10e9274f190601d16fb42e91fbb8de61b784edc89c3922553121254b84c86a95",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Authenticated native catalog boundary: key in catalog",
+      "basis": "Verified 1.1 manifest/catalog positive and isolated corruption or separately authenticated malformed fixtures exercise this specific rejection guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "703b5ec0219e559654fad4be44af82a0535bbcd05a2928e92ae12a3b32712b87",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Authenticated native catalog boundary: sha256(manifest_bytes).hexdigest() != lock[\"manifest_sha256\"]",
+      "basis": "Verified 1.1 manifest/catalog positive and isolated corruption or separately authenticated malformed fixtures exercise this specific rejection guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "c2e8a6b867de03655f74a21a6a87bb76c2153a3e7573918d449a0a0c185d6fd1",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Authenticated native catalog boundary: len(raw) != entries[0][\"bytes\"]",
+      "basis": "Verified 1.1 manifest/catalog positive and isolated corruption or separately authenticated malformed fixtures exercise this specific rejection guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "c3e758b71ddddb0cc06df62838d75e4876ecce736e02996d778a95144c55f74d",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Authenticated native catalog boundary: sha256(raw).hexdigest() != entries[0][\"sha256\"]",
+      "basis": "Verified 1.1 manifest/catalog positive and isolated corruption or separately authenticated malformed fixtures exercise this specific rejection guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f88b82b77dbb93bd52a098e218f30a9c0fefab11e90537bca1c5efbd0835408a",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Authenticated native catalog boundary: len(entries) != 1",
+      "basis": "Verified 1.1 manifest/catalog positive and isolated corruption or separately authenticated malformed fixtures exercise this specific rejection guard."
+    }
+  ]
+}

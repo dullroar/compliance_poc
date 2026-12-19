@@ -1,0 +1,59 @@
+{
+  "basis": "Pinned 1.1 comparison proof identity, domain, state and completeness using real scoped observations.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "11f3d1ff0e6d4dc5949d1f4cd556ae453895d4f5d70f395f6d161415a970ff70",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Comparison proof identity or completeness guard: item[\"domain\"] not in (left[\"domain\"], right[\"domain\"])",
+      "basis": "Pinned 1.1 request and real assembled comparison proof pass the released validator; targeted malformed proof mutation is rejected by the named guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "605fe0bd95c72a0caac8c9c8841fc80be2f398a36a873cee45b0ebb8e21cdf44",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Comparison proof identity or completeness guard: item[\"domain\"] in seen",
+      "basis": "Pinned 1.1 request and real assembled comparison proof pass the released validator; targeted malformed proof mutation is rejected by the named guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "812b889cc8b5853fd96d25468857359a3eaf77fc82827996f41ebbe35145c620",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Comparison proof identity or completeness guard: comp[\"status\"] != states[item[\"domain\"]]",
+      "basis": "Pinned 1.1 request and real assembled comparison proof pass the released validator; targeted malformed proof mutation is rejected by the named guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "9e2ea9187648942656142ff36899f85841053d73e1b0662fdcb58fcdfde325e8",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Comparison proof identity or completeness guard: seen != expected",
+      "basis": "Pinned 1.1 request and real assembled comparison proof pass the released validator; targeted malformed proof mutation is rejected by the named guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "d90c9eb3ef1fa350fcbc822b3fb3e26c969c9cd68d58ed45ab652557e7cc330a",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Comparison proof identity or completeness guard: item[\"domain\"] not in expected",
+      "basis": "Pinned 1.1 request and real assembled comparison proof pass the released validator; targeted malformed proof mutation is rejected by the named guard."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f592b13ecdfd7b8b3e1cbe2698c9ddc2074fe679af0c2cf5619182268c077fc1",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Comparison proof identity or completeness guard: set(item) != {\"domain\", \"proof\"}",
+      "basis": "Pinned 1.1 request and real assembled comparison proof pass the released validator; targeted malformed proof mutation is rejected by the named guard."
+    }
+  ]
+}

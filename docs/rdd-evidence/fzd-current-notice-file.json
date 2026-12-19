@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/fzd/current_notice.py",
+  "multiset_sha256": "82c62d7369a872ddbe09f2f163965ce68892b15508235d61fcdbe56cb1ff1ca7",
+  "source_step": "10b-flood-readers",
+  "identities": 190,
+  "occurrences": 358,
+  "role": "Bounded D11 notice timing and recorded borrower and servicer evidence",
+  "basis": "Reviewed release registry and projection agreement, dated selected D11 policies and target, strict UTC timestamps, matched borrower and servicer notice receipt references, same-day and later identification sequencing, shorter-period review, notice inventory and fail-closed guards. Tests exercise 10 versus 9 calendar days, changed and missing source rows, inconsistent chronology and unmatched receipts. The result is one-borrower one-servicer attested timing evidence only; legal reasonableness, notice content, independent receipt authenticity, property identity, structure-event pairing and complete flood obligations remain unevaluated."
+}

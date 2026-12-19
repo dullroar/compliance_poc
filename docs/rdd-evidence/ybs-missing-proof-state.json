@@ -1,0 +1,10 @@
+{
+  "basis": "Both YBS missing-proof state literals identify the absent typed supplement and inactive policy holds; native active, inactive and missing-supplement cases are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "24bdca559272d1eeeac66edf1b0b9c43df0b6605adff1d9ed3218298570bc4e1",
+  "count": 2,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "Both YBS missing-proof state literals identify the absent typed supplement and inactive policy holds; native active, inactive and missing-supplement cases are tested."
+}

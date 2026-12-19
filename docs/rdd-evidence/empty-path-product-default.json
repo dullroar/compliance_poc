@@ -1,0 +1,10 @@
+{
+  "basis": "The four empty strings initialize both decimal-path guards or prevent the HPML product regex from receiving a missing value; tests cover scoped and altered paths and missing or changed products.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+  "count": 4,
+  "source": "compliance_common/review.py:_unproved_decimal/_has_decimal/_hpml_wire_case",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The four empty strings initialize both decimal-path guards or prevent the HPML product regex from receiving a missing value; tests cover scoped and altered paths and missing or changed products."
+}

@@ -1,0 +1,9 @@
+{
+  "basis": "The dated D20 comparison gate reads this released setting. The adopted value enables scoped comparisons; changed, missing, ambiguous or out-of-window values hold them. Alternative policy semantics are not implemented.",
+  "setting": "lender.d20.comparison_identity",
+  "reader": "compliance_mcp/auditor/review_policy.py:comparison_policy_active",
+  "readers": [
+    "compliance_mcp/auditor/review_policy.py:comparison_policy_active"
+  ],
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}

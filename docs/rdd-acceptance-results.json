@@ -1,0 +1,6928 @@
+{
+  "bundle_id": "656d8deccb9890f80864420ed8385ad3e949b64575066018edac330c0fe849c5",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "basis": "Clean Foundation-pinned LOS checkout; normal whole-project pytest collection, then exact catalog marker and path selection. File and marked-test outcomes retained; failed or missing tests remain held.",
+  "files": [
+    {
+      "path": "tests/acceptance/test_a16_focused_evidence.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at24_hpml_exemption_and_reg_b_are_independent_on_same_request",
+          "markers": [
+            "AT-24"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at27_consumer_appraisal_type_remains_decided_while_income_duty_unknown",
+          "markers": [
+            "AT-27"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at30_required_coverage_is_250000_for_partial_association_policy",
+          "markers": [
+            "AT-30"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at31_actual_senior_lien_exception_delivers_conditional_notice_with_n06",
+          "markers": [
+            "AT-31"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at40_hvcre_agricultural_land_is_not_hmda_primary_agricultural_use",
+          "markers": [
+            "AT-40"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_01.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_01.py::test_five_elements_start_no_clock",
+          "markers": [
+            "AT-01"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_01.py::test_sixth_element_on_monday_gives_dl01_due_thursday",
+          "markers": [
+            "AT-01"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_02.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_02.py::test_earliest_consummation_under_dl02_is_friday_2027_03_12",
+          "markers": [
+            "AT-02"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_02.py::test_loan_estimate_mailed_thursday_is_presumed_received_monday",
+          "markers": [
+            "AT-02"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_03.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_03.py::test_hand_delivered_closing_disclosure_gives_friday",
+          "markers": [
+            "AT-03"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_03.py::test_mailed_closing_disclosure_gives_tuesday",
+          "markers": [
+            "AT-03"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_04.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_04.py::test_corrected_disclosure_row_counts_friday_saturday_monday",
+          "markers": [
+            "AT-04"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_04.py::test_earliest_consummation_moves_to_monday_2027_03_15",
+          "markers": [
+            "AT-04"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_05.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_05.py::test_dl08_is_due_2027_03_31_when_no_decision_is_recorded",
+          "markers": [
+            "AT-05"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_05.py::test_warning_is_raised_at_the_configured_lead_and_is_not_the_legal_deadline",
+          "markers": [
+            "AT-05"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_06.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_eir_disclosure_is_required",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_g05_blocks_until_n04_is_sent",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_g05_has_no_dl24_blocker_after_n04_is_sent",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_no_loan_estimate_tasks_exist",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_regulation_z_is_exempt",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_07.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_appraisal_copy_rule_applies",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_monitoring_information_is_not_requested",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_monitoring_information_is_requested_when_the_credit_buys_the_dwelling",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_n03_due_on_the_third_business_day",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_n03_sent_meets_dl13",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_08.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_08.py::test_apr_8_049_gives_not_hpml",
+          "markers": [
+            "AT-08"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_08.py::test_apr_8_050_gives_spread_1_500_and_hpml",
+          "markers": [
+            "AT-08"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_09.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_09.py::test_contract_price_220000_does_not_require_second_appraisal",
+          "markers": [
+            "AT-09"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_09.py::test_contract_price_220001_requires_second_appraisal",
+          "markers": [
+            "AT-09"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_10.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_10.py::test_not_young_on_2027_06_15",
+          "markers": [
+            "AT-10"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_10.py::test_young_on_2027_06_14",
+          "markers": [
+            "AT-10"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_11.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_11.py::test_guarantor_is_ignored",
+          "markers": [
+            "AT-11"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_11.py::test_small_is_false_with_two_primary_obligors",
+          "markers": [
+            "AT-11"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_12.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_12.py::test_commitment_of_2500000_passes_the_limit",
+          "markers": [
+            "AT-12"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_12.py::test_commitment_of_3000000_is_blocked",
+          "markers": [
+            "AT-12"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_13.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_13.py::test_b_loans_are_attributed_to_a",
+          "markers": [
+            "AT-13"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_14.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_appraisal_above_the_thresholds[1000000.01-certified]",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_appraisal_above_the_thresholds[250000.01-licensed-or-certified]",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_first_appraisal_exemption_claim_reevaluates_an_unclaimed_link",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_first_cash_rental_evidence_can_decide_before_sale_evidence_arrives",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_valuation_suffices_at_250000",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_15.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_an_escrow_exception_records_false",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_ar16_gives_designated_loan",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[nothing_on_file]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[policy_and_receipt]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[policy_only]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[receipt_only]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_compares_the_policy_amount_with_the_required_coverage[required_amount]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_compares_the_policy_amount_with_the_required_coverage[under_insured]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_given_facts_are_on_file",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_n07_goes_out_and_meets_dl29",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_required_coverage_is_the_lesser_of_loan_and_nfip_maximum",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_the_fact_follows_a_changed_result[N-False]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_the_fact_follows_a_changed_result[Unknown-Unknown]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_the_rule_run_records_the_escrow_result_once",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_16.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_16.py::test_request_on_2027_05_05_is_timely",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_16.py::test_request_on_2027_05_06_is_out_of_time_logged_and_opens_no_committee_task",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_17.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_17.py::test_committee_decision_due_by_2027_07_01",
+          "markers": [
+            "AT-17"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_17.py::test_meeting_notice_due_by_2027_05_17",
+          "markers": [
+            "AT-17"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_18.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_18.py::test_600000_contributed_before_first_advance_is_excluded",
+          "markers": [
+            "AT-18"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_18.py::test_loan_of_2000000_with_500000_contributed_is_hvcre",
+          "markers": [
+            "AT-18"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_18.py::test_loan_of_450000_is_not_hvcre",
+          "markers": [
+            "AT-18"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_19.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_19.py::test_register_row_due_30_days_after_quarter_end",
+          "markers": [
+            "AT-19"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_19.py::test_register_row_is_missed_only_after_the_due_date",
+          "markers": [
+            "AT-19"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_20.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_a_stale_purpose_analysis_requires_review_even_for_a_single_consumer_purpose",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_an_analysis_on_file_goes_stale_when_the_mixed_allocation_changes",
+          "markers": [
+            "AT-20",
+            "AT-28"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_change_runs_ar03_trid_hpml_and_eir_again_and_raises_tasks",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_dl01_from_original_ev03_is_at_risk",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_dl01_from_original_ev03_is_missed",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_21.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_21.py::test_appraisal_fee_is_blocked_by_g01[intent-to-proceed-on-file]",
+          "markers": [
+            "AT-21"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_21.py::test_appraisal_fee_is_blocked_by_g01[no-intent-to-proceed]",
+          "markers": [
+            "AT-21"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_21.py::test_credit_report_fee_is_allowed",
+          "markers": [
+            "AT-21"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_22.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_22.py::test_access_attempt_by_underwriter_is_refused_and_logged",
+          "markers": [
+            "AT-22"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_22.py::test_decision_screen_data_shows_no_monitoring_information",
+          "markers": [
+            "AT-22"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_22.py::test_monitoring_information_is_not_retrievable_through_the_fact_store",
+          "markers": [
+            "AT-22"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/acceptance/test_at_37.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/acceptance/test_at_37.py::test_at37_real_locked_row_preserves_all_three_source_version_types",
+          "markers": [
+            "AT-37"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a12_hmda_completion.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_external_submission_is_year_scoped[2027-02-26T09:00:00-06:00-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_external_submission_is_year_scoped[2027-03-02T09:00:00-06:00-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_recorded_row_uses_real_quarter_and_record_time[2027-04-29T09:00:00-06:00-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_recorded_row_uses_real_quarter_and_record_time[2027-05-02T09:00:00-06:00-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a12_review_completion.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_evaluation_completion_matches_received_list_and_preserves_due_date[2027-05-22-met]",
+          "markers": [
+            "AT-34"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_evaluation_completion_matches_received_list_and_preserves_due_date[2027-05-23-missed]",
+          "markers": [
+            "AT-34"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_reasons_completion_matches_request_and_preserves_due_date[2027-04-01-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_reasons_completion_matches_request_and_preserves_due_date[2027-04-02-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a12_trid_completion.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-18T10:00:00-05:00-CD-ON-met]",
+          "markers": [
+            "AT-38",
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-19T10:00:00-05:00-CD-LATE-missed]",
+          "markers": [
+            "AT-38",
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07b_correction_does_not_complete_other_information_event",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07b_uses_info_trigger_and_actual_corrected_cd[CD-INFO-LATE-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07b_uses_info_trigger_and_actual_corrected_cd[CD-INFO-ON-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a12_valuation_completion.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-2-met-DL-14b]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-2-met-DL-16 not closed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-3-missed-DL-14b]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-3-missed-DL-16 not closed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a14_flood_completion.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_refuses_other_application_and_non_form_document",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_rejects_sibling_and_old_unscoped_event",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_uses_exact_duty_form_and_document",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_options_require_matching_sfhdf_before_action",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a14_flood_duty_recurrence.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_another_structure_keeps_met_row_and_opens_a_new_duty",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_reversal_keeps_prior_building_evidence_and_new_epoch",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_alias_and_equivalent_evaluations_do_not_open_another_duty",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_legacy_unscoped_completion_stays_historical_without_satisfying_new_building",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_new_building_even_when_ar16_result_stays_unchanged",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_same_building_on_separate_credit_requests_has_distinct_duties",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_unknown_new_building_never_clears_sibling_conditions",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a16_at38.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a16_at38.py::test_at38_corrected_disclosure_before_later_refund_stays_missed",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_a16_flood_structure_creation.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values0-keys0]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values1-keys1]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values2-keys2]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_at_26.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_at_26.py::test_at26_combined_denial_conflict_and_distinct_missing_ar08",
+          "markers": [
+            "AT-26"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_at_39.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_at_39.py::test_at39_one_decision_report_reason_narrative_and_fig",
+          "markers": [
+            "AT-39"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_b02_guarantee_lineage.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_b02_guarantee_lineage.py::test_guarantee_changed_and_ended_in_one_application_refreshes_the_providers_other_application",
+          "markers": [
+            "AT-42"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_b02_guarantee_signatures.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_applicant_can_volunteer_spouse_when_additional_liability_needed",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_business_officer_allowed_but_officers_spouse_not_automatically_required",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_creditor_cannot_require_a_spouse_for_additional_liability[False]",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_creditor_cannot_require_a_spouse_for_additional_liability[True]",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_qualified_individual_cannot_be_required_to_add_third_party",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_security_only_is_not_a_guarantee",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_b03_organization.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_b03_organization.py::test_organization_assignment_is_explicit_and_has_history",
+          "markers": [
+            "AT-44"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_b03_originator_recording.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_b03_originator_recording.py::test_originator_profile_and_involvement_are_distinct_authorized_acts[u-comp]",
+          "markers": [
+            "AT-44"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b03_originator_recording.py::test_originator_profile_and_involvement_are_distinct_authorized_acts[u-officer]",
+          "markers": [
+            "AT-44"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_b06_rating_assessment.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_b06_rating_assessment.py::test_rating_assessment_separate_actual_class_and_unknown_lgd",
+          "markers": [
+            "AT-46"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_c05_mla_spouse_private.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_c05_mla_spouse_private.py::test_mla_spouse_personal_loan_uses_distinct_source_evidence",
+          "markers": [
+            "AT-54"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_c07_at47_purpose_private.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_c07_at47_purpose_private.py::test_respa_mixed_entity_consumer_then_stale_purpose_is_indeterminate",
+          "markers": [
+            "AT-47"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_c07_at49_routes_private.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[assistance]",
+          "markers": [
+            "AT-49"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[incomplete]",
+          "markers": [
+            "AT-49"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[integrated]",
+          "markers": [
+            "AT-49"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_c07_at56_cooperative_private.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_c07_at56_cooperative_private.py::test_mla_cooperative_exact_documented_lien_does_not_depend_on_real_property_attachment[N]",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_c07_at56_cooperative_private.py::test_mla_cooperative_exact_documented_lien_does_not_depend_on_real_property_attachment[Y]",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_joint_intent_offer.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_joint_intent_offer.py::test_joint_late_exception_is_demo_only_and_reviewer_approved",
+          "markers": [
+            "AT-25"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_mla_cashout_scope.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_mla_cashout_scope.py::test_mla_cashout_tractor_allocation_and_lien_match",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_mla_vehicle_draft.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_mla_vehicle_draft.py::test_mla_vehicle_purchase_same_car_and_changed_allocation",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_notices_fees.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_notices_fees.py::test_fca_disclosure_is_refused_when_ar09_is_not_required",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_notices_fees.py::test_trid_disclosure_is_refused_when_ar04_is_not_covered[N-08-CD]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_notices_fees.py::test_trid_disclosure_is_refused_when_ar04_is_not_covered[N-08-LE]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_relationships.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_relationships.py::test_a_recorded_relationship_attributes_loans_to_the_borrower",
+          "markers": [
+            "AT-13"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_respa_counseling.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_respa_counseling.py::test_respa_counseling_friday_calendar_early_late_denial_at50[2027-03-01T11:00:00-06:00-not_applicable]",
+          "markers": [
+            "AT-50"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_respa_counseling.py::test_respa_counseling_friday_calendar_early_late_denial_at50[2027-03-04T11:00:00-06:00-missed]",
+          "markers": [
+            "AT-50"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_respa_referral_projection_draft.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_respa_referral_projection_draft.py::test_respa_referral_distinguishes_referred_people_and_required_lender_route",
+          "markers": [
+            "AT-51"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_t03_provider_list.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_t03_provider_list.py::test_provider_list_delivery_before_receipt_and_short_closing_interval[8-missed]",
+          "markers": [
+            "AT-71"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t03_provider_list.py::test_provider_list_delivery_before_receipt_and_short_closing_interval[9-met]",
+          "markers": [
+            "AT-71"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_t07_escrow.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_t07_escrow.py::test_escrow_api_requires_scoped_account_and_delivery_evidence",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_t11_dti_reliance.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_t11_dti_reliance.py::test_dti_is_not_reported_when_an_application_is_withdrawn_before_decision",
+          "markers": [
+            "AT-89"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/api/test_t12_atr.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_cannot_rely_on_securing_dwelling_value",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_page_explains_missing_verified_factors",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_rejects_balloon_maximum_below_first_payment",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_scope_exclusion_requires_a_linked_document_and_current_scope",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_scope_versions_and_terms_at_offer_and_closing",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_without_verified_income_blocks_offer_but_can_deny",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_balloon_maximum_comparison_requires_monthly_terms",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_saved_atr_with_ineligible_or_malformed_dwelling_value_blocks_gates",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/calc/test_c06_mapr_draft.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[120000.00-123600.00-36.000-at_limit]",
+          "markers": [
+            "AT-57"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[120000.00-123600.10-36.001-above]",
+          "markers": [
+            "AT-57"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[300000.00-309000.10-36.000-above]",
+          "markers": [
+            "AT-57"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/calc/test_t04_tolerance.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_credits_and_prior_refund",
+          "markers": [
+            "AT-76"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_net_recording_fee_after_refund",
+          "markers": [
+            "AT-78"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_official_refund_components",
+          "markers": [
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_revised_estimate_resets_only_timely_authorized_charges",
+          "markers": [
+            "AT-79",
+            "AT-80"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_revision_group_five_plus_six_timing",
+          "markers": [
+            "AT-63"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_unobtained_and_unknown_service",
+          "markers": [
+            "AT-62"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/calc/test_t05_appendix_j.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_odd_final_payment_alone_uses_regular_accuracy_limit",
+          "markers": [
+            "AT-66"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_construction",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-02-10-1978-04-01-month-1-1-fraction0]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-02-23-1978-03-01-semimonth-1-0-fraction1]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-03-20-1978-04-21-week-1-4-fraction3]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-05-23-1978-10-01-month-3-1-fraction2]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1979-04-10-1979-06-12-month-1-2-fraction4]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1979-04-10-1979-09-18-month-1-5-fraction5]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/calc/test_t06_loan_calculations.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_amount_financed_deducts_prepaid_charge_for_cash_and_financed_fees[2500-2460]",
+          "markers": [
+            "AT-72"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_amount_financed_deducts_prepaid_charge_for_cash_and_financed_fees[2540-2500]",
+          "markers": [
+            "AT-72"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_finance_charge_official_scheduled_payments[payments0-expected_charge0-expected_apr0]",
+          "markers": [
+            "AT-68"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_finance_charge_official_scheduled_payments[payments1-expected_charge1-expected_apr1]",
+          "markers": [
+            "AT-68"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_projected_payment_prints_rounded_lines_without_losing_exact_evidence",
+          "markers": [
+            "AT-64"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/calc/test_t07_escrow.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/calc/test_t07_escrow.py::test_escrow_annual_charges_and_cushion",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t07_escrow.py::test_escrow_appendix_e_aggregate",
+          "markers": [
+            "AT-69"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/controls/test_a16_at33.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/controls/test_a16_at33.py::test_at33_seeded_decision_without_decider_fails_and_valid_seed_passes",
+          "markers": [
+            "AT-33"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/deadlines/test_a16_at29.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/deadlines/test_a16_at29.py::test_at29_dl28_missed_before_denial_is_preserved_and_reversal_gets_new_occurrence",
+          "markers": [
+            "AT-29"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/deadlines/test_t07_escrow_statement.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_deadline_uses_actual_settlement",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_has_content_and_needs_matching_delivery",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_missed_or_exempt_by_actual_scope[covered-missed]",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_missed_or_exempt_by_actual_scope[exempt-not_applicable]",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/deadlines/test_t07_escrow_timing.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_timing.py::test_escrow_conditional_statement_uses_actual_settlement",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/notices/test_send.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-04-AR-09-not_required]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-08-CD-AR-04-not_covered]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-08-LE-AR-04-not_covered]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/reports/test_b04_classification_report.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/reports/test_b04_classification_report.py::test_classification_reconciles_immutable_booked_principal",
+          "markers": [
+            "AT-45"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/rules/test_ar01.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[amount]",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[purpose_class]",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[use_of_proceeds]",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/rules/test_ar05.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/rules/test_ar05.py::test_atr_exclusion_and_legacy_qm_flag_do_not_supply_qm_appraisal_exemption",
+          "markers": [
+            "AT-90"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar05.py::test_hpml_status_is_known_while_second_appraisal_facts_are_missing",
+          "markers": [
+            "AT-23"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/rules/test_ar14.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[None]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis1]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis2]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis3]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis4]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis5]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_documented_nonfarmer_rural_home_requires_actual_borrower_facts",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_unknown_farming_status_is_not_proved_nonfarmer",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/rules/test_ar20.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_assumption_conversion_and_secondary_market_are_distinct",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_bridge_construction_boundaries",
+          "markers": [
+            "AT-48"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_current_state_lien_and_exact_attestation",
+          "markers": [
+            "AT-48"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_scope_independent_of_acreage_purpose_and_trid",
+          "markers": [
+            "AT-47"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_two_requests_share_a_property_not_each_others_evidence[missing_lender]",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_two_requests_share_a_property_not_each_others_evidence[missing_lien]",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_vacant_placement_does_not_require_a_fictitious_existing_home",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/rules/test_ar22.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_asset_lookback",
+          "markers": [
+            "AT-86"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_documented_scope_exemption_and_permanent_phase",
+          "markers": [
+            "AT-94"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[balloon]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[forward_commitment]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[interest_only]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[term]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_points_and_fees_tiers",
+          "markers": [
+            "AT-83",
+            "AT-84"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_presumption_and_transfer",
+          "markers": [
+            "AT-85"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+          "markers": [
+            "AT-84",
+            "AT-87",
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+          "markers": [
+            "AT-81",
+            "AT-82",
+            "AT-92"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/rules/test_mla_check_timing_draft.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/rules/test_mla_check_timing_draft.py::test_mla_at55_scoped_retained_sources_and_each_timing_route",
+          "markers": [
+            "AT-55"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_b05_hvcre_reclassification.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_b05_hvcre_reclassification.py::test_reclass_records_supported_weight_with_original_intact",
+          "markers": [
+            "AT-43"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_b06_rating.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_b06_rating.py::test_rating_grade_11_persisted_with_same_delegation_12_refused",
+          "markers": [
+            "AT-46"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_decision.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_decision.py::test_the_receipt_of_n01_starts_the_review_window",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_review.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_review.py::test_a_request_on_the_last_day_is_timely_and_moves_the_state",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_review.py::test_a_request_one_day_late_is_logged_and_moves_nothing",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_review.py::test_the_meeting_sets_the_notice_and_decision_dates",
+          "markers": [
+            "AT-17"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_t09_closing_cash_comparison.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_alternative_cash_to_close_for_refinance_paid_to_borrower",
+          "markers": [
+            "AT-74"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.00-False-False]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.00-False-True]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.01-True-False]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.01-True-True]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_purchase_cash_to_close_with_lender_and_seller_credits",
+          "markers": [
+            "AT-73"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py::test_corrected_closing_disclosure_fee_only_end_to_end[100.00-False-True]",
+          "markers": [
+            "AT-70"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py::test_corrected_closing_disclosure_fee_only_end_to_end[20000.00-True-False]",
+          "markers": [
+            "AT-70"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/services/test_t09_corrected_wait.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/services/test_t09_corrected_wait.py::test_corrected_fee_change_can_require_wait_but_mortgage_tolerance_can_preserve_accuracy",
+          "markers": [
+            "AT-75"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/test_c06_acceptance_trace_draft.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at58_pure_separate_term_restrictions_and_exceptions",
+          "markers": [
+            "AT-58"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at59_pure_timing_recipient_and_tollfree_no_call",
+          "markers": [
+            "AT-59"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at60_pure_no_balance_participation_limit_and_card_exception",
+          "markers": [
+            "AT-60"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/web/test_a13_shared_pricing.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/web/test_a13_shared_pricing.py::test_shared_rate_on_screen_requires_a_current_group",
+          "markers": [
+            "AT-35"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/web/test_a14_flood_duty.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/web/test_a14_flood_duty.py::test_recur_screen_offers_an_act_only_for_the_linked_current_form",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/workflow/test_b04_classification_offer.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/workflow/test_b04_classification_offer.py::test_classification_business_offer_requires_supported_activity",
+          "markers": [
+            "AT-45"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/workflow/test_hpml_closing_evidence.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/workflow/test_hpml_closing_evidence.py::test_hpml_pending_blocks_closing_even_after_non_hpml_override",
+          "markers": [
+            "AT-23"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/workflow/test_t03_fee_model.py",
+      "process_status": 0,
+      "items": [
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts0-f1-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts1-g1-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts2-g1-ten_percent_aggregate]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts3-g2-no_limit]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts4-g3-no_limit]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts5-f3-ten_percent_aggregate]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts6-f3-no_limit]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts7-f3-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts8-g2-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "AT-01",
+      "test_paths": [
+        "tests/acceptance/test_at_01.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_01.py::test_five_elements_start_no_clock",
+          "markers": [
+            "AT-01"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_01.py::test_sixth_element_on_monday_gives_dl01_due_thursday",
+          "markers": [
+            "AT-01"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-02",
+      "test_paths": [
+        "tests/acceptance/test_at_02.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_02.py::test_earliest_consummation_under_dl02_is_friday_2027_03_12",
+          "markers": [
+            "AT-02"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_02.py::test_loan_estimate_mailed_thursday_is_presumed_received_monday",
+          "markers": [
+            "AT-02"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-03",
+      "test_paths": [
+        "tests/acceptance/test_at_03.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_03.py::test_hand_delivered_closing_disclosure_gives_friday",
+          "markers": [
+            "AT-03"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_03.py::test_mailed_closing_disclosure_gives_tuesday",
+          "markers": [
+            "AT-03"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-04",
+      "test_paths": [
+        "tests/acceptance/test_at_04.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_04.py::test_corrected_disclosure_row_counts_friday_saturday_monday",
+          "markers": [
+            "AT-04"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_04.py::test_earliest_consummation_moves_to_monday_2027_03_15",
+          "markers": [
+            "AT-04"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-05",
+      "test_paths": [
+        "tests/acceptance/test_at_05.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_05.py::test_dl08_is_due_2027_03_31_when_no_decision_is_recorded",
+          "markers": [
+            "AT-05"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_05.py::test_warning_is_raised_at_the_configured_lead_and_is_not_the_legal_deadline",
+          "markers": [
+            "AT-05"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-06",
+      "test_paths": [
+        "tests/acceptance/test_at_06.py",
+        "tests/api/test_notices_fees.py",
+        "tests/notices/test_send.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_eir_disclosure_is_required",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_g05_blocks_until_n04_is_sent",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_g05_has_no_dl24_blocker_after_n04_is_sent",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_no_loan_estimate_tasks_exist",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_06.py::test_regulation_z_is_exempt",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_notices_fees.py::test_fca_disclosure_is_refused_when_ar09_is_not_required",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_notices_fees.py::test_trid_disclosure_is_refused_when_ar04_is_not_covered[N-08-CD]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_notices_fees.py::test_trid_disclosure_is_refused_when_ar04_is_not_covered[N-08-LE]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-04-AR-09-not_required]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-08-CD-AR-04-not_covered]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-08-LE-AR-04-not_covered]",
+          "markers": [
+            "AT-06"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-07",
+      "test_paths": [
+        "tests/acceptance/test_at_07.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_appraisal_copy_rule_applies",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_monitoring_information_is_not_requested",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_monitoring_information_is_requested_when_the_credit_buys_the_dwelling",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_n03_due_on_the_third_business_day",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_07.py::test_n03_sent_meets_dl13",
+          "markers": [
+            "AT-07"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-08",
+      "test_paths": [
+        "tests/acceptance/test_at_08.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_08.py::test_apr_8_049_gives_not_hpml",
+          "markers": [
+            "AT-08"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_08.py::test_apr_8_050_gives_spread_1_500_and_hpml",
+          "markers": [
+            "AT-08"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-09",
+      "test_paths": [
+        "tests/acceptance/test_at_09.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_09.py::test_contract_price_220000_does_not_require_second_appraisal",
+          "markers": [
+            "AT-09"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_09.py::test_contract_price_220001_requires_second_appraisal",
+          "markers": [
+            "AT-09"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-10",
+      "test_paths": [
+        "tests/acceptance/test_at_10.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_10.py::test_not_young_on_2027_06_15",
+          "markers": [
+            "AT-10"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_10.py::test_young_on_2027_06_14",
+          "markers": [
+            "AT-10"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-11",
+      "test_paths": [
+        "tests/acceptance/test_at_11.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_11.py::test_guarantor_is_ignored",
+          "markers": [
+            "AT-11"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_11.py::test_small_is_false_with_two_primary_obligors",
+          "markers": [
+            "AT-11"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-12",
+      "test_paths": [
+        "tests/acceptance/test_at_12.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_12.py::test_commitment_of_2500000_passes_the_limit",
+          "markers": [
+            "AT-12"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_12.py::test_commitment_of_3000000_is_blocked",
+          "markers": [
+            "AT-12"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-13",
+      "test_paths": [
+        "tests/acceptance/test_at_13.py",
+        "tests/api/test_relationships.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_13.py::test_b_loans_are_attributed_to_a",
+          "markers": [
+            "AT-13"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_relationships.py::test_a_recorded_relationship_attributes_loans_to_the_borrower",
+          "markers": [
+            "AT-13"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-14",
+      "test_paths": [
+        "tests/acceptance/test_at_14.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_appraisal_above_the_thresholds[1000000.01-certified]",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_appraisal_above_the_thresholds[250000.01-licensed-or-certified]",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_first_appraisal_exemption_claim_reevaluates_an_unclaimed_link",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_first_cash_rental_evidence_can_decide_before_sale_evidence_arrives",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_14.py::test_valuation_suffices_at_250000",
+          "markers": [
+            "AT-14"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-15",
+      "test_paths": [
+        "tests/acceptance/test_at_15.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_an_escrow_exception_records_false",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_ar16_gives_designated_loan",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[nothing_on_file]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[policy_and_receipt]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[policy_only]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_blocked_until_policy_and_n06_receipt[receipt_only]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_compares_the_policy_amount_with_the_required_coverage[required_amount]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_g05_compares_the_policy_amount_with_the_required_coverage[under_insured]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_given_facts_are_on_file",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_n07_goes_out_and_meets_dl29",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_required_coverage_is_the_lesser_of_loan_and_nfip_maximum",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_the_fact_follows_a_changed_result[N-False]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_the_fact_follows_a_changed_result[Unknown-Unknown]",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_15.py::test_the_rule_run_records_the_escrow_result_once",
+          "markers": [
+            "AT-15"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-16",
+      "test_paths": [
+        "tests/acceptance/test_at_16.py",
+        "tests/services/test_decision.py",
+        "tests/services/test_review.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_16.py::test_request_on_2027_05_05_is_timely",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_16.py::test_request_on_2027_05_06_is_out_of_time_logged_and_opens_no_committee_task",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_decision.py::test_the_receipt_of_n01_starts_the_review_window",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_review.py::test_a_request_on_the_last_day_is_timely_and_moves_the_state",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_review.py::test_a_request_one_day_late_is_logged_and_moves_nothing",
+          "markers": [
+            "AT-16"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-17",
+      "test_paths": [
+        "tests/acceptance/test_at_17.py",
+        "tests/services/test_review.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_17.py::test_committee_decision_due_by_2027_07_01",
+          "markers": [
+            "AT-17"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_17.py::test_meeting_notice_due_by_2027_05_17",
+          "markers": [
+            "AT-17"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_review.py::test_the_meeting_sets_the_notice_and_decision_dates",
+          "markers": [
+            "AT-17"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-18",
+      "test_paths": [
+        "tests/acceptance/test_at_18.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_18.py::test_600000_contributed_before_first_advance_is_excluded",
+          "markers": [
+            "AT-18"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_18.py::test_loan_of_2000000_with_500000_contributed_is_hvcre",
+          "markers": [
+            "AT-18"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_18.py::test_loan_of_450000_is_not_hvcre",
+          "markers": [
+            "AT-18"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-19",
+      "test_paths": [
+        "tests/acceptance/test_at_19.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_19.py::test_register_row_due_30_days_after_quarter_end",
+          "markers": [
+            "AT-19"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_19.py::test_register_row_is_missed_only_after_the_due_date",
+          "markers": [
+            "AT-19"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-20",
+      "test_paths": [
+        "tests/acceptance/test_at_20.py",
+        "tests/rules/test_ar01.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_a_stale_purpose_analysis_requires_review_even_for_a_single_consumer_purpose",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_an_analysis_on_file_goes_stale_when_the_mixed_allocation_changes",
+          "markers": [
+            "AT-20",
+            "AT-28"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_change_runs_ar03_trid_hpml_and_eir_again_and_raises_tasks",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_dl01_from_original_ev03_is_at_risk",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_dl01_from_original_ev03_is_missed",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[amount]",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[purpose_class]",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[use_of_proceeds]",
+          "markers": [
+            "AT-20"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-21",
+      "test_paths": [
+        "tests/acceptance/test_at_21.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_21.py::test_appraisal_fee_is_blocked_by_g01[intent-to-proceed-on-file]",
+          "markers": [
+            "AT-21"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_21.py::test_appraisal_fee_is_blocked_by_g01[no-intent-to-proceed]",
+          "markers": [
+            "AT-21"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_21.py::test_credit_report_fee_is_allowed",
+          "markers": [
+            "AT-21"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-22",
+      "test_paths": [
+        "tests/acceptance/test_at_22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_22.py::test_access_attempt_by_underwriter_is_refused_and_logged",
+          "markers": [
+            "AT-22"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_22.py::test_decision_screen_data_shows_no_monitoring_information",
+          "markers": [
+            "AT-22"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/acceptance/test_at_22.py::test_monitoring_information_is_not_retrievable_through_the_fact_store",
+          "markers": [
+            "AT-22"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-23",
+      "test_paths": [
+        "tests/rules/test_ar05.py",
+        "tests/workflow/test_hpml_closing_evidence.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar05.py::test_hpml_status_is_known_while_second_appraisal_facts_are_missing",
+          "markers": [
+            "AT-23"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_hpml_closing_evidence.py::test_hpml_pending_blocks_closing_even_after_non_hpml_override",
+          "markers": [
+            "AT-23"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-24",
+      "test_paths": [
+        "tests/acceptance/test_a16_focused_evidence.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at24_hpml_exemption_and_reg_b_are_independent_on_same_request",
+          "markers": [
+            "AT-24"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-25",
+      "test_paths": [
+        "tests/api/test_joint_intent_offer.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_joint_intent_offer.py::test_joint_late_exception_is_demo_only_and_reviewer_approved",
+          "markers": [
+            "AT-25"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-26",
+      "test_paths": [
+        "tests/api/test_at_26.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_at_26.py::test_at26_combined_denial_conflict_and_distinct_missing_ar08",
+          "markers": [
+            "AT-26"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-27",
+      "test_paths": [
+        "tests/acceptance/test_a16_focused_evidence.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at27_consumer_appraisal_type_remains_decided_while_income_duty_unknown",
+          "markers": [
+            "AT-27"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-28",
+      "test_paths": [
+        "tests/acceptance/test_at_20.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_20.py::test_an_analysis_on_file_goes_stale_when_the_mixed_allocation_changes",
+          "markers": [
+            "AT-20",
+            "AT-28"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-29",
+      "test_paths": [
+        "tests/deadlines/test_a16_at29.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/deadlines/test_a16_at29.py::test_at29_dl28_missed_before_denial_is_preserved_and_reversal_gets_new_occurrence",
+          "markers": [
+            "AT-29"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-30",
+      "test_paths": [
+        "tests/acceptance/test_a16_focused_evidence.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at30_required_coverage_is_250000_for_partial_association_policy",
+          "markers": [
+            "AT-30"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-31",
+      "test_paths": [
+        "tests/acceptance/test_a16_focused_evidence.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at31_actual_senior_lien_exception_delivers_conditional_notice_with_n06",
+          "markers": [
+            "AT-31"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-32",
+      "test_paths": [
+        "tests/rules/test_ar14.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[None]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis1]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis2]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis3]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis4]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[basis5]",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_documented_nonfarmer_rural_home_requires_actual_borrower_facts",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar14.py::test_ybs_unknown_farming_status_is_not_proved_nonfarmer",
+          "markers": [
+            "AT-32"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-33",
+      "test_paths": [
+        "tests/controls/test_a16_at33.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/controls/test_a16_at33.py::test_at33_seeded_decision_without_decider_fails_and_valid_seed_passes",
+          "markers": [
+            "AT-33"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-34",
+      "test_paths": [
+        "tests/api/test_a12_review_completion.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_evaluation_completion_matches_received_list_and_preserves_due_date[2027-05-22-met]",
+          "markers": [
+            "AT-34"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_evaluation_completion_matches_received_list_and_preserves_due_date[2027-05-23-missed]",
+          "markers": [
+            "AT-34"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-35",
+      "test_paths": [
+        "tests/web/test_a13_shared_pricing.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/web/test_a13_shared_pricing.py::test_shared_rate_on_screen_requires_a_current_group",
+          "markers": [
+            "AT-35"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-36",
+      "test_paths": [
+        "tests/api/test_a14_flood_completion.py",
+        "tests/api/test_a14_flood_duty_recurrence.py",
+        "tests/api/test_a16_flood_structure_creation.py",
+        "tests/web/test_a14_flood_duty.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_refuses_other_application_and_non_form_document",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_rejects_sibling_and_old_unscoped_event",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_uses_exact_duty_form_and_document",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_options_require_matching_sfhdf_before_action",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_another_structure_keeps_met_row_and_opens_a_new_duty",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_reversal_keeps_prior_building_evidence_and_new_epoch",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_alias_and_equivalent_evaluations_do_not_open_another_duty",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_legacy_unscoped_completion_stays_historical_without_satisfying_new_building",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_new_building_even_when_ar16_result_stays_unchanged",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_same_building_on_separate_credit_requests_has_distinct_duties",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_unknown_new_building_never_clears_sibling_conditions",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values0-keys0]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values1-keys1]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values2-keys2]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/web/test_a14_flood_duty.py::test_recur_screen_offers_an_act_only_for_the_linked_current_form",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-37",
+      "test_paths": [
+        "tests/acceptance/test_at_37.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_at_37.py::test_at37_real_locked_row_preserves_all_three_source_version_types",
+          "markers": [
+            "AT-37"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-38",
+      "test_paths": [
+        "tests/api/test_a12_hmda_completion.py",
+        "tests/api/test_a12_review_completion.py",
+        "tests/api/test_a12_trid_completion.py",
+        "tests/api/test_a12_valuation_completion.py",
+        "tests/api/test_a16_at38.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_external_submission_is_year_scoped[2027-02-26T09:00:00-06:00-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_external_submission_is_year_scoped[2027-03-02T09:00:00-06:00-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_recorded_row_uses_real_quarter_and_record_time[2027-04-29T09:00:00-06:00-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_recorded_row_uses_real_quarter_and_record_time[2027-05-02T09:00:00-06:00-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_reasons_completion_matches_request_and_preserves_due_date[2027-04-01-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_review_completion.py::test_reasons_completion_matches_request_and_preserves_due_date[2027-04-02-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-18T10:00:00-05:00-CD-ON-met]",
+          "markers": [
+            "AT-38",
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-19T10:00:00-05:00-CD-LATE-missed]",
+          "markers": [
+            "AT-38",
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07b_correction_does_not_complete_other_information_event",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07b_uses_info_trigger_and_actual_corrected_cd[CD-INFO-LATE-missed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07b_uses_info_trigger_and_actual_corrected_cd[CD-INFO-ON-met]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-2-met-DL-14b]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-2-met-DL-16 not closed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-3-missed-DL-14b]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-3-missed-DL-16 not closed]",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_at38.py::test_at38_corrected_disclosure_before_later_refund_stays_missed",
+          "markers": [
+            "AT-38"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-39",
+      "test_paths": [
+        "tests/api/test_at_39.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_at_39.py::test_at39_one_decision_report_reason_narrative_and_fig",
+          "markers": [
+            "AT-39"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-40",
+      "test_paths": [
+        "tests/acceptance/test_a16_focused_evidence.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at40_hvcre_agricultural_land_is_not_hmda_primary_agricultural_use",
+          "markers": [
+            "AT-40"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-41",
+      "test_paths": [
+        "tests/api/test_b02_guarantee_signatures.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_applicant_can_volunteer_spouse_when_additional_liability_needed",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_business_officer_allowed_but_officers_spouse_not_automatically_required",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_creditor_cannot_require_a_spouse_for_additional_liability[False]",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_creditor_cannot_require_a_spouse_for_additional_liability[True]",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_qualified_individual_cannot_be_required_to_add_third_party",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_security_only_is_not_a_guarantee",
+          "markers": [
+            "AT-41"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-42",
+      "test_paths": [
+        "tests/api/test_b02_guarantee_lineage.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_b02_guarantee_lineage.py::test_guarantee_changed_and_ended_in_one_application_refreshes_the_providers_other_application",
+          "markers": [
+            "AT-42"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-43",
+      "test_paths": [
+        "tests/services/test_b05_hvcre_reclassification.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/services/test_b05_hvcre_reclassification.py::test_reclass_records_supported_weight_with_original_intact",
+          "markers": [
+            "AT-43"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-44",
+      "test_paths": [
+        "tests/api/test_b03_organization.py",
+        "tests/api/test_b03_originator_recording.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_b03_organization.py::test_organization_assignment_is_explicit_and_has_history",
+          "markers": [
+            "AT-44"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b03_originator_recording.py::test_originator_profile_and_involvement_are_distinct_authorized_acts[u-comp]",
+          "markers": [
+            "AT-44"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_b03_originator_recording.py::test_originator_profile_and_involvement_are_distinct_authorized_acts[u-officer]",
+          "markers": [
+            "AT-44"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-45",
+      "test_paths": [
+        "tests/reports/test_b04_classification_report.py",
+        "tests/workflow/test_b04_classification_offer.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/reports/test_b04_classification_report.py::test_classification_reconciles_immutable_booked_principal",
+          "markers": [
+            "AT-45"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_b04_classification_offer.py::test_classification_business_offer_requires_supported_activity",
+          "markers": [
+            "AT-45"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-46",
+      "test_paths": [
+        "tests/api/test_b06_rating_assessment.py",
+        "tests/services/test_b06_rating.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_b06_rating_assessment.py::test_rating_assessment_separate_actual_class_and_unknown_lgd",
+          "markers": [
+            "AT-46"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_b06_rating.py::test_rating_grade_11_persisted_with_same_delegation_12_refused",
+          "markers": [
+            "AT-46"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-47",
+      "test_paths": [
+        "tests/api/test_c07_at47_purpose_private.py",
+        "tests/rules/test_ar20.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_c07_at47_purpose_private.py::test_respa_mixed_entity_consumer_then_stale_purpose_is_indeterminate",
+          "markers": [
+            "AT-47"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_scope_independent_of_acreage_purpose_and_trid",
+          "markers": [
+            "AT-47"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-48",
+      "test_paths": [
+        "tests/rules/test_ar20.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_bridge_construction_boundaries",
+          "markers": [
+            "AT-48"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_current_state_lien_and_exact_attestation",
+          "markers": [
+            "AT-48"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-49",
+      "test_paths": [
+        "tests/api/test_c07_at49_routes_private.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[assistance]",
+          "markers": [
+            "AT-49"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[incomplete]",
+          "markers": [
+            "AT-49"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[integrated]",
+          "markers": [
+            "AT-49"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-50",
+      "test_paths": [
+        "tests/api/test_respa_counseling.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_respa_counseling.py::test_respa_counseling_friday_calendar_early_late_denial_at50[2027-03-01T11:00:00-06:00-not_applicable]",
+          "markers": [
+            "AT-50"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_respa_counseling.py::test_respa_counseling_friday_calendar_early_late_denial_at50[2027-03-04T11:00:00-06:00-missed]",
+          "markers": [
+            "AT-50"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-51",
+      "test_paths": [
+        "tests/api/test_respa_referral_projection_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_respa_referral_projection_draft.py::test_respa_referral_distinguishes_referred_people_and_required_lender_route",
+          "markers": [
+            "AT-51"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-52",
+      "test_paths": [
+        "tests/api/test_t07_escrow.py",
+        "tests/calc/test_t07_escrow.py",
+        "tests/deadlines/test_t07_escrow_statement.py",
+        "tests/deadlines/test_t07_escrow_timing.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_t07_escrow.py::test_escrow_api_requires_scoped_account_and_delivery_evidence",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t07_escrow.py::test_escrow_annual_charges_and_cushion",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_deadline_uses_actual_settlement",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_has_content_and_needs_matching_delivery",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_missed_or_exempt_by_actual_scope[covered-missed]",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_missed_or_exempt_by_actual_scope[exempt-not_applicable]",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/deadlines/test_t07_escrow_timing.py::test_escrow_conditional_statement_uses_actual_settlement",
+          "markers": [
+            "AT-52"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-53",
+      "test_paths": [
+        "tests/rules/test_ar20.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_assumption_conversion_and_secondary_market_are_distinct",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_two_requests_share_a_property_not_each_others_evidence[missing_lender]",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_two_requests_share_a_property_not_each_others_evidence[missing_lien]",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar20.py::test_respa_vacant_placement_does_not_require_a_fictitious_existing_home",
+          "markers": [
+            "AT-53"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-54",
+      "test_paths": [
+        "tests/api/test_c05_mla_spouse_private.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_c05_mla_spouse_private.py::test_mla_spouse_personal_loan_uses_distinct_source_evidence",
+          "markers": [
+            "AT-54"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-55",
+      "test_paths": [
+        "tests/rules/test_mla_check_timing_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_mla_check_timing_draft.py::test_mla_at55_scoped_retained_sources_and_each_timing_route",
+          "markers": [
+            "AT-55"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-56",
+      "test_paths": [
+        "tests/api/test_c07_at56_cooperative_private.py",
+        "tests/api/test_mla_cashout_scope.py",
+        "tests/api/test_mla_vehicle_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_c07_at56_cooperative_private.py::test_mla_cooperative_exact_documented_lien_does_not_depend_on_real_property_attachment[N]",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_c07_at56_cooperative_private.py::test_mla_cooperative_exact_documented_lien_does_not_depend_on_real_property_attachment[Y]",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_mla_cashout_scope.py::test_mla_cashout_tractor_allocation_and_lien_match",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_mla_vehicle_draft.py::test_mla_vehicle_purchase_same_car_and_changed_allocation",
+          "markers": [
+            "AT-56"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-57",
+      "test_paths": [
+        "tests/calc/test_c06_mapr_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[120000.00-123600.00-36.000-at_limit]",
+          "markers": [
+            "AT-57"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[120000.00-123600.10-36.001-above]",
+          "markers": [
+            "AT-57"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[300000.00-309000.10-36.000-above]",
+          "markers": [
+            "AT-57"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-58",
+      "test_paths": [
+        "tests/test_c06_acceptance_trace_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at58_pure_separate_term_restrictions_and_exceptions",
+          "markers": [
+            "AT-58"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-59",
+      "test_paths": [
+        "tests/test_c06_acceptance_trace_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at59_pure_timing_recipient_and_tollfree_no_call",
+          "markers": [
+            "AT-59"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-60",
+      "test_paths": [
+        "tests/test_c06_acceptance_trace_draft.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at60_pure_no_balance_participation_limit_and_card_exception",
+          "markers": [
+            "AT-60"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-61",
+      "test_paths": [
+        "tests/api/test_a12_trid_completion.py",
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-18T10:00:00-05:00-CD-ON-met]",
+          "markers": [
+            "AT-38",
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-19T10:00:00-05:00-CD-LATE-missed]",
+          "markers": [
+            "AT-38",
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_official_refund_components",
+          "markers": [
+            "AT-61"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-62",
+      "test_paths": [
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_unobtained_and_unknown_service",
+          "markers": [
+            "AT-62"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-63",
+      "test_paths": [
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_revision_group_five_plus_six_timing",
+          "markers": [
+            "AT-63"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-64",
+      "test_paths": [
+        "tests/calc/test_t06_loan_calculations.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_projected_payment_prints_rounded_lines_without_losing_exact_evidence",
+          "markers": [
+            "AT-64"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-65",
+      "test_paths": [
+        "tests/services/test_t09_closing_cash_comparison.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.00-False-False]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.00-False-True]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.01-True-False]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_cost_comparison_keeps_cents_in_both_tables[0.01-True-True]",
+          "markers": [
+            "AT-65"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-66",
+      "test_paths": [
+        "tests/calc/test_t05_appendix_j.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_odd_final_payment_alone_uses_regular_accuracy_limit",
+          "markers": [
+            "AT-66"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-67",
+      "test_paths": [
+        "tests/calc/test_t05_appendix_j.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_construction",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-02-10-1978-04-01-month-1-1-fraction0]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-02-23-1978-03-01-semimonth-1-0-fraction1]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-03-20-1978-04-21-week-1-4-fraction3]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1978-05-23-1978-10-01-month-3-1-fraction2]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1979-04-10-1979-06-12-month-1-2-fraction4]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t05_appendix_j.py::test_official_date_coordinates[1979-04-10-1979-09-18-month-1-5-fraction5]",
+          "markers": [
+            "AT-67"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-68",
+      "test_paths": [
+        "tests/calc/test_t06_loan_calculations.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_finance_charge_official_scheduled_payments[payments0-expected_charge0-expected_apr0]",
+          "markers": [
+            "AT-68"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_finance_charge_official_scheduled_payments[payments1-expected_charge1-expected_apr1]",
+          "markers": [
+            "AT-68"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-69",
+      "test_paths": [
+        "tests/calc/test_t07_escrow.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t07_escrow.py::test_escrow_appendix_e_aggregate",
+          "markers": [
+            "AT-69"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-70",
+      "test_paths": [
+        "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py::test_corrected_closing_disclosure_fee_only_end_to_end[100.00-False-True]",
+          "markers": [
+            "AT-70"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py::test_corrected_closing_disclosure_fee_only_end_to_end[20000.00-True-False]",
+          "markers": [
+            "AT-70"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-71",
+      "test_paths": [
+        "tests/api/test_t03_provider_list.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_t03_provider_list.py::test_provider_list_delivery_before_receipt_and_short_closing_interval[8-missed]",
+          "markers": [
+            "AT-71"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t03_provider_list.py::test_provider_list_delivery_before_receipt_and_short_closing_interval[9-met]",
+          "markers": [
+            "AT-71"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-72",
+      "test_paths": [
+        "tests/calc/test_t06_loan_calculations.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_amount_financed_deducts_prepaid_charge_for_cash_and_financed_fees[2500-2460]",
+          "markers": [
+            "AT-72"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/calc/test_t06_loan_calculations.py::test_amount_financed_deducts_prepaid_charge_for_cash_and_financed_fees[2540-2500]",
+          "markers": [
+            "AT-72"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-73",
+      "test_paths": [
+        "tests/services/test_t09_closing_cash_comparison.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_purchase_cash_to_close_with_lender_and_seller_credits",
+          "markers": [
+            "AT-73"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-74",
+      "test_paths": [
+        "tests/services/test_t09_closing_cash_comparison.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_alternative_cash_to_close_for_refinance_paid_to_borrower",
+          "markers": [
+            "AT-74"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-75",
+      "test_paths": [
+        "tests/services/test_t09_corrected_wait.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/services/test_t09_corrected_wait.py::test_corrected_fee_change_can_require_wait_but_mortgage_tolerance_can_preserve_accuracy",
+          "markers": [
+            "AT-75"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-76",
+      "test_paths": [
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_credits_and_prior_refund",
+          "markers": [
+            "AT-76"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-77",
+      "test_paths": [
+        "tests/workflow/test_t03_fee_model.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts0-f1-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts1-g1-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts2-g1-ten_percent_aggregate]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts3-g2-no_limit]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts4-g3-no_limit]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts5-f3-ten_percent_aggregate]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts6-f3-no_limit]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts7-f3-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts8-g2-zero]",
+          "markers": [
+            "AT-77"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-78",
+      "test_paths": [
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_net_recording_fee_after_refund",
+          "markers": [
+            "AT-78"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-79",
+      "test_paths": [
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_revised_estimate_resets_only_timely_authorized_charges",
+          "markers": [
+            "AT-79",
+            "AT-80"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-80",
+      "test_paths": [
+        "tests/calc/test_t04_tolerance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_revised_estimate_resets_only_timely_authorized_charges",
+          "markers": [
+            "AT-79",
+            "AT-80"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-81",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+          "markers": [
+            "AT-81",
+            "AT-82",
+            "AT-92"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-82",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+          "markers": [
+            "AT-81",
+            "AT-82",
+            "AT-92"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-83",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_points_and_fees_tiers",
+          "markers": [
+            "AT-83",
+            "AT-84"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-84",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_points_and_fees_tiers",
+          "markers": [
+            "AT-83",
+            "AT-84"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+          "markers": [
+            "AT-84",
+            "AT-87",
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-85",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_presumption_and_transfer",
+          "markers": [
+            "AT-85"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-86",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_asset_lookback",
+          "markers": [
+            "AT-86"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-87",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+          "markers": [
+            "AT-84",
+            "AT-87",
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-88",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[balloon]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[forward_commitment]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[interest_only]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[term]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+          "markers": [
+            "AT-84",
+            "AT-87",
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-89",
+      "test_paths": [
+        "tests/api/test_t11_dti_reliance.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_t11_dti_reliance.py::test_dti_is_not_reported_when_an_application_is_withdrawn_before_decision",
+          "markers": [
+            "AT-89"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-90",
+      "test_paths": [
+        "tests/rules/test_ar05.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar05.py::test_atr_exclusion_and_legacy_qm_flag_do_not_supply_qm_appraisal_exemption",
+          "markers": [
+            "AT-90"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-91",
+      "test_paths": [
+        "tests/api/test_t12_atr.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_cannot_rely_on_securing_dwelling_value",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_page_explains_missing_verified_factors",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_rejects_balloon_maximum_below_first_payment",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_scope_exclusion_requires_a_linked_document_and_current_scope",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_scope_versions_and_terms_at_offer_and_closing",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_atr_without_verified_income_blocks_offer_but_can_deny",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_balloon_maximum_comparison_requires_monthly_terms",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_t12_atr.py::test_saved_atr_with_ineligible_or_malformed_dwelling_value_blocks_gates",
+          "markers": [
+            "AT-91"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-92",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_reference_payments_and_monthly_obligations",
+          "markers": [
+            "AT-81",
+            "AT-82",
+            "AT-92"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-93",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[balloon]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[forward_commitment]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[interest_only]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_general_evidence_stays_separate_from_non_qm[term]",
+          "markers": [
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_qm_product_count_and_underwriting_payment",
+          "markers": [
+            "AT-84",
+            "AT-87",
+            "AT-88",
+            "AT-93"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-94",
+      "test_paths": [
+        "tests/rules/test_ar22.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/rules/test_ar22.py::test_atr_documented_scope_exemption_and_permanent_phase",
+          "markers": [
+            "AT-94"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    }
+  ]
+}

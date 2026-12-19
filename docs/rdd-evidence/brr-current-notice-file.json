@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/brr/current_notice.py",
+  "multiset_sha256": "61ac441cf4fa968110ee97fc1d3c87d468eb0524ddc08e12e83be93b1f7f9d62",
+  "source_step": "05a-borrower-rights",
+  "identities": 150,
+  "occurrences": 218,
+  "role": "Separate dated formal native BRR notice snapshot and attested D02 courtesy evidence screen.",
+  "basis": "Reviewed residual source roles for source and projection identity, exact dated formal notice and native coverage guards, borrower and notice receipt identities, chronological attestation, selected courtesy policy values and explicit unevaluated results. Actual native formal and courtesy tests exercise supported outcomes, different dates, changed/missing/ambiguous policy, source drift, each borrower scope and timing holds. Courtesy does not establish formal notice or legal coverage; attested records are not independently verified and formal snapshot does not establish later applicability."
+}

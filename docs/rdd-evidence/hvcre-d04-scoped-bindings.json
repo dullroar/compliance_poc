@@ -1,0 +1,30 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "hvcre.exposure.risk_weight": {
+      "setting": "hvcre.exposure.risk_weight",
+      "reader": "compliance_mcp/hvcre/current.py:review_risk_weight",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_risk_weight"
+      ],
+      "basis": "The verified 150-percent continuity selection is returned for an independently supplied positive classification; value mutation changes the returned rate and absent classification holds."
+    },
+    "lender.d04.cancel_queued_sends": {
+      "setting": "lender.d04.cancel_queued_sends",
+      "reader": "compliance_mcp/esign/current_transition.py:module",
+      "readers": [
+        "compliance_mcp/esign/current_transition.py:module"
+      ],
+      "basis": "The verified D04 policy table is selected by the scoped withdrawal reviewer; changed, missing or duplicate policy rows hold. Evidence is attested and no send or cancellation is performed."
+    },
+    "lender.d04.uncertain_order_review": {
+      "setting": "lender.d04.uncertain_order_review",
+      "reader": "compliance_mcp/esign/current_transition.py:module",
+      "readers": [
+        "compliance_mcp/esign/current_transition.py:module"
+      ],
+      "basis": "The verified D04 policy table is selected by the scoped withdrawal reviewer; changed, missing or duplicate policy rows hold. Event ordering remains evidence review, not legal consent validation."
+    }
+  }
+}

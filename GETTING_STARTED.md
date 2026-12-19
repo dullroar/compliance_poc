@@ -4,6 +4,8 @@ Technical setup, runtime providers, CLI usage, deterministic evaluator contracts
 
 **Use synthetic or de-identified data only.** All rule packs are `draft_engineering_review` and require compliance and legal review before reliance.
 
+The offline checks below do not start an agent server or call a model provider. A live provider or hosted tool requires separate authorization, the provider guards in [AGENTS.md](AGENTS.md), and the applicable cost and data controls. Do not put credentials or loan facts into tracked files or logs.
+
 ---
 
 ## Architecture overview & testing policy
@@ -45,6 +47,151 @@ python3 scripts/trace_spec.py --all          # evaluator, tests, templates and s
 | `llim` | Lending Limit Compliance Agent | 12 CFR part 614 subpart J | |
 | `auditor` | Compliance Auditor | Cross-regime | Runs automatically after batch; its own `auditor_evaluate` tool reviews the other agents' results |
 | `narrative` | Narrative Agent | Report generation | Requires `--narrative-out`; no tool or decision record. Writes one summary of at most 150 words; code assembles the rest of the report |
+
+---
+
+## Set up the offline environment
+
+Use Python 3.12 and a virtual environment. The default requirements include pinned MCP constraints; they do not lock every transitive dependency. To reproduce a known environment, retain an operator-reviewed wheelhouse and version inventory. A first installation without a wheelhouse needs package network access.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/import_rdd.py --check
+python scripts/project_rdd.py --check
+PYTHONPATH=tests python -m unittest -v test_review_dispatch.DispatchTests.test_current_hpml_scoped_and_missing_proof
+```
+
+For a prepared wheelhouse, replace the install command with `python -m pip install --no-index --find-links "$WHEELHOUSE" -r requirements.txt`. Populate and review the wheelhouse separately; this command makes no package network request. The smoke test evaluates a synthetic case and checks the current installed release. It does not launch the A2A fan-out or a provider. The wider offline suite is `python -m unittest discover -s tests -v` with no `RUN_LIVE_*` flags.
+
+## Bounded ECOA notice clock
+
+For an offline, explicitly selected completed-approval timing check, pass a
+synthetic canonical ECOA case on standard input:
+
+```bash
+python -m compliance_mcp.ecoa.current_cli --current-clock < synthetic-ecoa-case.json
+```
+
+For example, the input file can hold this synthetic case:
+
+```json
+{
+  "application_received_date": "2026-10-07",
+  "application_complete_date": "2026-10-07",
+  "decision_date": "2026-10-08",
+  "decision_type": "approved_as_requested",
+  "business_credit": false,
+  "status_inquiry": {"contemplated": false},
+  "notice": {"sent": true, "date": "2026-11-06"}
+}
+```
+
+The command requires `--current-clock`, reads at most the review wire limit,
+and makes no model or network call. It selects the recorded completed
+application date, not the review date. The installed source row covers only
+2026-10-07. It currently supports a sent approval notice for non-business
+credit with recorded chronological events and no status-inquiry exception.
+Other cases and dates return `unavailable`; malformed input or an active trace
+exits nonzero with a sanitized error. The response contains the selected native
+rule and its message, source row, release identity and decision ID. It is not
+an evaluation of the other ECOA duties. Keep the case and output private.
+
+## Bounded D01 prompt-notice policy
+
+The separate D01 screen compares recorded completion, decision and written
+dispatch acts with the fictional lender’s dated operating targets. It does not
+evaluate Regulation B or Part 617 legal notice timing. It requires explicit
+opt-in and does not call a provider:
+
+```bash
+python -m compliance_mcp.ecoa.current_cli --prompt-policy <<'JSON'
+{"application_complete_date":"2027-03-03","decision_date":"2027-03-18","dispatch_date":"2027-03-18","review_date":"2027-03-18","notice_sent":true,"notice_written":true}
+JSON
+```
+
+The reader selects the released rows at the relevant event dates. Missing,
+conflicting or pre-adoption acts and unsupported policy values return
+`unavailable`. Next-day dispatch requires escalation; later dispatch is routed
+for review. The separate legal clock and actual notice delivery remain separate.
+
+## Bounded LLIM source-date screen
+
+The offline LLIM screen reads a canonical native LLIM case and a separate
+recorded-evidence object. Invoke it explicitly:
+
+```bash
+python -m compliance_mcp.llim.current_cli --current-limit < synthetic-llim-request.json
+```
+
+The request has `case` and `evidence` objects. Evidence supplies the portfolio
+as-of date, an explicit completeness attestation, the reported existing total,
+and opaque `ref-...` portfolio/base references and versions. The reader
+checks those values against nonempty recorded obligations, the prior month-end
+base date and the authenticated source row. It returns the native limit rule
+with `portfolio_completeness: attested_not_independently_verified`. Related
+borrowers, exclusions, mergers and other complex cases remain unavailable.
+
+The released 15% source row is applicable only on its selected source date;
+in particular, the 2026-12-07 row does not establish a March 2027 legal limit.
+The internal 10% warning is not evaluated by this screen. No provider is called.
+
+## Conditional MLA MAPR comparison
+
+The offline MLA screen compares a separately documented, precomputed closed-end
+MAPR with the selected source-date ceiling. It does not decide whether the
+credit or borrower is covered, establish a safe harbor, calculate charges, or
+verify the submitted MAPR. The comparison accepts an exact decimal string with
+at most six integer and nine fractional digits and requires opaque evidence references:
+
+```bash
+python -m compliance_mcp.mla.current_cli --current-mapr <<'JSON'
+{"obligation_date":"2026-12-07","review_date":"2026-12-07","credit_type":"closed_end","mapr":"36","mapr_basis":"documented_computed_mapr","mapr_ref":"ref-mapr","mapr_version":"ref-v1"}
+JSON
+```
+
+The installed 36% source snapshot covers 2026-12-07 only. A March 2027
+obligation remains unavailable; the fictional-lender D24 policy and legal
+covered-person evidence require their own dates and proofs. This command does
+not call a provider.
+
+## Paired review and limits
+
+LOS starts a bounded local reviewer only when a permitted user requests a review. Configure the absolute Compliance checkout and Python paths in the LOS process as `RDD_REVIEW_ROOT` and `RDD_REVIEW_PYTHON`. The installed Foundation bundle and configuration must match in both checkouts. The request selects the actual case and contains scoped evidence; the command does not accept caller-supplied paths or a role override. See the [suite guide](docs/suite.md) and [synthetic assumptions](docs/rdd-demo-assumptions.md). Missing, unavailable or differently scoped inputs stay visible and are not passes. The synthetic March mode uses named assumptions; it is not a claim about a published future observation.
+
+The older CLI, A2A launcher, optional LangGraph engine and narration examples below are separate from that offline smoke test. They may start services or call providers. Do not run provider examples without explicit authorization. To diagnose the paired path, first check the two executable paths, installed lock and source dates; rerun only after resolving a mismatch. A disconnected reviewer leaves the LOS review unavailable.
+
+## Installed release and evidence boundaries
+
+This checkout's `suite.lock.json` identifies Foundation contract **1.1**.
+The release checks authenticate the installed bundle and projections. The
+[joined issue ledger](docs/rdd-issues.md) records which behaviors have evidence
+and which issues remain open for further review. The [lender decisions](plans/archive/rdd-review/reference/lender-decisions.md)
+and [regulatory decisions](plans/archive/rdd-review/reference/regulatory-decisions.md)
+record the adopted policy, synthetic assumptions and dated source windows.
+
+The offline smoke test below runs a local child process for both roles. It
+exercises the native YBS route and checks the shared evidence commitments.
+
+```bash
+PYTHONPATH=tests python -m unittest -v test_review_process.ReviewProcessTests.test_both_roles_use_real_native_ybs_and_equal_commitments
+```
+
+To render the expandable roster in a standalone Markdown report, call
+`compliance_common.templates.report.build_report(results, include_directory=True)`
+with the assembled role results. The roster includes the requested domains and
+their primary authority links. The renderer uses local data.
+
+## Offline release checks
+
+```bash
+python scripts/import_rdd.py --check
+python scripts/project_rdd.py --check
+python scripts/check_rdd_coverage.py --poc-report
+```
+
+Run `python scripts/check_rdd_coverage.py --strict` to verify the reconciled inventory and its supporting receipts. The native issue ledger records the remaining legal and case-evidence questions. The following sections describe setup and optional operator workflows.
 
 ---
 
@@ -452,3 +599,316 @@ For an agent with no tool (as `narrative`):
 - **Conversation history**: the REPL maintains in-memory history per session only. Use `save <filename>` to persist a session for audit purposes.
 - **Model pinning**: set `COMPLIANCE_MODEL` in `.env` to lock a specific model version for reproducibility, or pass `model=` / `--model` for a single run.
 - **Token budget**: `MAX_TOKENS=8192` covers full structured output. Increase if a specific agent consistently truncates.
+
+### D17 recorded cash-flow reconciliation
+
+`compliance_mcp.atr.current.evaluate_d17_evidence` is a standalone offline
+institution-policy screen, active only when the D17 release has a unique active
+row for each required setting. Supply `event_date` and `subject_ref`; complete
+`income_items`, `obligations`, and `tradelines` lists with their corresponding
+`incomes_complete`, `obligations_complete`, and `tradelines_complete` attestations;
+and decimal strings `reported_debt`, `reported_dti` (percentage points), and
+`reported_residual`. All amounts are monthly. Every item identifies its subject,
+`as_of`, `source_ref`, `source_version`, and attested `verified` status. Income
+items also declare `subject_dwelling: false`; obligation kinds are `mortgage`,
+`tradeline`, or `other`. Each included tradeline names exactly one tradeline
+obligation; paid-off and excluded lines need documented dispositions. Identifiers
+and source references use opaque `ref-...` values. Optional `signed_ability` and
+`second_review` records use the same subject, date, source and verification fields
+and respectively assert `signed` or `performed`.
+
+The result compares the recorded figures using the released 0.05 percentage-point
+and $0.50 reconciliation tolerances. A discrepancy or nonpositive residual signals
+second review; a recorded review and signed finding are separate attestations.
+Neither positive residual nor a matching calculation determines ability, ATR, or
+QM eligibility, and the reader does not independently verify the evidence. Missing,
+ambiguous, unsupported or unmatched evidence returns `None`.
+
+### D21 committee-record review schedule
+
+`compliance_mcp.records.current.evaluate_committee_record` selects the released
+committee-record period at the actual final disposition (`event_date` must equal
+`disposition_date`). It accepts explicit final-disposition evidence, attested
+later retention-floor dates and legal-hold status. The result is a review date,
+not authority to delete records or a legal sufficiency determination. Missing
+triggers, incomplete floor inventories, unsupported record classes and leap-day
+anniversaries without a defined convention are held. Loan-life triggers require
+separate evidence and are not calculated by this reader.
+
+### D19 creditor-open day
+
+`compliance_mcp.timing.current.evaluate_creditor_day` classifies one recorded
+`event_date` using the active D19 policy and a caller-attested complete list of
+observed-holiday and dated-closure dates, identified by opaque `calendar_ref`
+and `calendar_version` values. It does not independently verify the calendar,
+calculate a precise legal business day, or determine whether a clock may reset.
+Missing, duplicate or unsupported calendar evidence returns `None`.
+
+The opted-in booked TRID diagnostic uses the independently matched release's
+`trid.precise.legal_holidays` for the legal-day calculations. The recorded
+annual rows cover 2026 through 2028. The calculation excludes Sundays and
+the dates in 5 U.S.C. § 6103(a). Under
+[CFPB comment 2(a)(6)-2](https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-2/),
+the Friday before a fixed Saturday holiday still counts. The diagnostic
+records each consulted annual row and holds if the release or a required
+year is unavailable. The ordinary creditor-open count still uses its
+separately recorded schedule and closure dates. The March assumption is
+continuity of the published legal holiday dates through the modeled booking.
+
+### D05 territory evidence screen
+
+`compliance_mcp.terr.current.evaluate_d05_policy` is a standalone institution
+policy screen for a completed loan with operations partly or wholly outside the
+stated territory. It selects the D05 rows at the recorded loan event and requires
+explicitly dated charter and lender/peer policy references; an attested complete
+peer search for the same borrower class and credit purpose, including different
+terms and collateral; and a compliance review of the recorded responses before
+the loan. Notice and affirmative concurrence are distinct. A no-peer search
+requires an independently signed, dated record. Times are explicit UTC instants;
+same-time loan and notice do not establish order.
+
+The reader checks the records supplied by the caller. It does not authenticate
+the charter, discover peers, verify policies or signatures, or decide legal
+territory coverage. A synthetic charter remains synthetic. Missing, conflicting,
+unsupported or out-of-window evidence returns `None`.
+
+### D22 stock and shared-cost reconciliation
+
+`compliance_mcp.stock.current.reconcile_recorded_costs` is a standalone
+institution-policy screen for one recorded shared cost across two or more loans
+of one holder. It verifies the D22 policy rows and the separately released
+LOS OI-06 allocation-method row, then checks the supplied shares against
+principal-weighted allocation. Exact cents use largest fractional remainder;
+equal remainders go to the ascending opaque loan reference. That tie-break is
+the screen's explicit convention, consistent with the LOS's sorted request
+order; the release does not independently specify it.
+
+The supported holdings model is one identified stock class with whole units and
+one stated per-unit price, with prior par value and new purchase recorded
+separately. Holdings, loan principals, cost evidence and source versions must be
+attested current on the event date. Stock is allocated only among loans recorded
+as requiring it. A shared origination charge needs explicit holder-to-lender,
+one-time loan-charge evidence. Missing holdings, mismatched holder, units,
+amounts, requirement or cents return `None`. A zero purchase does not establish
+zero existing holdings or a stock-risk disclosure.
+
+This screen does not authenticate the evidence, assess a direct per-loan charge,
+calculate an effective interest rate or legal APR, or decide disclosure
+compliance. The [Farm Credit Administration's borrower-rights page](https://www.fca.gov/bank-oversight/borrower-rights)
+describes effective-rate and at-risk-stock disclosure rights and their scope;
+it does not approve this allocation convention.
+
+### D11 recorded flood notice timing
+
+`compliance_mcp.fzd.current_notice.evaluate_notice_policy` screens one borrower
+and one servicer using explicit UTC instants and attested source/version
+references. It requires the borrower receipt to match the borrower and notice,
+and to be retained; the policy lead time is counted from receipt through the
+completion date. Shorter periods remain in review even if a review is recorded.
+Outside-servicer evidence includes its own matched retained receipt and a
+separate comparison with documented same-servicer hazard-insurance and property-tax
+notices. Late servicer identification remains in review; the screen does not
+prove immediate notice on identification. Self-servicing records the file copy and does not invent a second transmission. UTC calendar days are an
+explicit screen assumption; a different local calendar needs separate review.
+
+The released OI-03b ten-day target is an institution target. The [FCA
+interagency flood Q&A, Notice 2](https://www.fca.gov/bank-oversight/guidance-faqs/flood-insurance)
+says ten calendar days is generally reasonable while circumstances vary;
+[12 CFR 614.4955](https://www.ecfr.gov/current/title-12/chapter-VI/part-614/subpart-S/section-614.4955)
+requires reasonable borrower timing and separately addresses servicer timing and
+receipt retention. Neither the target nor this screen establishes legal
+reasonableness. The screen does not verify recipient evidence, decide whether
+the notice is required, review model content, or determine overall notice
+compliance. Missing or inconsistent evidence returns `None`.
+
+### D02 borrower rate-review notices
+
+`compliance_mcp.brr.current_notice` exposes two independent screens. The
+`evaluate_formal_snapshot` entry point verifies the BRR source digests against
+the release and invokes the native evaluator only for a completed approved loan
+whose closing and review fall on the exact 2026-12-07 source snapshot. It
+requires actual application, decision and scope facts and returns only the
+native coverage and rate-review notice outcomes. It does not decide a request
+for rate review or establish a later legal window.
+
+`evaluate_courtesy_policy` selects the released D02 policy at the closing date.
+It requires known TILA scope, a complete attested borrower list, and a separate
+matched written notice and receipt for each borrower by closing. Application,
+send, receipt and closing use explicit UTC instants. The borrower identities,
+principal-liability facts and notice content are caller attestations. This is a
+courtesy evidence screen; it does not evaluate formal legal recipient, legal
+coverage, or any rate-review request. Missing or inconsistent evidence returns
+`None`.
+
+The [FCA borrower-rights guidance](https://www.fca.gov/bank-oversight/borrower-rights)
+and the official [12 CFR part 617 text](https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol7/xhtml/CFR-2025-title12-vol7-part617.html)
+provide context. The result uses the release's dated native sources and does not
+extend them beyond the supported snapshot.
+
+### D13 synthetic HMDA institution-year evidence
+
+`compliance_mcp.hmda.current_evidence.review_institution_year` reads scoped,
+attested synthetic institution-year metadata and authenticates the selected
+2026 or 2027 FIG overview object against the release and acquisition index. It
+checks recorded first post-year-end run and job evidence only when the D13 job
+policy was active at that run. A draft, matching attested locked digests and
+an externally attested submission are distinct states; a locked register needs
+review against the fictional lender's draft-only policy. Missing submission
+evidence is `not_recorded`, not evidence that nothing was filed.
+
+The input contains opaque references and digest strings, not raw LAR values.
+The function does not independently verify those attestations, determine a real
+institution's reportability, check FIG field or code parity, determine filing
+readiness, or file anything. Quarterly and annual specialist reviews remain
+unevaluated. The [official 2026 FIG overview](https://ffiec.cfpb.gov/documentation/fig/2026/overview)
+describes the reporting format; the [FFIEC filing platform](https://ffiec.cfpb.gov/filing/)
+describes upload, review, certification and submission as separate activities.
+
+### D14 originator assignment evidence
+
+`compliance_mcp.hmda.current_originator.review_originator_evidence` selects the
+released FIG overview for the reporting year and the D14 policy at the actual
+action and correction approval dates. It checks an attested complete set of
+assignment intervals for one primary originator at the action; a current-only
+assignment or competing claims do not establish that history. Correction
+proposals require source, reason, superseded assignment, event order and an
+independent compliance specialist. Draft and locked registers stay distinct; a
+locked proposal must refer to matching attested original and retained digests.
+The screen never writes a register.
+
+Inputs use opaque references only. No raw NMLSR identifier or LAR is read or
+returned; the identifier evidence reference is an attestation, not verification
+of registration status. The screen does not determine HMDA reportability,
+submission, FIG field/code parity or legal compliance. It supports only the
+released 2026/2027 overview rows and does not backdate the D14 policy before
+its 2027-03-03 adoption. The official [2027 FIG overview](https://ffiec.cfpb.gov/documentation/fig/2027/overview)
+identifies field 95 and its format; it does not establish that the supplied
+assignment or identifier evidence is valid.
+
+### D08 material valuation successor evidence
+
+`compliance_mcp.cev.current_successor.review_material_successor` is a standalone
+D08 institution-policy screen. It requires a distinct post-decision successor
+linked to the valuation version used in the earlier decision, explicit value and
+source-document dates, versioned source references and hashes, the assigned
+independent evaluator, and a different independent reviewer. A value change of
+one cent, a calculation change or a method change signals that underwriting and
+delivery reviews must reopen. The function does not perform those actions.
+
+The source hashes, reviewer independence and preserved original-decision digest
+are caller attestations; the function does not read or authenticate the source
+documents. It does not determine appraisal type, legal sufficiency, board
+adoption, required bank approvals or whether a stricter legal trigger applies.
+The local LOS D08 witness retains an important limitation: its original
+completion does not link the report document, so that witness alone does not
+satisfy this screen. The [FCA collateral-evaluation guidance](https://www.fca.gov/bank-oversight/guidance-faqs/collateral-evaluations)
+discusses evaluation and independence requirements; it does not verify these
+particular attestations. The released CEV legal threshold snapshots do not cover
+the 2027 policy date.
+
+### D04 withdrawal transition evidence
+
+`compliance_mcp.esign.current_transition.review_withdrawal_transition` is a
+standalone policy-evidence screen scoped to one request, person and document
+class. It records withdrawal receipt and effect separately, and distinguishes
+prior electronic sends, queued items, blocked attempts, actual sends, fresh
+consent and a matched paper receipt. Events use explicit UTC instants. A blocked
+attempt does not establish a send. An actual send during the suppression period
+is recorded as a policy exception; a send after attested fresh consent remains in
+review because this screen does not establish consent validity. Missing,
+ambiguous or mismatched scope and event order return `None`.
+
+The released D04 policy calls for suppression upon receipt. The [E-SIGN Act,
+15 USC 7001(c)(4)](https://uscode.house.gov/us/usc/119-124/t15/s7001/)
+separately addresses the effect of withdrawal and the treatment of qualifying
+prior records. This screen does not determine statutory reasonableness, the
+validity of prior records or consent, or whether the underlying delivery was
+legally required. All source evidence is attested; no transmission is performed.
+The native 1.1 case does not carry these queue and timestamp details, so this
+screen does not close the full joined duty.
+
+### D18 per-consumer credit notice evidence
+
+`compliance_mcp.fcra.current_person_notice.review_person_notice_evidence`
+checks attested records for each consumer in a complete scoped list. Report use
+and score use are separate facts, with owner and source-version links. An
+explicitly selected adverse-action, ordinary risk-pricing or residential score
+route has its own notice version and matched recipient evidence; residential
+score qualification needs separate dated evidence. Actual and presumed receipts
+are counted separately, and a missing sibling notice is `not_recorded`.
+
+Inputs use opaque references and do not include scores, names, addresses or
+notice content. The screen does not establish applicability, legal timing,
+content, presumption sufficiency or reportability, and performs no transmission.
+It does not infer a cutoff proxy or prescreen exception. The released legal
+recipient and timing snapshots are dated 2026-12-07; the 2027 D18 rows are
+institution policy. For context, the [FTC's FCRA adverse-action guidance](https://www.ftc.gov/business-guidance/resources/using-consumer-reports-credit-decisions-what-know-about-adverse-action-risk-based-pricing-notices)
+distinguishes report-based adverse action from score use, while [CFPB Regulation
+V section 1022.74](https://www.consumerfinance.gov/rules-policy/regulations/1022/74/)
+addresses separate risk-pricing exceptions. This screen makes no determination
+under either source.
+
+### D06 age and normal-year income attestations
+
+`compliance_mcp.ybs.current_attestation` provides two separate standalone
+institution-policy screens for one attested active producer who is the sole
+primary obligor. `review_age_attestation` accepts an age in whole years attested
+as of the actual origination date; it does not accept a birth date.
+`review_normal_income_attestation` accepts a signed normal-year annual gross
+cash farm income assessment with a versioned source and completed-year records
+available by origination. A tax-receipt proxy, abnormal or new operation,
+missing source or after-origination evidence is held.
+
+Both screens select the dated P-5 adoption and D06 policy rows. They do not
+independently verify the attestations, change a booked classification, determine
+credit eligibility, or establish the complete multi-obligor/entity method. The
+native joined wire still lacks these separate evidence fields. The [FCA YBS
+FAQ](https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers)
+and [revised Bookletter 040](https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf)
+explain the program measures; the release's separately dated 2024 guidance row
+is not extended to the 2027 demonstration.
+
+### D01 recorded prompt-notice acts
+
+`compliance_mcp.ecoa.prompt_evidence.evaluate_recorded_prompt_acts` binds an
+attested completion, credit decision and written dispatch to the same request,
+version and applicant before invoking the released D01 operating targets. A
+matched actual receipt, a separately based presumed receipt, and no recorded
+receipt are distinct. Escalation evidence is also separate from the policy's
+escalation signal. Events use explicit UTC instants; ambiguous or inconsistent
+ordering returns `None`.
+
+The screen does not verify the underlying source, decide notice content or
+recipient eligibility, apply a legal clock, or send a communication. The [CFPB
+Regulation B notification rule](https://www.consumerfinance.gov/rules-policy/regulations/1002/9/)
+and [FCA borrower-rights guidance](https://www.fca.gov/bank-oversight/borrower-rights)
+address applicable duties separately from the fictional lender's 15-day,
+30-day and same-day operating controls.
+
+### Source-date first-lien HPML escrow record
+
+`compliance_mcp.hpml.escrow_snapshot.evaluate_recorded_escrow_snapshot` is a
+conditional native HPML escrow screen limited to the exact 2026-10-07 release
+source date. It requires an explicitly recorded first-lien scope, pricing and
+review evidence, no exemption claim, and a request-matched account record.
+Establishment must be recorded before consummation; an attested absence must be
+as of consummation and recorded afterward. Unknown account evidence stays
+`unable_to_determine`. A changed or missing source or unsupported date is held.
+
+The pricing, account and no-claim evidence is not independently verified. A
+recorded no-claim does not prove that an exemption is legally unavailable. The
+screen does not decide legal compliance or small-creditor QM status and does
+not extend the source to the 2027 scenario. The [CFPB's Regulation Z section
+1026.35](https://www.consumerfinance.gov/rules-policy/regulations/1026/2026-04-08/35/)
+sets out the escrow requirement and its separate exceptions.
+
+For later identification of an outside servicer, the D11 screen optionally
+accepts a versioned journal attestation linking the identification and send in
+adjacent sequence, in the same recorded UTC second, to the exact servicer,
+notice version and actual receipt. The result names that observation
+`same_recorded_second_order_attested`; missing, later and disputed evidence have
+separate labels. The source and receipt are not independently verified, and the
+servicer policy remains in review. The release does not define an elapsed-minute
+rule for “immediate.” The [FCA interagency flood Q&A](https://www.fca.gov/bank-oversight/guidance-faqs/flood-insurance)
+discusses the separate regulatory servicer-notice timing; this evidence screen
+does not determine whether that timing or the notice content is legally adequate.

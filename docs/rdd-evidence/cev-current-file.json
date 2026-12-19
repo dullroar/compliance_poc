@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/cev/current.py",
+  "multiset_sha256": "8242b62a952b024fa63e0e848b5c5ee935668c0cc6c84ca0e2fcb3d09fd8ba15",
+  "source_step": "10d-farm-readers",
+  "identities": 164,
+  "occurrences": 234,
+  "role": "CEV current threshold selection and scoped D08 evidence review",
+  "basis": "Reviewed release and dated-row selection, numerical threshold operators, D08 policy selections, successor evidence identity and chronology, material and clerical decisions, escalation and legal-policy isolation, and output provenance. This reader does not independently approve valuations or establish complete legal scope."
+}

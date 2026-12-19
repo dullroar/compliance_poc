@@ -1,0 +1,275 @@
+{
+  "basis": "Exact remaining stock preissue members introduced during step 11; source contexts reviewed against the preissue reconciliation fixture and negative scope and chronology tests. Source and issuance are attested; settlement, ownership and EIR remain unevaluated.",
+  "members": [
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "07fc8d79c14030a65ce30121969b77f904df4496f0192b0b020ae40d6fb0f54f",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'institution_policy_preissue_reconciliation'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "0a73e829d0708184fb9225be0653db52e1ee5a97ac8c64aa8a59c7f3edddf7fa",
+      "count": 6,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'holder_ref'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "0e96c0ce5675f56528c2789050b9b89cff868cf1e394eb91542a62ba2f5e1666",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'one_shared_cost_record'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "1420e22c21e182e885a0123a59ca34f4dcf73dd4852036c31bb8c50d519d7871",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'cost_source_ref'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "17478dc8ab20b5f1372bcffea24eecdae5f233d1483c2a1bcca592d4542848b4",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'event_date'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "2ab974254eb4cb950a9a59f2576d223e399959376ed27203e5564fe2c216db7b",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'loans'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'id'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'bundle_id'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "3b3cdceea90118f1e92c777fe791fcd5cfcd329bbf64f2dc0bffc2aee5e47200",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'review_at'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "4da439f9f7c05cb28a7e74f247d330c57c1984612c5c8934670b5b0fad92d95b",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'attested_before_issue'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "56a041db53df7299df922410ded8bcc7fe102417bcb91b826500fbfe973b366c",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "module: r'\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\Z'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "599999dbd00487c20937b3b73200b32e232f3767822f47eaabf5b80c66d88286",
+      "count": 3,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'reconciliation'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "609f1fec562c149d92d0f298922764a4a768df0bca753d2dd053f53541fa251e",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'cost_source_version'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "_time: 1",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "6c70a4e2bf1da8a817ddb7a1670effb3a60c9a1a189e379d105acf2de4c0f8e5",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'not_calculated'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "6f84385a5a80b3e569a278b71644693873914cdbd23ff157419d34b380347ca2",
+      "count": 3,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'not_evaluated'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "78af74f2c1866154a1e8124d14003f2bbe850bcdefaa435e48c4aa6fb9dd438a",
+      "count": 3,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'shares'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "7df20c281422920248f5790e255af8ce2ff351ad48b110c49a7e15d7026b88a8",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "module: r'ref-[a-z0-9][a-z0-9-]{0,59}\\Z'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "7ee9b5713802275c95540a51f40d082062121779d0b5682d4285e4eead0ceb24",
+      "count": 4,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'shared_cost'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "826ae002f104d6172a0692e8d589b891b81849c0161d87c09c5dd7c01bfe2b3e",
+      "count": 6,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'loan_refs'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "8776d672111f0f818a506cef7a22c715456d8fc93769645a6c3d3685ac8ba2cf",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'issued'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "b33d34f485aa141880b4c886a9a627d38b7761c29d89ca9b1f954b01cf9a36fe",
+      "count": 5,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'source_ref'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "cc0ff3542c0016cd82a6a14dad60f2ab959972a1cf50c4f9f60d22629dda555c",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'policy_rows'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "d12a7c23a0ef5de47d1b8f1918c2e55090448334ad39cfb5c29190bc9bfab3ad",
+      "count": 4,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'at'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "d2d46cd2be97f2fc2ea5f241bc759bcee7c27f244426d349c5e51f5a53ec5c51",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'cost_evidence'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "e1c553cd2cb56600917fbb968b4e5fb3b02aecc32df46150801928e3e6ac8149",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'not_performed'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "ec696d7da30390a24ae14e4b8ababb549b1e9ba80f60a0cbfd53cb661ec0a99d",
+      "count": 5,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'source_version'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "f80768a970467c673a886f7ac8b8f76daebf2b800c8083d65699e9eccf45751c",
+      "count": 2,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'issue'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "fa0831fb377bfbabb77d5bd8f5beb41024ae4ac2fea9847f8b1e0b71e16c6a85",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "review_preissue_shared_cost: 'attested_not_independently_verified'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    },
+    {
+      "path": "compliance_mcp/stock/preissue.py",
+      "kind": "python_literal",
+      "candidate_digest": "fad04f36b1abe783720f4b52daf37acf9aeb5225390617fc761670700986f2e5",
+      "count": 1,
+      "source": "compliance_mcp/stock/preissue.py",
+      "role": "_time: '+00:00'",
+      "basis": "Reviewed this exact source context against the scoped preissue evidence fixture, positive ordering, mismatched holder/source/share/loan references, missing facts, and chronology mutations. Facts are attested and EIR, settlement and ownership remain unevaluated."
+    }
+  ]
+}

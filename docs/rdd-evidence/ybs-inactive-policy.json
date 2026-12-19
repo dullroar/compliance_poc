@@ -1,0 +1,9 @@
+{
+  "basis": "When the native YBS wire adapter returns None for an inactive policy, dispatch returns missing proof; active policy evaluates and missing supplement is held separately.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "84748384959d26810e1fc129a674d46843b80e527c496708af02642abc804cc4",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "When the native YBS wire adapter returns None for an inactive policy, dispatch returns missing proof; active policy evaluates and missing supplement is held separately."
+}

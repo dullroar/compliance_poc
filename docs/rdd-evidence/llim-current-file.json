@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/llim/current.py",
+  "multiset_sha256": "1f0fb7b3d82dcf810b6cf2e871b47115333dc513123642a1eadac7f44649d754",
+  "source_step": "10g-llim-exceptions",
+  "identities": 158,
+  "occurrences": 234,
+  "role": "Dated LLIM bounded simple and exception evidence",
+  "basis": "Reviewed source-date and native threshold guards, simple documented portfolio attestations, exact amount boundaries, selected legal terms and the separately scoped merger and violation findings. Portfolio completeness is attested, the warning is not evaluated, and complex attribution and unrelated exclusions remain outside scope. The dated exposure definition validates the preceding-month base, consolidated exposure, operator and equality with the separately selected maximum."
+}

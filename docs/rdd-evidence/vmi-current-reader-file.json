@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/vmi/current.py",
+  "multiset_sha256": "17193c0c166abca004271a890474ae9bdc5d194f2c9e396c6f31e54f2077d6c7",
+  "source_step": "08a-regulation-b",
+  "identities": 144,
+  "occurrences": 226,
+  "role": "VMI inquiry-context policy and minimized native coverage",
+  "basis": "Verified D23 dated selections, applicant inventory, source record chronology, permitted inquiry and marital basis checks, access and privacy guards, and application-date dwelling threshold. Protected answers are rejected and legal coverage is not inferred from policy evidence."
+}

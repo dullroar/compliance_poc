@@ -1,0 +1,12 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "ecoa.notice.conditional_options": {
+      "setting": "ecoa.notice.conditional_options",
+      "reader": "compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity",
+      "readers": ["compliance_mcp/ecoa/current.py:evaluate_ecoa_continuity"],
+      "basis": "The verified continuity row provides the inquiry and small-volume options; independent value mutations change the respective native rule outcomes. The result remains scoped to the recorded synthetic case."
+    }
+  }
+}

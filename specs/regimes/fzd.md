@@ -37,7 +37,15 @@ The pinned text applies to a transaction date of 2019-07-01 or later. This is th
 
 ## Mapping of the outcomes to the result
 
-Suite convention S-1 applies. FZD-APPLICABILITY is the coverage rule: it decides whether the loan is a designated loan. A recorded failure is a violation only when the record shows that the duty exists. When a rule is `not_satisfied` and FZD-APPLICABILITY is `unable_to_determine`, or the fact that decides the coverage is not recorded, the compliance result is Potential Issue and the status is Unable To Determine. It is not Non-Compliant. The exception is FZD-NOTICE, which is due when `sfha.in_sfha` is true even if FZD-APPLICABILITY gives `does_not_apply` or `unable_to_determine` for the availability of insurance. When the SFHA status is recorded as true and FZD-NOTICE is `not_satisfied`, the result is Non-Compliant. The issue file names the old mapping.
+Suite convention S-1 applies. FZD-APPLICABILITY decides whether the loan
+is a designated loan. When coverage is undetermined, a recorded failure
+normally gives Potential Issue with the status Unable To Determine.
+FZD-NOTICE and FZD-SERVICER-IDENTITY apply when the record establishes
+that the property is in a special flood hazard area, including when
+insurance availability is unknown. A recorded failure of either notice
+duty gives Non-Compliant. A notice rule with a necessary fact missing
+returns `unable_to_determine`.
+The issue file records the older mapping.
 
 Suite convention S-3 does not apply. No requirement of this regime has the mark P or S, so each `not_satisfied` rule has the basis `regulatory`.
 
@@ -93,6 +101,14 @@ For a designated loan, flood insurance must cover the building or mobile home an
 The rule tests one required amount: the lesser of the outstanding principal balance and the sum of the maximum limits of the building and the personal property. The sum of the building cover and the personal property cover must reach it, and each cover must be more than zero. The rule does not judge the division between the two. Each supplied maximum limit is the lesser of the NFIP limit for the type of property and the insurable value. This is a reading of the third sentence of 614.4930(a), and the issue file names the guidance (Amount 6).
 
 The requirement does not apply to State-owned property under a policy of self-insurance that satisfies the Administrator of FEMA (614.4932(a), fact `collateral.state_owned_self_insured`). It does not apply to property that secures a loan with an original principal balance of $5,000 or less and a term of 12 months or less (614.4932(b), fact `original_principal_balance`). FZD-DETERMINATION and FZD-NOTICE stay due for such a loan. Escrow and force placement do not apply, because they concern insurance "required under 614.4930". The exemption of 614.4932(c) is out of scope.
+
+The internal `compliance_mcp.fzd.current.evaluate_small_loan_exception` check selects the two verified Foundation rows by the actual origination date. It returns a hold when either row or required fact is unavailable. The local check requires an explicitly recorded original term because the shared setting uses that selector; section 614.4932(b) itself says repayment term. The native `term_months` field does not establish which term it records, and a renewal or extension date is not necessarily the origination date. The check is not a complete flood decision. The released snapshot covers 2026-12-10 only; it does not establish the later effective window. The historical evaluator remains available for replay.
+
+The separate local `compliance_mcp.fzd.current.evaluate_current_evidence` check selects D11 and D12 at the event date and the OI-03b target at completion. It checks the borrower and outside-servicer dates, similar notices, content review, fresh determination linkage, separate property allocations and disputed or mandatory private-policy acceptance evidence. A shorter notice remains under review; meeting the target alone does not prove legal reasonableness. It does not decide the adequacy of coverage or replace the native legal decision. Native FZD input and Foundation 1.0 do not carry the fresh-order linkage and per-property allocations; the joined adapter must supply supported evidence or report the missing scope.
+
+`compliance_mcp.fzd.current.review_fzd_current` returns the native historical decision with the separate exception and current evidence reviews. Its current outcome stays review required until the complete current coverage authority and evidence are supported.
+
+The current path uses a seller or lessor assurance for its notice-target check only after `review_seller_assurance` verifies supplied evidence of a sale or lease, the matching transaction and provider role, a retained written document, and dates for the transaction, notice and assurance. A non-sale transaction cannot use the assurance. Missing, stale or inconsistent linkage requires review and does not create a borrower notice. The native historical evaluator does not record the sale or lease fact and remains unchanged. The new facts are not in Foundation contract 1.0. The verified source is 12 CFR 614.4955(e); its later effective window and whether the notice was legally reasonable remain unresolved.
 
 A private policy that meets the definition and the coverage requirements must be accepted. A private policy that does not meet the definition can be accepted only if all of these are true: the amount is sufficient; the insurer has the necessary license, approval or surplus lines status; the mortgagor and the mortgagee are loss payees (not necessary for a policy of an association that pays the premium as a common expense); and the institution documents in writing that the protection is sufficient. A mutual aid society plan can be accepted only if all of these are true: the FCA determined that such plans qualify; the amount is sufficient; the mortgagor and the mortgagee are loss payees; and the institution documents in writing that the protection is sufficient.
 

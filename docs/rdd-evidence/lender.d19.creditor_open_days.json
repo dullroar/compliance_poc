@@ -1,0 +1,6 @@
+{
+  "basis": "The D19 reader selects the active weekday schedule for one dated creditor-open classification. A different schedule, a missing or duplicate row, and pre-adoption evidence hold.",
+  "reader": "compliance_mcp/timing/current.py:module",
+  "readers": ["compliance_mcp/timing/current.py:module"],
+  "setting": "lender.d19.creditor_open_days"
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/esign/current.py",
+  "multiset_sha256": "8c35c1f15f0b6c0c5406b700391b825794be571929895939591929bceb33e94f",
+  "source_step": "08b-report-consent",
+  "identities": 208,
+  "occurrences": 407,
+  "role": "Dated D04 scoped event evidence, current trigger and authenticated transition lineage",
+  "basis": "Reviewed release and dated D04 policy selection, person and document-class scoped consent and withdrawal ordering, queue and authorization evidence, recorded send delivery and receipt checks, current trigger holds and agreement transition lineage. Representative tests exercise missing receipt, policy changes and uncertain order. Results are recorded policy evidence, not legal E-SIGN consent, real identity verification, actual dispatch control or complete delivery history. The separate transition implementation is outside this receipt."
+}

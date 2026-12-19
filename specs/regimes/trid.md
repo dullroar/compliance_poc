@@ -8,6 +8,17 @@ revision: 4
 
 # Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)) - regime specification
 
+## Current calendar evidence
+
+The current review selects the dated precise-holiday list from the verified
+release. A date outside the list's window is unknown. Creditor business days
+depend on the actual office record, including exceptional opening or closure.
+The D19 office schedule is a separate policy. A date or planned schedule is
+not proof that an office was actually open. Observed holidays and legal public
+holidays use their respective dates. The legacy calendar stays available for
+historical replay. These calendar facts alone do not establish a disclosure
+deadline or receipt.
+
 ## Scope
 
 The evaluator reviews one mortgage transaction. It decides:

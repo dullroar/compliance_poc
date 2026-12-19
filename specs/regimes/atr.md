@@ -8,6 +8,21 @@ revision: 5
 
 # Ability to repay and qualified mortgages - regime specification
 
+## Current lender evidence
+
+D17 is a separate lender review. Reconcile verified income, mortgage payments,
+simultaneous loans, mortgage-related obligations and each tradeline to the
+recorded debt, debt-to-income ratio and residual income. Use the dated
+release tolerances for agreement only. Missing or conflicting components,
+unmatched debts and unsupported exclusions require review. The subject
+dwelling is not repayment evidence. A signed supported ability finding is
+separate from the arithmetic. Nonpositive residual needs a second review; a
+positive residual alone is insufficient. A documented portfolio qualified
+mortgage claim is distinct from general repayment ability and is not itself
+proof of a qualified mortgage. The legacy evaluator remains available for
+historical replay. Annual fee arithmetic uses the selected release year and
+does not establish the other conditions of a qualified mortgage.
+
 ## Scope
 
 The evaluator reviews one loan file at origination. It decides:

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ybs/current.py",
+  "multiset_sha256": "0632dad477ad0cdb3b7925e9d44d933646d2ca51d750e6b78bf104fc3fce4c0f",
+  "source_step": "04c-ybs",
+  "identities": 304,
+  "occurrences": 547,
+  "role": "YBS current release, policy and local income attribution",
+  "basis": "Reviewed release/projection and P-5 validation, dated D06/D07 selection, optional FCA guidance with source/evidence holds, exact decimal income deduplication and conflicts, experience ranges, owner attribution, classification isolation and evidence digest. Local source IDs and supplied facts remain attestations; this is not independent verification or credit eligibility."
+}

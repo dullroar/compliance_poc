@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone screen distinguishes actual, presumed and unrecorded receipt for each attested consumer and matches notice version and recipient. It does not establish legal delivery, presumed-receipt sufficiency or notice content.",
+  "setting": "lender.d18.each_consumer_delivery",
+  "reader": "compliance_mcp/fcra/current_person_notice.py:module",
+  "readers": [
+    "compliance_mcp/fcra/current_person_notice.py:module"
+  ],
+  "source_revision": "16fdbfede869aac1e1a725a0725a4fc92b325b2d"
+}

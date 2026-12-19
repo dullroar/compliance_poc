@@ -1,7 +1,9 @@
 import asyncio
 import hashlib
 import unittest
+from unittest.mock import patch
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
@@ -11,6 +13,7 @@ from compliance_common.mcp_client import call_tool
 from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.trid import evaluate_trid, validate_trid_decision_record, validate_trid_rule_pack
 from compliance_mcp.trid.server import server as trid_server
+from compliance_mcp.trid.current import evaluate_calendar_day, evaluate_loan_estimate_timing, evaluate_receipt_evidence, release_settings
 
 ROOT = Path(__file__).resolve().parents[1]
 HOLIDAYS = yaml.safe_load((ROOT / "compliance_mcp/trid/pack/calendar.yaml").read_text(encoding="utf-8"))["holidays"]
@@ -38,6 +41,82 @@ def case(**changes):
 
 def outcomes(result):
     return {r["rule_id"]: r["outcome"] for r in result["rule_results"]}
+
+
+class CurrentTRIDTests(unittest.TestCase):
+    def test_actual_receipt_and_presumption_keep_distinct_evidence(self):
+        value = {"delivery_at": "2026-12-10T10:00:00-07:00", "reviewed_at": "2026-12-15T12:00:00-07:00",
+                 "delivery_verified": True, "method": "mail", "consumer_id": "a", "document_id": "cd",
+                 "document_version": "v1", "receipt_at": "2026-12-11T10:00:00-07:00", "receipt_verified": True}
+        found = evaluate_receipt_evidence(value)
+        self.assertEqual((found["actual_receipt_at"], found["presumed_receipt_date"], found["legal_receipt"]),
+                         ("2026-12-11T10:00:00-07:00", "2026-12-14", "not_evaluated"))
+        lock, settings = release_settings()
+        with patch("compliance_mcp.trid.current.release_settings", return_value=(lock, settings)):
+            settings["trid.presumed_receipt.after_mailing"]["rows"][0]["value"] = "2"
+            self.assertEqual(evaluate_receipt_evidence(value)["presumed_receipt_date"], "2026-12-12")
+        value["receipt_at"] = "2026-12-09T10:00:00-07:00"
+        self.assertEqual(evaluate_receipt_evidence(value)["status"], "unable_to_determine")
+        value.pop("receipt_at")
+        value["method"] = "electronic"
+        self.assertEqual(evaluate_receipt_evidence(value)["status"], "unable_to_determine")
+        value.update(delivery_at="2027-03-03T10:00:00-07:00", reviewed_at="2027-03-10T12:00:00-07:00",
+                     method="mail")
+        self.assertEqual(evaluate_receipt_evidence(value)["presumed_receipt_date"], "2027-03-06")
+
+    def test_legal_and_actual_office_calendars_are_separate(self):
+        value = {"day": "2026-07-03", "review_date": "2026-07-04", "office_open": False,
+                 "office_fact_verified": True, "observed_holiday": True, "dated_closure": False}
+        found = evaluate_calendar_day(value)
+        self.assertEqual((found["precise_business_day"], found["actual_creditor_business_day"], found["d19_policy"]),
+                         (True, False, "review"))
+        value.update(day="2026-07-04", review_date="2026-07-04")
+        self.assertFalse(evaluate_calendar_day(value)["precise_business_day"])
+        value.update(day="2027-06-18", review_date="2027-06-20")
+        found = evaluate_calendar_day(value)
+        self.assertEqual((found["precise_business_day"], found["actual_creditor_business_day"], found["d19_policy"]),
+                         (True, False, "met"))
+        value.update(office_open=True, substantially_all_functions=True, exception_approved=True,
+                     exception_approval_date="2027-06-17")
+        found = evaluate_calendar_day(value)
+        self.assertEqual((found["actual_creditor_business_day"], found["d19_policy"], found["exception_approval_recorded"]),
+                         (True, "review", True))
+        lock, settings = release_settings()
+        with patch("compliance_mcp.trid.current.release_settings", return_value=(lock, settings)):
+            settings["trid.precise.legal_holidays"]["rows"][1]["value"].append("2027-06-18")
+            self.assertFalse(evaluate_calendar_day(value)["precise_business_day"])
+        value.update(day="2029-01-02", review_date="2029-01-03")
+        self.assertIsNone(evaluate_calendar_day(value)["precise_business_day"])
+
+    def test_sixth_item_and_verified_office_events(self):
+        kinds = ("name", "income", "identifier", "property_address", "property_value", "loan_amount")
+        value = {"items": [{"kind": kind, "received_at": "2026-10-07T10:00:00-06:00", "verified": True} for kind in kinds],
+                 "sent_at": "2026-10-12T11:00:00-06:00", "reviewed_at": "2026-10-14T12:00:00-06:00",
+                 "sent_method": "placed_in_mail", "sent_verified": True,
+                 "office_days": [{"day": f"2026-10-{day:02}", "verified": True,
+                                  "open": day not in (10, 11), "substantially_all_functions": day not in (10, 11)}
+                                 for day in range(8, 14)]}
+        self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "satisfied")
+        value["sent_at"] = "2026-10-13T11:00:00-06:00"
+        self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "not_satisfied")
+        value["sent_at"] = "2026-10-12T11:00:00-06:00"
+        value["office_days"][2].update(open=True, substantially_all_functions=True)
+        self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "not_satisfied")
+        value["office_days"][2].update(open=False, substantially_all_functions=False)
+        value["office_days"][0]["verified"] = False
+        self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "unable_to_determine")
+        value["office_days"][0]["verified"] = True
+        value["items"][-1]["verified"] = False
+        self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "unable_to_determine")
+        value["items"][-1]["verified"] = True
+        lock, settings = release_settings()
+        with patch("compliance_mcp.trid.current.release_settings", return_value=(lock, settings)):
+            settings["trid.loan_estimate_timing"]["rows"][0]["value"]["application_notice_business_days"] = "2"
+            self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "not_satisfied")
+        value["items"][-1]["received_at"] = "2027-03-03T10:00:00-07:00"
+        value["sent_at"] = "2027-03-04T10:00:00-07:00"
+        value["reviewed_at"] = "2027-03-05T10:00:00-07:00"
+        self.assertEqual(evaluate_loan_estimate_timing(value)["three_day_timing"], "unable_to_determine")
 
 
 class CalendarTests(unittest.TestCase):
@@ -697,3 +776,119 @@ class TRIDContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TRIDContinuityTests(unittest.TestCase):
+    def test_2027_receipt_presumption_and_actual_evidence(self):
+        value = {'delivery_at':'2027-03-03T10:00:00-07:00', 'reviewed_at':'2027-03-10T12:00:00-07:00',
+                 'delivery_verified':True, 'method':'mail', 'consumer_id':'a', 'document_id':'cd', 'document_version':'v1',
+                 'receipt_at':'2027-03-04T10:00:00-07:00', 'receipt_verified':True}
+        result = evaluate_receipt_evidence(value)
+        self.assertEqual(result['presumed_receipt_date'], '2027-03-06')
+        self.assertTrue(result['presumption_provenance']['counsel_review_required_before_production'])
+        self.assertEqual(result['actual_receipt_at'], '2027-03-04T10:00:00-07:00')
+        self.assertEqual((result['effective_receipt_date'], result['receipt_basis']), ('2027-03-04', 'actual'))
+        value['method'] = 'electronic'
+        self.assertEqual(evaluate_receipt_evidence(value)['status'], 'unable_to_determine')
+        value['electronic_consent_verified'] = True
+        self.assertEqual(evaluate_receipt_evidence(value)['presumed_receipt_date'], '2027-03-06')
+
+    def test_current_revision_and_cure_missing_are_held(self):
+        from compliance_mcp.trid.current import review_trid_current
+        result = review_trid_current(case())
+        self.assertEqual(result['revision_and_cure_evidence']['status'], 'review')
+        self.assertEqual(result['revision_and_cure_evidence']['reason'], 'evidence_gap')
+
+    def test_2027_receipt_source_mutation_and_calendar_scope(self):
+        from compliance_mcp.trid import current
+        value = {'delivery_at':'2027-03-03T10:00:00-07:00', 'reviewed_at':'2027-03-10T12:00:00-07:00',
+                 'delivery_verified':True, 'method':'mail', 'consumer_id':'a', 'document_id':'cd', 'document_version':'v1'}
+        select = current.select_setting_with_continuity
+        def changed(root, key, day):
+            result = select(root, key, day)
+            if key == 'trid.presumed_receipt.after_mailing' and result:
+                result = dict(result, value='2', row=dict(result['row'], value='2'))
+            return result
+        self.assertEqual(current.evaluate_receipt_evidence(value)['presumed_receipt_date'], '2027-03-06')
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(current.evaluate_receipt_evidence(value)['presumed_receipt_date'], '2027-03-05')
+        kinds = ('name', 'income', 'identifier', 'property_address', 'property_value', 'loan_amount')
+        evidence = {'items':[{'kind':k, 'received_at':'2027-03-03T10:00:00-07:00', 'verified':True} for k in kinds],
+                    'sent_at':'2027-03-08T10:00:00-07:00', 'reviewed_at':'2027-03-09T10:00:00-07:00',
+                    'sent_method':'placed_in_mail', 'sent_verified':True,
+                    'office_days':[{'day':f'2027-03-{day:02}', 'verified':True, 'open':day in (4,5,8),
+                                    'substantially_all_functions':day in (4,5,8)} for day in range(4,9)]}
+        self.assertEqual(current.evaluate_loan_estimate_timing(evidence)['three_day_timing'], 'satisfied')
+        evidence['office_days'][0]['verified'] = False
+        self.assertEqual(current.evaluate_loan_estimate_timing(evidence)['three_day_timing'], 'unable_to_determine')
+
+
+class CurrentAggregateToleranceTests(unittest.TestCase):
+    def fixture(self, day='2026-10-07', closing='2026-11-13', **changes):
+        return case(application_received_date=day, consummation_date=closing,
+                    loan_estimate={'delivery_date': day, 'delivery_method': 'in_person'},
+                    closing_disclosure={'delivery_date': closing, 'delivery_method': 'in_person'}, **changes)
+
+    def test_selected_mutation_preserves_historical_result(self):
+        import copy
+        from compliance_mcp.trid import current
+        key = 'trid.estimated_charges.aggregate_tolerance'
+        data = self.fixture(charges=[dict(id='title', category='ten_percent_tolerance',
+                                          disclosed_amount=1000, actual_amount=1105, **SHOPPABLE)])
+        original = current.select_setting_with_continuity
+        def changed(root, setting, day):
+            result = original(root, setting, day)
+            if setting == key and result:
+                result = copy.deepcopy(result)
+                result['value'] = result['row']['value'] = '10.5'
+            return result
+        before = current.review_trid_current(data)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            after = current.review_trid_current(data)
+        left, right = before['current_aggregate_tolerance'], after['current_aggregate_tolerance']
+        self.assertEqual((left['state'], right['state']), ('evaluated', 'evaluated'))
+        left_limits = tuple(Decimal(left['calculation'][name]) for name in ('ten_percent_allowed', 'ten_percent_excess'))
+        right_limits = tuple(Decimal(right['calculation'][name]) for name in ('ten_percent_allowed', 'ten_percent_excess'))
+        self.assertEqual(left_limits, (Decimal(1100), Decimal(5)))
+        self.assertEqual(right_limits, (Decimal(1105), Decimal(0)))
+        self.assertEqual((left['finding']['rule_id'], right['finding']['rule_id']), ('TRID-TOLERANCE', 'TRID-TOLERANCE'))
+        for field in ('trid_evaluation', 'threshold_record', 'rule_results'):
+            self.assertEqual(before['historical_native_decision'][field], after['historical_native_decision'][field])
+        self.assertEqual(before['legal_result'], after['legal_result'])
+        self.assertEqual(before['revision_and_cure_evidence'], after['revision_and_cure_evidence'])
+
+    def test_real_sources_and_malformed_provenance_hold(self):
+        import copy
+        from compliance_mcp.trid import current
+        key = 'trid.estimated_charges.aggregate_tolerance'
+        original = current.select_setting_with_continuity
+        for day, closing, source in [('2026-10-07', '2026-11-13', 'foundation'),
+                                     ('2027-03-03', '2027-04-09', 'continuity')]:
+            data = self.fixture(day, closing)
+            result = current.review_trid_current(data)
+            self.assertEqual((result['current_aggregate_tolerance']['state'],
+                              result['current_aggregate_tolerance']['source']['source']), ('evaluated', source))
+            def malformed(root, setting, event):
+                selected = original(root, setting, event)
+                if setting == key:
+                    selected = copy.deepcopy(selected)
+                    target = selected['setting'] if source == 'foundation' else selected['row']
+                    target['scope' if source == 'foundation' else 'citation'] = 'wrong'
+                return selected
+            with self.subTest(source=source), patch.object(current, 'select_setting_with_continuity', side_effect=malformed):
+                held = current.review_trid_current(data)
+            self.assertEqual(held['current_aggregate_tolerance']['reason'], 'unsupported_or_missing_source')
+            self.assertEqual(result['historical_native_decision']['rule_results'], held['historical_native_decision']['rule_results'])
+            self.assertEqual(result['legal_result'], held['legal_result'])
+            self.assertEqual(result['revision_and_cure_evidence'], held['revision_and_cure_evidence'])
+
+    def test_missing_and_no_tolerance_evidence_have_distinct_holds(self):
+        from compliance_mcp.trid import current
+        key = 'trid.estimated_charges.aggregate_tolerance'
+        original = current.select_setting_with_continuity
+        def missing(root, setting, day):
+            return None if setting == key else original(root, setting, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+            held = current.review_trid_current(self.fixture())
+        self.assertEqual(held['current_aggregate_tolerance']['reason'], 'unsupported_or_missing_source')
+        empty = current.review_trid_current(self.fixture(charges=[]))
+        self.assertEqual(empty['current_aggregate_tolerance']['reason'], 'no_applicable_tolerance_evidence')

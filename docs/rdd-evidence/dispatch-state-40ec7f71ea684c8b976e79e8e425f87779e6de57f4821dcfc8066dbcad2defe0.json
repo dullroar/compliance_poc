@@ -1,0 +1,10 @@
+{
+  "basis": "Only ready input entries enter native dispatch; six other schema states preserve their supplied state and reason in domain order, and invalid state shapes are rejected.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "40ec7f71ea684c8b976e79e8e425f87779e6de57f4821dcfc8066dbcad2defe0",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "Only ready input entries enter native dispatch; six other schema states preserve their supplied state and reason in domain order, and invalid state shapes are rejected."
+}

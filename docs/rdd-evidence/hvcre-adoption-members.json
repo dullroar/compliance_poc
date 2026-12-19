@@ -1,0 +1,545 @@
+{
+  "basis": "Exact D25 adoption-reader members introduced during step 11; source contexts reviewed with dated release, changed cutoff and fail-closed tests. Bank adoption and source facts remain attested, not independently verified.",
+  "members": [
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "03a9561a92a9532096279aacd5ff20e7e23a5e03828a1f7cf6c9637de0fffa52",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: original.get(field) != item.get(field)",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "041595a4b06dc5710c2d111087d832bf6eb596c0bcd1871e21500a11ca8586c3",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('key') != KEY",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "047a1454ebe0f8e041273050611c6b01770dbacaf3397eca4bb77425576aa5fc",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: row.get('end') == 'ongoing'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "07b76463e3cd62a904009676f0631c82eb52f29067e49338890344e4bb0030bb",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: material_change_after_closing is not True",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2d101481237a9de8766a9ec97c86e5d740f73c2fdb2cf8459810bfa51aa747be",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: len(projected) != 1",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "31f53fcafe2b242a76a9305a6950ae4015261ef487cc8740015753f53e313c5c",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: item.get('key') == KEY",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "43de7af76ca3ee11211e45366ddb3821b86b3185765b2c03641ba7d1385d421b",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('kind') != 'adoption'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "4760141cb53c60e02d64bfb1a6db3d32210471a3b5ee9f5d993ff0c86159e2dc",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: origination_date < row['end']",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "55351072df5ad0d62bb99d53188817f1bacda4985aa6ff8352fc1ab19646514b",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'compliance' not in original.get('consumers', [])",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "6b7d8d2b5ec99e92f78571ba1b337b2595c46fc6dfcd68d335ccb663c3b828aa",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "_date: parsed.isoformat() != value",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "6f73485e694f96dfcbebd6a0f54eafb659504a8c276fb86a4c911e3ffa7d28ce",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('unit') != 'none'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7e129a996730b56ce62951f3823bb3aef831be3f64f490745f0441c0319e1b56",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: len(rows) != 1",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7ee2654befb34bff9c2bd119a00464d68c76a00e4823efec1f193ac2be5ca198",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('type') != 'text'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "8703cd0bfe0374af493b500454df4899f0b35349cc7d49862f10af0284ab40df",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: len(originals) != 1",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "946bc7083ed10b23ed4ac3dfc997cd66ab119108c980c8ac3b17cc1056c30535",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: row.get('status') == 'known'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "9c144e75db06b749c9be76cb796af39fe0f23509cee9445a12ecc1b9b4bc3aa1",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: row['start'] <= origination_date",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "af72e28d2282dfb8cdfb6fb0f2c2c6bc4bf2ba3ffd823238c1a3323b83e53336",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: material_change_after_closing not in (None, True, False)",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "cec2080c683e999457298c7f3a7256b73f0fa24cc287ab5dbe3436f363a8b43d",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('scope') != 'lender_decision.d25.guidance_adoption_date'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "d84614bf7508fa3d37bd07f277f6662a06e30ae191a09faa797e221ba56db795",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: changed <= originated",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f7123a1cbb0e16128ba07a03cca43b4671818786d1d1b6610e96f0b8f84ff91d",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('selector') != 'origination_date'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ff65d97a479fe7529e93bcb3c37d9fe73d319ce84e32471ca152bc71e540dfe5",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: original.get('reference') != 'D25'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_fallback",
+      "candidate_digest": "066cd36d1714c1c28030fabe1366e280c439d444a5ea5816799eff346a0cc324",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: setting.get('rows', [])",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_fallback",
+      "candidate_digest": "544c7deafd223d1474cc26471e410e95264d93be7d53fdefc27e7d41c00cb284",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: original.get('consumers', [])",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "1a3157a6ab26ec45bc8cf7878774027d59b5a5751ef536cda7736b4f8fdad837",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'selector'; review_adoption_date: 'selector'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "1bdf2d696bdabcbf147badd8e9a6459de65aeae09e779d16d89095d35db772ae",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'lender_decision.d25.guidance_adoption_date'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'institution_policy'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "1e1d0f251d3a76fa2b1bfc81164078572623403887db02988b504b0492e9f076",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'text'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0",
+      "count": 3,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'end'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'ongoing'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'id'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'scope'; review_adoption_date: 'scope'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "30a0924a3360be687d1df9fcbbfdff62c01bc0fd14036ab9076cf7f451568666",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'none'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'bundle_id'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "403b8c7cfec849d83e6306684146a6754eb475715c05f4ab6ee92f4b9770d2e3",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'kind'; review_adoption_date: 'kind'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "5ad934a2525d8aac906f008e901bb36bcc6f0c44cf98b047c816be7a3852e54a",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'adoption'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 5,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 0; review_adoption_date: 0",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 3,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 1; review_adoption_date: 1",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "6f84385a5a80b3e569a278b71644693873914cdbd23ff157419d34b380347ca2",
+      "count": 3,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'not_evaluated'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "71accc39fcd099cb78242245aad34f6300371adc44314f5a8c53de71776762c9",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'the adopted guidance date'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "86a3d4125c91d4621cfc34f7d2ac1f2fb7df908cae63aef232d0b9e0713171db",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'reference'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "8b3342674e7c18d479ee832ad030ae8da64b6c2accb0d661bd422baf99e5bb9f",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'origination_date'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "92a3f522c89ee24b0e2812a44bc2279a525bbf70c6dd745cd014d74c97e840c2",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'outcome'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "97cdabca76704e463253cf979673e1dd6c6816a88bdcb927e13d5f336468f4e2",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'rows'; review_adoption_date: 'rows'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "9db962f7b5d6b6eef75b61a160e5d0aa289b28e452992573bcc6ff3d4624ad03",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'suite_data/config/lending.json'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'value'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'start'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "aeda63a77ff2f84c5158082feee429dd1d50dd2818c62bfb28883c53448300f1",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'settings'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "b799d4f6c2f56e4c7460ed677ee0bcf32eb24243477050edc07bd56250e33974",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'consumers'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'known'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189",
+      "count": 4,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'key'; review_adoption_date: 'key'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "cb5935d87ff4757894d82d38506c9bc11df4c9ab49e15d1f00e6b17d1a417323",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'compliance'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'status'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "d0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'type'; review_adoption_date: 'type'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "module: 2",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "de6b1ed10bd15eb9819c6856106bbb05c453861e4bac5ce5f56c96323b79910c",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'D25'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444",
+      "count": 2,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'unit'; review_adoption_date: 'unit'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "f98ab5b9260d592b8aa2b733e72f0620121964e26f64d525b0f09dfaba9b7dd7",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "release_adoption_setting: 'suite_data/projections/compliance.json'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "fa0831fb377bfbabb77d5bd8f5beb41024ae4ac2fea9847f8b1e0b71e16c6a85",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'attested_not_independently_verified'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "fb5f4fc74d7f517214a72b03d820a97490d75139e6d8bbb3bd418a19ef54b341",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "module: 'lender.d25.guidance_adoption_date'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    },
+    {
+      "path": "compliance_mcp/hvcre/current_adoption.py",
+      "kind": "python_literal",
+      "candidate_digest": "fc9ce82f0c5b1015bb4b39db0dd09fc216eafa394aab161a5f8e32b7f42bd490",
+      "count": 1,
+      "source": "compliance_mcp/hvcre/current_adoption.py",
+      "role": "review_adoption_date: 'HVCRE-IMPLEMENTATION'",
+      "basis": "Reviewed source context and bounded real-release date, changed policy date, missing source and registry mismatch tests. Dates are attested; classification and materiality are not evaluated."
+    }
+  ]
+}

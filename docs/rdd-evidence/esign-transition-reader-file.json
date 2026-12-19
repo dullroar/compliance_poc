@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/esign/current_transition.py",
+  "multiset_sha256": "8cfaf1b5e9dde05c6b91732720d6f1e9c009df1c8ec117b2061776b60ac1e25b",
+  "source_step": "08b-report-consent",
+  "identities": 162,
+  "occurrences": 318,
+  "role": "Scoped D04 withdrawal and delivery event evidence review",
+  "basis": "Reviewed verified D04 registry and projection, request/person/document scope, initial and fresh consent chronology, receipt and effective order, paper receipt linkage, queued sends, blocked attempts and incomplete-history holds. Evidence is attested; no send or cancellation is performed and prior or fresh consent legal validity is not evaluated."
+}

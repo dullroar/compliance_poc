@@ -1,0 +1,9 @@
+{
+  "basis": "The current reader retains the dated approval, valuation and counteroffer reviews and the independently attested request and revenue branches. The optional response review checks request and recipient identity, dates, response method and written confirmation evidence. It compares the general response against 30 days only in the authenticated October 7, 2026 snapshot. A linked, independently attested receipt of a written confirmation request has its own snapshot comparison. Other timing and legal response scope remain on review.",
+  "identities": 663,
+  "multiset_sha256": "2d52052d67ba232eb7896061513dda9618ec0bd5a029a21041e786497a5e960b",
+  "occurrences": 1243,
+  "path": "compliance_mcp/ecoa/current.py",
+  "role": "Dated ECOA notice and reason-response evidence review",
+  "source_step": "11a-issues"
+}

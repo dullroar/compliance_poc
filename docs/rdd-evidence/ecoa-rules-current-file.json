@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ecoa/rules.py",
+  "multiset_sha256": "d939362a11ec507899dc66469182f475f4ae5000a2dbc75e408be513d8920f95",
+  "source_step": "08a-regulation-b",
+  "identities": 7,
+  "occurrences": 8,
+  "role": "ECOA current selected notification days and release provenance projection.",
+  "basis": "Reviewed exact residual release day override and bundle, row and day facts plus notification-days lookup occurrences including incomplete and action notice paths. Actual bounded completed-approval reader proves pinned selection, event boundary, changed value, unavailable cases and source provenance; historical evaluator retains its native thresholds. No extension of the current reader to other notice paths is asserted."
+}

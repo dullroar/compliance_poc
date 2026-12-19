@@ -1,0 +1,10 @@
+{
+  "basis": "Duplicate native rule IDs are rejected; the complete result succeeds and a duplicate is held without contaminating sibling results.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "ad8d5a8ca0efd4a47b4f1bb556e9d0ab295a13f5d6feac2940ce00a383c0dad8",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "1b474901d24e2b1161f1d1dba1698836ed188916",
+  "role": "Duplicate native rule IDs are rejected; the complete result succeeds and a duplicate is held without contaminating sibling results."
+}

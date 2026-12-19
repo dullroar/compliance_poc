@@ -13,6 +13,12 @@ Four repositories work together to prove Regulation-Driven Development (RDD) for
 
 Together, they prove that regulations can drive a working origination system *and* an independent second-line reviewer—while giving a project team kickoff-ready specifications, executable tests, and pre-sorted open questions before vendor discovery begins.
 
+## Evidence limits
+
+The [Foundation](https://github.com/dullroar/rdd-foundation) release supplies a common directory, source records and dated settings. A matching bundle does not make each native reader complete. The 18-domain [business directory](rdd-directory.md) and the separate auditor are not the LOS legacy dashboard count.
+
+The booked March witness uses a fictional loan and an explicitly projected APOR. It proves a scoped comparison, not the full suite. The separate HPML/YBS witness uses a different synthetic loan. See [assumptions](rdd-demo-assumptions.md) and the [issue inventory](rdd-issues.md) before using either result. The [lender decisions](../plans/archive/rdd-review/reference/lender-decisions.md) and [regulatory decisions](../plans/archive/rdd-review/reference/regulatory-decisions.md) record the policy choices and source windows. The installed Foundation contract is 1.1; matching it does not remove recorded holds. The table below is a dated audit of IDs recorded in older specifications; it is not a current completeness claim.
+
 ## Regimes and their loan origination IDs
 
 The IDs come from the `los` fields of the regime specifications, as [traceability.md](./traceability.md) lists them. "None recorded" means that no requirement names an ID. It does not mean that the loan origination specification has no rule for the regime. The step that wrote a specification added an ID only when it could confirm it.
@@ -50,7 +56,7 @@ See [the audit of December 2026](./audit-2026-12.md).
 ## In neither repository
 
 - Funds pricing.
-- Loan servicing.
+- General loan servicing. The FZD native case covers recorded force-placement notice and purchase facts. Termination and refund remain servicing work.
 - The general ledger.
 
 When a rule needs a value from one of these, the case gives the value as a fact. The lending limit base is an example.

@@ -1,0 +1,590 @@
+{
+  "basis": "Reviewed each exact AST member in the authenticated year-specific FIG count reader: registry/projection parity, reference and scope, supported year and input validation, selected annual guide and maximum, count comparison, and explicit attestation, reportability and filing limitations.",
+  "members": [
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "03a9561a92a9532096279aacd5ff20e7e23a5e03828a1f7cf6c9637de0fffa52",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "24: original.get(field) != item.get(field)",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "15c136cbb83eb7809d173cb5bb4a161c157bc2321ee88c242690d143837dcc4c",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "44: setting.get('type') != 'integer'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "16dde0629104f5a66e3425576a870298bcb6059b06c8cbf34f64a1caec758747",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "42: setting.get('key') != MAXIMUM",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1cf913f6223f906a941a4093c71457ad1b5880098b018ef3bbb0bbf028d721a0",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: original.get('minimum') != '0'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2657de70f8e6638dbdca6a9b3f6ec20f70d92e29518a2013a44710c7bcd40517",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "53: recorded_count <= int(value)",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "29c44fec861070cd070de7609e06f95ea96d8bbfab68fba7f61ed93e174fdf46",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: original.get('reference') != 'hmda-fig-2026'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2d101481237a9de8766a9ec97c86e5d740f73c2fdb2cf8459810bfa51aa747be",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "21: len(projected) != 1",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2e82726f0a80890f3e5cf5a7f4c35f9d342c9d2478b05ff4d25e407ae9598b40",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: original.get('operator') != 'le'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2ffbae36fd81b947596ef5d4722bf358eac4d54e4e58993a9da1f78189f66d8a",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "42: setting.get('kind') != 'reference_data'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "350234259f85646c03dfcc323fe1faca38ad87787bcd3faef2937f9e4900c59d",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "19: row.get('key') == key; 20: row.get('key') == key",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "36d0145fbdc07756fafd63f1571676b76f0713e2fab38b16b6ce5439cce4ae94",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "43: setting.get('scope') != 'hmda_reporting_year'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "3a07e2826279bf961171bb3bf6bc041f408f4c3e9145a8c6918d3f9b9f806de5",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "35: reporting_year not in (2026, 2027)",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "51681f1e07450f39c30c3296b98ce245e7fb9f8615d0bbc59771d4f99169013a",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "47: row.get('end') != f'{reporting_year + 1:04d}-01-01'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "55351072df5ad0d62bb99d53188817f1bacda4985aa6ff8352fc1ab19646514b",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: 'compliance' not in original.get('consumers', [])",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "79de625d6bbcfe5440efaf961539a41368063f5293ba054c5e916f3bcb71b811",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "47: row.get('start') != f'{reporting_year:04d}-01-01'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "825f817074126ce45881fe751675205e144251e633309f78969032ad412f8be0",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: key == MAXIMUM",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "8703cd0bfe0374af493b500454df4899f0b35349cc7d49862f10af0284ab40df",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "21: len(originals) != 1",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "d84c899db485ae62d68fb594f979e0590e219657ef4d7ecfacb9ce1a0a646562",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "44: setting.get('unit') != 'count'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ea7059d5b0324d279b103e6885db34e63c3173adeb2ce6559a79c63c06b71674",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "43: setting.get('selector') != 'event_date'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ebe3ff255fe2e81a5965ef5afdddcf9de9cac9ebedaab346a89546fefc2e2a42",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "37: recorded_count < 0",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_fallback",
+      "candidate_digest": "1db94abf8ff7d31a2ccdd3c2bc67ff4ed774bd219ddadf8b33e0305ea1af7f20",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "41: settings.get(MAXIMUM, {})",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_fallback",
+      "candidate_digest": "544c7deafd223d1474cc26471e410e95264d93be7d53fdefc27e7d41c00cb284",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: original.get('consumers', [])",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "35: 2026",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "17478dc8ab20b5f1372bcffea24eecdae5f233d1483c2a1bcca592d4542848b4",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "43: 'event_date'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "1a3157a6ab26ec45bc8cf7878774027d59b5a5751ef536cda7736b4f8fdad837",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "43: 'selector'; 24: 'selector'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "20031a08ea54b030cf1baa0627da4bf2354a18b47fa10b5772d960cf470584ec",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: 'le'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "47: 'end'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "53: 'id'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "43: 'scope'; 24: 'scope'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "Output bundle_id field name and lookup of the verified release lock bundle_id at return line 52",
+      "basis": "Both exact literal occurrences identify the authenticated release in the returned count result; the focused test checks the returned bundle_id against verify_release."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "403b8c7cfec849d83e6306684146a6754eb475715c05f4ab6ee92f4b9770d2e3",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "42: 'kind'; 24: 'kind'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "35: 2027",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "5399a322cdc9a520e6e827f87a138bfb2fbe85e7844f0053cb079a0adef43e32",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "43: 'hmda_reporting_year'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "5f94f98a72edec6956bcd5b032909f1214b0dc6a084ccc0ee5da13ee1337ef2b",
+      "count": 3,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "46: 04d; 47: 04d; 47: 04d",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 3,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "23: 0; 23: 0; 37: 0",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "66ec3a977d4784063946c22d3681414031f0fee6d55683342f0ef70783301b3e",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "53: 'within_maximum'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 3,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "21: 1; 21: 1; 47: 1",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "6e8e1ea7570b09d58996629a48b5a957d81df046319808c75fd8df6836e8dfd2",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: 'hmda-fig-2026'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "6f84385a5a80b3e569a278b71644693873914cdbd23ff157419d34b380347ca2",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "54: 'not_evaluated'; 55: 'not_evaluated'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "84cf81478b9524fb0eb9525f590f3e6ad4bb590155692dc8c86065ba8259d74d",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "42: 'reference_data'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "86a3d4125c91d4621cfc34f7d2ac1f2fb7df908cae63aef232d0b9e0713171db",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: 'reference'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "8a797117e84515c7f0aa31a1266cfb461df695fceaed6d1f3e1636eae1c38f59",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "54: 'not_read'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "92fd6b768c6ffafa860ae0ae49b934f58c79c7c2a99720bd779aa5f2221debe1",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: 'minimum'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "97b83da863f4346626c78a79211bd03c9c2462b1deb612c0cd08596523c5afe7",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: 'operator'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "97cdabca76704e463253cf979673e1dd6c6816a88bdcb927e13d5f336468f4e2",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "24: 'rows'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "98089e6d36f78e9766c9ea34d5acb3611f3a92cd81c5eb102095d924ffc7d08b",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "26: '0'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "9db962f7b5d6b6eef75b61a160e5d0aa289b28e452992573bcc6ff3d4624ad03",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "15: 'suite_data/config/lending.json'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "a06f8d2b34341c055c01d2ce67b63bc1f29391e8efaacd42c9d719bcff66b685",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "9: 'hmda.fig.overview_by_reporting_year'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "49: 'value'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "47: 'start'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "aeda63a77ff2f84c5158082feee429dd1d50dd2818c62bfb28883c53448300f1",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "15: 'settings'; 16: 'settings'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "b254eac1e5bc2048a4b7cd3c72aaa083da0dcc5f1f8f032c19691b175e0e8e82",
+      "count": 3,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "46: -01-01; 47: -01-01; 47: -01-01",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "b799d4f6c2f56e4c7460ed677ee0bcf32eb24243477050edc07bd56250e33974",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: 'consumers'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "bb894e256c101d183cfd51432eebb3feb183cf155da5994b19a45406a3e24aac",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "44: 'integer'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189",
+      "count": 4,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "42: 'key'; 19: 'key'; 20: 'key'; 24: 'key'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "c5382b76b2520290047d45c6cc7bb2051aa1ee9b6800d72a2ec468cf895ed5f4",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "53: 'over_maximum'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "cb5935d87ff4757894d82d38506c9bc11df4c9ab49e15d1f00e6b17d1a417323",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "25: 'compliance'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "cc3ec73cd71163b2b0ee5faeb2a908226ac15c35c7207d9a626e63ccc47f0ffa",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "44: 'count'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "d0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "44: 'type'; 24: 'type'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "8: 2",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "e1c553cd2cb56600917fbb968b4e5fb3b02aecc32df46150801928e3e6ac8149",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "54: 'not_performed'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "f09a0649f9b2551784c6b23101d322b9af52cbf26b360aa3211bcfc312e7734c",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "10: 'hmda.fig.maximum_denial_reasons'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444",
+      "count": 2,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "44: 'unit'; 24: 'unit'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "f98ab5b9260d592b8aa2b733e72f0620121964e26f64d525b0f09dfaba9b7dd7",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "16: 'suite_data/projections/compliance.json'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    },
+    {
+      "path": "compliance_mcp/hmda/fig_denial_count.py",
+      "kind": "python_literal",
+      "candidate_digest": "fa0831fb377bfbabb77d5bd8f5beb41024ae4ac2fea9847f8b1e0b71e16c6a85",
+      "count": 1,
+      "source": "compliance_mcp/hmda/fig_denial_count.py",
+      "role": "55: 'attested_not_independently_verified'",
+      "basis": "Reviewed exact source occurrence in authenticated FIG denial count reader; year-specific source and input boundaries are exercised by the anchored FIG tests."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "A direct March diagnostic without a supplied request catalog authenticates and loads its own catalog.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "dc66648116324bf4c8057293c7f5a8177b87c12a1317ec346755dac7085b742d",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "A direct March diagnostic without a supplied request catalog authenticates and loads its own catalog."
+}

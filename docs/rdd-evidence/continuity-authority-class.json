@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/rdd_continuity.py",
+  "kind": "python_comparison",
+  "candidate_digest": "0df49d2b8829df82340725685ada7ef3edd1d4f6507af568b6d9d5df11f80241",
+  "count": 1,
+  "source": "compliance_common/rdd_continuity.py",
+  "role": "Authority class membership allowlist for continuity entries.",
+  "basis": "A canonical valid entry loads; changing only its class to an unregistered value is rejected."
+}

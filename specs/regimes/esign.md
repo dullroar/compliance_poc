@@ -8,6 +8,17 @@ revision: 4
 
 # Consumer consent to electronic records (E-SIGN Act) - regime specification
 
+## Current lender delivery practice
+
+D04 is a separate lender practice for each person and document class. Record
+affirmative consent, its method and any electronic confirmation before an
+electronic-only act. Record withdrawal receipt and effect independently.
+Stop electronic-only delivery on receipt, cancel each scoped queued send and
+switch the authorization to paper until fresh valid consent. A scheduled act,
+send, delivery and receipt are separate events. An equal time without proof of
+order is a hold. A document version or another person's consent is not proof
+of this person's consent. This practice is not a legal grace-period finding.
+
 ## Scope
 
 The evaluator reviews one loan file at origination. It decides:

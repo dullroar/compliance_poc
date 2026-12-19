@@ -1,6 +1,8 @@
 """The borrower eligibility evaluator against specs/regimes/elig.md. A test states the facts and the expected outcome."""
 import json
 import unittest
+import unittest.mock
+from unittest.mock import patch
 from pathlib import Path
 
 import yaml
@@ -11,6 +13,7 @@ from compliance_common.templates.catalog import _regex, resolve_field, resolve_r
 from compliance_mcp.elig import evaluate_elig, validate_elig_decision_record, validate_elig_rule_pack
 from compliance_mcp.elig.adapter import tool_arguments, unavailable
 from compliance_mcp.elig.server import server as elig_server
+from compliance_mcp.elig.current import evaluate_d15_screen, release_settings
 from evaluator_contract import contract_tests, outcomes
 
 SAT, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -117,6 +120,118 @@ def rural(**changes):
                 price_data_source_credible_independent_recognized=True, rural_loan_purpose="buy",
                 rural_homes_with_system_loan_after_loan=1, **NOT_PM, **NOT_A_PRODUCER)
     return change(base, **changes)
+
+
+class CurrentD15Tests(unittest.TestCase):
+    def test_part_time_and_other_needs_evidence(self):
+        part = {"applies": True, "second_approval": True, "second_approval_date": "2027-03-03",
+                "stressed_cash_flow": True, "stressed_cash_flow_date": "2027-03-03"}
+        other = {"applies": True, "repayment_source_verified": True, "repayment_source_date": "2027-03-03",
+                 "verified_need": "100.00", "verified_need_date": "2027-03-03",
+                 "repayment_capacity": "90.00", "repayment_capacity_date": "2027-03-03", "proposed_amount": "90.00"}
+        evidence = {"event_date": "2027-03-03", "borrowers": [{"id": "a", "part_time": part, "other_needs": other}]}
+        found = evaluate_d15_screen(evidence)
+        self.assertEqual((found["borrowers"][0]["part_time"], found["borrowers"][0]["other_needs"]), ("met", "met"))
+        self.assertEqual(found["overall_policy"], "review")
+        self.assertEqual(found["legal_result"], "not_evaluated")
+        other["proposed_amount"] = "90.01"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["other_needs"], "review")
+        other["proposed_amount"] = "90.00"
+        other["repayment_capacity"] = "120.00"
+        other["proposed_amount"] = "100.00"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["other_needs"], "met")
+        other["proposed_amount"] = "100.01"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["other_needs"], "review")
+        part.pop("second_approval_date")
+        other["repayment_source_verified"] = False
+        found = evaluate_d15_screen(evidence)["borrowers"][0]
+        self.assertEqual((found["part_time"], found["other_needs"]), ("review", "review"))
+        part["second_approval_date"] = "2027-03-03"
+        part["second_approval_date"] = "2027-03-04"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["part_time"], "review")
+        part["second_approval_date"] = "2027-03-03"
+        part.pop("stressed_cash_flow")
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["part_time"], "review")
+        part["stressed_cash_flow"] = True
+        other["repayment_source_verified"] = True
+        other["proposed_amount"] = "100.00"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["other_needs"], "met")
+        other["repayment_source_date"] = "2027-03-04"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["other_needs"], "review")
+        other["repayment_source_date"] = "2027-03-03"
+        other.pop("repayment_capacity")
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["other_needs"], "review")
+        part["applies"] = False
+        other["applies"] = False
+        found = evaluate_d15_screen(evidence)["borrowers"][0]
+        self.assertEqual((found["part_time"], found["other_needs"]), ("does_not_apply", "does_not_apply"))
+        measure = {"agricultural": "60", "total": "100", "as_of": "2027-03-03", "independently_reviewed": True}
+        evidence["borrowers_complete"] = True
+        evidence["borrowers"][0].update(request=measure, aggregate=measure)
+        self.assertEqual(evaluate_d15_screen(evidence)["overall_policy"], "met")
+
+    def test_part_time_and_other_needs_unsupported_policy_hold(self):
+        evidence = {"event_date": "2027-03-03", "borrowers": [{"id": "a", "part_time": {"applies": False},
+                     "other_needs": {"applies": False}}]}
+        lock, settings = release_settings()
+        with patch("compliance_mcp.elig.current.release_settings", return_value=(lock, settings)):
+            settings["lender.d15.part_time_approval"]["rows"][0]["value"] = "unknown alternate"
+            settings["lender.d15.other_needs_cap"]["rows"][0]["value"] = "unknown alternate"
+            found = evaluate_d15_screen(evidence)["borrowers"][0]
+            self.assertEqual((found["part_time"], found["other_needs"]), ("review", "review"))
+        evidence["event_date"] = "2027-03-02"
+        found = evaluate_d15_screen(evidence)["borrowers"][0]
+        self.assertEqual((found["part_time"], found["other_needs"]), ("review", "review"))
+
+    def test_processing_boundary_on_the_sealed_snapshot(self):
+        _, settings = release_settings()
+        row = settings["elig.processing_marketing.ownership"]["rows"][0]
+        self.assertEqual((row["start"], row["end"], row["value"]["minority_min_percent"],
+                          row["value"]["minority_throughput_percent"]), ("2026-12-07", "2026-12-08", "25", "20"))
+        facts = dict(transaction_date="2026-12-07", eligible_owner_percent=25,
+                     eligible_owner_regular_throughput_percent=20, eligible_owners_regularly_produce_throughput=True,
+                     eligible_owners_have_management_representation=True,
+                     eligible_owners_have_majority_voting_control=False,
+                     eligible_owners_are_majority_of_controlling_persons=False,
+                     direct_extension_of_eligible_borrower=False, **NOT_A_PRODUCER)
+        self.assertIn(4, evaluate_elig(processing(**facts))["elig_evaluation"]["processing_marketing_paths_met"])
+        facts["eligible_owner_percent"] = 24.99
+        self.assertNotIn(4, evaluate_elig(processing(**facts))["elig_evaluation"]["processing_marketing_paths_met"])
+        facts["eligible_owner_percent"] = 25
+        facts["eligible_owner_regular_throughput_percent"] = 19.99
+        self.assertNotIn(4, evaluate_elig(processing(**facts))["elig_evaluation"]["processing_marketing_paths_met"])
+
+    def test_each_borrower_and_both_documented_measures(self):
+        measure = {"agricultural": "50.01", "total": "100.00", "as_of": "2027-03-03", "independently_reviewed": True}
+        evidence = {"event_date": "2027-03-03", "borrowers_complete": True,
+                    "borrowers": [{"id": "a", "request": measure, "aggregate": measure},
+                                  {"id": "b", "request": {**measure, "agricultural": "50.00"}, "aggregate": measure}]}
+        found = evaluate_d15_screen(evidence)
+        self.assertEqual([b["result"] for b in found["borrowers"]], ["meets_screen", "review"])
+        self.assertEqual(found["legal_result"], "not_evaluated")
+        self.assertEqual(found["borrower_inventory"], "complete")
+        evidence["borrowers"][0]["aggregate"] = {**measure, "independently_reviewed": False}
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["result"], "review")
+        evidence["borrowers_complete"] = False
+        self.assertEqual(evaluate_d15_screen(evidence)["borrower_inventory"], "review")
+
+    def test_dated_policy_and_changed_value(self):
+        measure = {"agricultural": "55", "total": "100", "as_of": "2027-03-03", "independently_reviewed": True}
+        evidence = {"event_date": "2027-03-03", "borrowers": [{"id": "a", "request": measure, "aggregate": measure}]}
+        lock, settings = release_settings()
+        with patch("compliance_mcp.elig.current.release_settings", return_value=(lock, settings)):
+            self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["result"], "meets_screen")
+            settings["lender.d15.request_proceeds_screen"]["rows"][0]["value"] = "more than 60 percent agricultural request allocated proceeds"
+            self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["result"], "review")
+            settings["lender.d15.request_proceeds_screen"]["rows"][0]["value"] = "more than 50 percent agricultural request allocated proceeds"
+            settings["lender.d15.aggregate_credit_screen"]["rows"][0]["value"] = "more than 60 percent agricultural documented aggregate credit"
+            self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["aggregate"], "review")
+        evidence["event_date"] = "2027-03-02"
+        self.assertEqual(evaluate_d15_screen(evidence)["borrowers"][0]["result"], "review")
+        with patch("compliance_mcp.elig.current.verify_release", side_effect=ValueError("release drift")):
+            with self.assertRaisesRegex(ValueError, "release drift"):
+                evaluate_d15_screen(evidence)
+
 
 
 class EligCase(unittest.TestCase):
@@ -788,3 +903,24 @@ EligContractTests = contract_tests(
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CurrentEligibilityThresholdTest(unittest.TestCase):
+    @unittest.mock.patch('compliance_common.decision.datetime')
+    def test_population_change_drives_current_rule_and_preserves_historical(self, clock):
+        from datetime import datetime, UTC
+        clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+        from compliance_mcp.elig import current
+        case = rural(transaction_date='2027-03-03')
+        historical = evaluate_elig(case)
+        result = current.evaluate_elig_current(case)
+        def outcome(record):
+            return next(row['outcome'] for row in record['rule_results'] if row['rule_id'] == 'ELIG-RURAL-AREA')
+        self.assertEqual(outcome(result), SAT)
+        select = current.select_setting_with_continuity
+        def mutated(root, key, day):
+            selected = select(root, key, day)
+            return dict(selected, value='2499') if key == 'elig.rural_area.population' else selected
+        with patch.object(current, 'select_setting_with_continuity', side_effect=mutated):
+            self.assertEqual(outcome(current.evaluate_elig_current(case)), FAIL)
+        self.assertEqual(evaluate_elig(case), historical)

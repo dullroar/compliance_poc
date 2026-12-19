@@ -1,0 +1,18 @@
+{
+  "id": "006",
+  "repository": "los",
+  "status": "non_duty_artifact",
+  "basis": "The pinned row identifies directed ownership and relationship facts. The scoped service test proves source-stamped relationship storage and affected application gate invocation. This does not establish ownership completeness, YBS or lending-limit attribution, or legal outcomes.",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "source": "docs/spec/regulation-driven-loan-origination-requirements.md:107",
+  "source_sha256": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+  "implementation": "src/los/services/relationships.py",
+  "implementation_sha256": "a9b21754154da22fcaf90b73397fbf5fd274df072d0f15386fbe05fac6d60688",
+  "test": "tests/services/test_relationships.py",
+  "test_sha256": "16ed7a93776fe4dabf2c6401be43337eb3ede04901a4859e9e8690cb37d09127",
+  "collection": "PYTHONPATH=src python -m pytest -p no:cacheprovider tests/services/test_relationships.py",
+  "passed": 6,
+  "failed": 0,
+  "log_sha256": "1cce3ba4edbd626a3afe9b79c68de56d985784bdc8b31bee3c1ee66bccaef9b9",
+  "execution_context": "Lead-provided offline run outside sandbox; clean pinned checkout before and after."
+}

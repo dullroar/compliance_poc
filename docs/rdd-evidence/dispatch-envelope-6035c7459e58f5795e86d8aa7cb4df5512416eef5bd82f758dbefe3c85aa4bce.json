@@ -1,0 +1,10 @@
+{
+  "basis": "The domains key identifies the ordered native-result list returned by dispatch; focused tests check the full requested domain directory.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "6035c7459e58f5795e86d8aa7cb4df5512416eef5bd82f758dbefe3c85aa4bce",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "5167d1b66f7605d3bc46d0120bd96f3ef56fc36e",
+  "role": "The domains key identifies the ordered native-result list returned by dispatch; focused tests check the full requested domain directory."
+}

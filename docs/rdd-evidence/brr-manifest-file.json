@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/brr/pack/manifest.yaml",
+  "multiset_sha256": "76e7e8787c8f364f5bfaae5ee87706410e49635d48318958ecf70fb115ca440a",
+  "source_step": "05a-borrower-rights",
+  "identities": 10,
+  "occurrences": 10,
+  "role": "BRR native pack version and authenticated acquired authority source metadata.",
+  "basis": "Reviewed exact residual manifest version and acquired source ID, regulatory type, format, citation, source URL, dates, content-addressed path and digest, including shared regulatory-type occurrences in other sources. Primary offline release verifies all 22 manifest source objects and selected metadata mutations fail closed. The URL is attribution only and was not contacted; authenticated source bytes and metadata do not establish current legal applicability or completeness."
+}

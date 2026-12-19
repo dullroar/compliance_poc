@@ -1,0 +1,38 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "lender.d16.unique_portfolio": {
+      "setting": "lender.d16.unique_portfolio",
+      "reader": "compliance_mcp/llim/d16.py:evaluate_d16_evidence",
+      "readers": [
+        "compliance_mcp/llim/d16.py:evaluate_d16_evidence"
+      ],
+      "basis": "The dated policy gates recorded unique obligations and guarantors, complete portfolio, documented inclusions and reconciled independently asserted totals; unsupported or missing inputs hold."
+    },
+    "lender.d16.signed_finance_reconciliation": {
+      "setting": "lender.d16.signed_finance_reconciliation",
+      "reader": "compliance_mcp/llim/d16.py:evaluate_d16_evidence",
+      "readers": [
+        "compliance_mcp/llim/d16.py:evaluate_d16_evidence"
+      ],
+      "basis": "The dated policy gates a recorded finance signature, independently verified reconciliation, prior-month date and matched base; an absent or unsupported selected policy holds the comparison."
+    },
+    "lender.d18.other_notice_route": {
+      "setting": "lender.d18.other_notice_route",
+      "reader": "compliance_mcp/fcra/current_person_notice.py:module",
+      "readers": [
+        "compliance_mcp/fcra/current_person_notice.py:module"
+      ],
+      "basis": "The dated policy gates recorded ordinary-risk notice routing and recipient, request, decision and receipt linkage. Legal applicability and notice action are not evaluated."
+    },
+    "lender.d18.no_assumed_proxy": {
+      "setting": "lender.d18.no_assumed_proxy",
+      "reader": "compliance_mcp/fcra/current_person_notice.py:module",
+      "readers": [
+        "compliance_mcp/fcra/current_person_notice.py:module"
+      ],
+      "basis": "The dated policy gates explicit recorded per-person report and score use and an explicit route; absent or mismatched route holds rather than inferring a proxy."
+    }
+  }
+}

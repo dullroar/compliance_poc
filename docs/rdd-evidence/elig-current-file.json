@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/elig/current.py",
+  "multiset_sha256": "4ee30f61b559c0bf2b125fe9e1b3817577a4dde3e0296e2965f117afcc5805c5",
+  "source_step": "10d-farm-readers",
+  "identities": 125,
+  "occurrences": 223,
+  "role": "Dated eligibility selection and D15 evidence-screen implementation",
+  "basis": "Reviewed source and date selection, legal eligibility setting projection, D15 policy and evidence separation, schema and numerical guards, borrower completeness, and review fallbacks. Representative tests cover selected population mutation, policy mutation and missing evidence. The D15 output does not decide legal eligibility, and the rural-home portfolio cap is selected metadata rather than an evaluated portfolio result."
+}

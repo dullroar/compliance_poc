@@ -1,0 +1,16 @@
+{
+  "id": "001",
+  "repository": "los",
+  "status": "non_duty_artifact",
+  "basis": "The pinned source describes the unique application identifier as shared origination data. The native test exercises this identifier. This disposition concerns the artifact only and does not resolve any separate HMDA, ECOA or FCA obligation.",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "source": "docs/spec/regulation-driven-loan-origination-requirements.md:102",
+  "source_sha256": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+  "test": "tests/api/test_application_number.py",
+  "test_sha256": "51e5e59b6ccc1567a8b27acf164e3642ba51b314ed3fadbf033b9979f91b1d7a",
+  "collection": "PYTHONPATH=src python -m pytest -p no:cacheprovider tests/api/test_application_number.py",
+  "passed": 9,
+  "failed": 0,
+  "log_sha256": "f79cd2cd4fd16701e41b502da07cacdebc6f334725d70f90e6c833ce19a7d7a1",
+  "execution_context": "Lead-provided offline run outside sandbox; clean pinned checkout before and after."
+}

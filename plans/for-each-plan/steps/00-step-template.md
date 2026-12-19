@@ -6,6 +6,7 @@ touches:
   - path/or/glob/this/step/will/change
 lane: none
 gate: exact command that proves this step is complete
+# test_level: regression  # Use this or full when the step needs a broader check.
 requirements: [R1]
 claimed_by: ""
 claimed_at: ""

@@ -1,5 +1,5 @@
 id: brr
-version: 0.1.9
+version: 0.1.10
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
@@ -9,6 +9,15 @@ files:
   input_schema: input.schema.json
   decision_record_schema: decision-record.schema.json
 sources:
+- id: brr-617-7100-7200
+  type: regulatory
+  format: html
+  citation: 12 CFR 617.7100 and 617.7200
+  url: https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol7/xhtml/CFR-2025-title12-vol7-part617.html
+  retrieved_date: '2026-12-13'
+  issue_date: unknown
+  local_path: suite_data/authorities/objects/ebe20142d40e7548fcbf328e37f374661cd5976c7fd4fbf4c0aff7229e93fd12
+  sha256: ebe20142d40e7548fcbf328e37f374661cd5976c7fd4fbf4c0aff7229e93fd12
 - id: ecfr-12-cfr-617-7000-2026-12-07
   type: regulatory
   citation: 12 CFR 617.7000

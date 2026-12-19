@@ -78,16 +78,9 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
-_HASHED: dict[tuple[str, int, int, int], str] = {}
-
-
 def sha256(path: Path) -> str:
-    """The sha256 of a file. The value is kept for each path, inode, size and change time, so a changed file is read again."""
-    info = path.stat()
-    key = (str(path.resolve()), info.st_ino, info.st_size, info.st_mtime_ns)
-    if key not in _HASHED:
-        _HASHED[key] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return _HASHED[key]
+    """Hash the current bytes, including changes that preserve file metadata."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def as_date(value: Any, field: str) -> date:
@@ -163,6 +156,12 @@ def load_pack(domain: str, pack_dir: Path, data_files: tuple[str, ...]) -> Pack:
         source_path = _local_path(REPO_ROOT, source["local_path"], f"source {source.get('id', '<unknown>')}")
         if sha256(source_path) != source["sha256"]:
             raise EvaluatorValidationError(f"Source hash mismatch for {source['id']}")
+        if (REPO_ROOT / "suite.lock.json").exists() or (REPO_ROOT / "suite_data").exists():
+            from .suite_data import historical_source
+            try:
+                historical_source(REPO_ROOT, f"compliance_mcp/{domain}/pack/manifest.yaml", source)
+            except (OSError, ValueError, KeyError) as exc:
+                raise EvaluatorValidationError(f"Unverified source {source['id']}: {exc}") from exc
     return Pack(domain, pack_dir, manifest, parsed, input_schema, decision_schema)
 
 

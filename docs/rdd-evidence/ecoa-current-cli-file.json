@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ecoa/current_cli.py",
+  "multiset_sha256": "1d459c92073c2c22af03608a9acbef53b77b6382bb90190028cd3a03f19dc8aa",
+  "source_step": "10e-notice-readers",
+  "identities": 16,
+  "occurrences": 21,
+  "role": "Explicit one-shot offline ECOA notice-clock and prompt-policy command boundary.",
+  "basis": "Reviewed residual explicit modes, trace and byte limits, evaluator choice, temporary output suppression and logging restoration, bounded result and sanitized failure roles. Actual local subprocess tests exercise both modes, supported and held cases, absent opt-in, trace refusal and private-error redaction. This does not establish every environment failure or legal coverage."
+}

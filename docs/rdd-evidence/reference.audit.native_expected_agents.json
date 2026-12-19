@@ -1,0 +1,10 @@
+{
+  "basis": "Compares the exact recorded-date Foundation reference to the current local auditor pack and its independently pinned historical source. Changed, missing, ambiguous, or out-of-window evidence holds the check. This is an engineering consistency check.",
+  "setting": "reference.audit.native_expected_agents",
+  "reader": "compliance_mcp/auditor/native_reference.py:check_native_reference",
+  "readers": [
+    "compliance_mcp/auditor/native_reference.py:check_native_reference"
+  ],
+  "recorded_date": "2026-12-13",
+  "foundation_revision": "af2ac41293de11b5ca9efdbb37f753f1e1826935"
+}

@@ -1,0 +1,14 @@
+{
+  "basis": "Reviewed the exact current MLA spec line against the current status, MAPR, purchase, continuity, rollover and preemption readers and focused tests. Status and source records are caller-supplied verified evidence; same-lender refinance is an asserted fact, not an independently matched creditor record. The current checks are bounded and do not decide complete MLA compliance.",
+  "members": [
+    {
+      "path": "specs/regimes/mla.md",
+      "kind": "text_line",
+      "candidate_digest": "6cc9a647ccb2f5d01b4d2878850704e33c32e6dcea18d9cd300c28484b722779",
+      "count": 1,
+      "source": "specs/regimes/mla.md",
+      "role": "Current MLA scope, source, evidence and limitations description",
+      "basis": "Reviewed the exact current MLA spec line against the current status, MAPR, purchase, continuity, rollover and preemption readers and focused tests. Status and source records are caller-supplied verified evidence; same-lender refinance is an asserted fact, not an independently matched creditor record. The current checks are bounded and do not decide complete MLA compliance."
+    }
+  ]
+}

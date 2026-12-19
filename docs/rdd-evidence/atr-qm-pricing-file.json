@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/atr/qm_pricing.py",
+  "multiset_sha256": "fd7c50bf11bfa53da12dd86c1f80b7ae885e9a5fb4bd496e94f6d09a4b0598f4",
+  "source_step": "07a-atr-trid",
+  "identities": 86,
+  "occurrences": 176,
+  "role": "Released General QM annual amount, fee and spread tier selection and bounded native pricing results.",
+  "basis": "Reviewed residual release identity, registry/projection equality, effective dates, supported tier shapes and numeric ordering, and native input/result roles. Primary released data tests exercise date rollover, fee and spread boundaries, unimplemented changes holding, projected source drift, recorded property ambiguity and isolated value mutations. These results do not establish a complete QM determination, legal coverage or independent APOR proof."
+}

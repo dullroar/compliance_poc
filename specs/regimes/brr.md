@@ -41,6 +41,32 @@ Order of the rules:
 
 All periods are in calendar days.
 
+## Current release review evidence
+
+The joined review needs a separate, typed evidence path. The legacy case and
+its outcomes remain available for historical replay. The current path checks
+the actual recipient of the formal rate-review notice, including for one
+borrower. It holds formal scope when TILA status is unknown. A TILA loan has
+no formal subpart C notice duty under the reading above. The D02 written
+notice to each borrower is a separate lender courtesy, including on a TILA
+loan. A missed courtesy is a policy exception, not a statutory failure.
+
+D01 selects the dated release controls for the decision event. It measures
+the 15-day target and 30-day outer control from application completeness to
+decision. It compares each decision and committee decision to its own actual
+dispatch date. A planned meeting or planned dispatch is not an actual event.
+These internal controls do not decide legal promptness. Missing, conflicting,
+or unsupported dated evidence is a hold. Earlier legal clocks remain separate.
+The Foundation 1.1 native case does not carry all of these facts. The joined
+mapping must hold them until an admitted typed path exists.
+The current reader selects the 180-day secondary-market designation value by
+review date from the verified release or the continuity overlay. The designation
+date is day one. An unsold loan is exempt at elapsed day 179; borrower rights
+attach at elapsed day 180. Actual sale is a separate event. The legacy rule
+retains its historical constant and inclusive replay behavior. The current
+reader uses the receipt date for each borrower to separate timely CRC requests
+from discretionary requests. It records missing party evidence as review.
+
 ## Result mapping
 
 - Non-Compliant: a rule is `not_satisfied` and the record shows that the duty exists.

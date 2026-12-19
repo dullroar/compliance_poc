@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/atr/continuity.py",
+  "multiset_sha256": "7b254b2e18618d657c4e39d2af23b916f2c08b19c2011b6bfe33477c19ed8d60",
+  "source_step": "10c-mortgage-readers",
+  "identities": 168,
+  "occurrences": 303,
+  "role": "Dated ATR continuity selection, scoped arithmetic and separately attested evidence review",
+  "basis": "Reviewed source windows, small-creditor application-date grace and asset dates, fee and portfolio numerical comparisons, APOR source and synthetic demo guards, review-date DTI and residual agreement tolerances, and D17 evidence delegation with missing-evidence holds. Representative tests exercise grace boundaries, threshold and tolerance mutations and absent evidence. Comparisons do not establish QM, small-creditor eligibility, independently verified APOR or repayment capacity; historical native rules remain separately visible."
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ecoa/prompt_evidence.py",
+  "multiset_sha256": "2e2df7b54d63fa67833de8cce6d2cbdeeb0c1f0b4a8860532d32d4f4f9a465fd",
+  "source_step": "08a-regulation-b",
+  "identities": 78,
+  "occurrences": 182,
+  "role": "ECOA prompt policy recorded-act lineage, timing and attestation projection.",
+  "basis": "Reviewed exact residual reference and UTC time validation; completion, decision, dispatch, receipt and escalation scope and ordering; policy projection and explicit unevaluated outcomes. Focused native fixture tests exercise matching and conflicting versions, time ordering, actual and presumed receipt, escalation, policy values and invalid inputs. Acts remain attestations; no delivery, notice legality, content sufficiency, recipient eligibility or communication is independently established."
+}

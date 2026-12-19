@@ -1,0 +1,9 @@
+{
+  "basis": "Require an integer loan term and reject booleans or strings before translating the fixed-rate bridge.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "7073f1b4c86b5b72da1a19aac9490e54a798a12ae2a2e905a7f4b8e9b0f69dbe",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Require an integer loan term and reject booleans or strings before translating the fixed-rate bridge."
+}

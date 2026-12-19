@@ -1,0 +1,9 @@
+{
+  "basis": "An entry with no validated location retains the existing native case.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "0cdc3e487cefdb7855fe14400f239a0e7a7bc6107597d311808de9b423990e27",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:extend_native_case",
+  "role": "Verified HPML county receipt"
+}

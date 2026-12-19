@@ -1,0 +1,131 @@
+{
+  "basis": "Reviewed each exact AST member in the offline CLI: explicit opt-in and inactive trace, bounded input/output, JSON handling, evaluated versus unavailable state, generic error and exit, and process entry point. The CLI yields a conditional MAPR result only; coverage and safe harbor are not evaluated.",
+  "members": [
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7001a3e4fb7895dd98ca70e18eb4e017137425319945f753d77b1a15fe2a6844",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "13: sys.argv[1:] != ['--current-mapr']",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_comparison",
+      "candidate_digest": "76a3204e4a5000e823cebaaff327a14a7ec3755f1ee28451067e6c79c745a106",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "28: len(encoded) + 1 > review_wire.MAX_BYTES",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7d0fb85eff03f6541cef83055852ded446aa1cac94add18d3a055efa5f1163d6",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "16: len(raw) > review_wire.MAX_BYTES",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_comparison",
+      "candidate_digest": "89330bc7f918df31414cebd56a082b16128dd861bb41557a8324b432a146e229",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "37: __name__ == '__main__'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "172dde8f898e41e54397ec7ba7817078cc264323fe988a7d4a11a32ec404d503",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "13: '--current-mapr'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "2ae49f36a4b0af09e8d2c3f6b584429b166d897a9dcf2f1d12cf08ad6dbae78d",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "13: 'COMPLIANCE_RULE_TRACE'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "30e83da369c8fbf802622a1ab65ee5b475bef3521e136b88f7089688e98e9d17",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "33: 'MLA MAPR unavailable.'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "53011fdd3030adace3d04cecb8677c87d70805202329a3a96957d10d96e0d6b9",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "30: b'\\n'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "31: 0",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 4,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "34: 1; 15: 1; 28: 1; 13: 1",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "7fc0b2bc72787c7e6facc50fbb84002b7cd4ba5ddb86b7feb8653e0015c6eb2f",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "26: 'evaluated'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "893b2dd1cf4689b777dc07159e30d0cbfe232cf59762ab30298fb1b892b84aa3",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "26: 'unsupported_scope_or_date'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "8b1c83717f4b8645607b1285aa1b0bb0d1026e66d12734b8ac4179094fc0ca70",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "37: '__main__'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    },
+    {
+      "path": "compliance_mcp/mla/current_cli.py",
+      "kind": "python_literal",
+      "candidate_digest": "ec833b19d159ba681e50bda3b3397116bad0053bb383e42149b8ac22a17a580f",
+      "count": 1,
+      "source": "compliance_mcp/mla/current_cli.py",
+      "role": "26: 'unavailable'",
+      "basis": "Reviewed exact source occurrence in explicit offline MAPR CLI; opt-in and fail-closed behavior are exercised by anchored native tests."
+    }
+  ]
+}

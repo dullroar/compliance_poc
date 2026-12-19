@@ -1,0 +1,545 @@
+{
+  "basis": "Reviewed each exact AST candidate in the released annual TRID calendar selector: bundle identity and registry/projection matching; source and annual row eligibility; date parsing, uniqueness and year validity; Sunday/holiday predicate and consulted row tracking. The booked March diagnostic uses the result explicitly; ordinary evaluator and creditor calendar remain distinct.",
+  "members": [
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "0c06205133ea5e6abee4a188a76516a793900dd9ff01dfd9c56a06087bff9bc9",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "28: item[name] != projected[0][name]",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1002f259ff7baf7d4699de5fdd258132b8511448b27aaa9b1c7eb9c02c5f158d",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "29: item[\"reference\"] != SOURCE",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "11ffcf4827be29a7026834f96ff81b049b6de56715500804bbb0c2d74eb99fec",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "41: selected[0][\"end\"] != end",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "13071954c49e589cb7ab232e01f55fad8fff9e3526953dfeaa0f34669e22288a",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "29: \"compliance\" not in item[\"consumers\"]",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1d2203ab9836996df9c1c636e30a25de4a63a7a54e28610099be425ae1bc48ed",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "51: value.isoformat() != raw",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "283b691f83653c46435c4618a382e5ce59cdb985a0b280ee2e693d9794be6814",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "56: day.weekday() != 6",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "2d101481237a9de8766a9ec97c86e5d740f73c2fdb2cf8459810bfa51aa747be",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "24: len(projected) != 1",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "387681ab88aa2439534315e8933b3474d77bf3d99ee4235911400a1d205666c1",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "40: day.isoformat() < row[\"end\"]",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "4e27aaa361b411bfa5c3813a526fe170478ca1748956c305e93b6e56f4e53ad1",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "40: row[\"end\"] == \"ongoing\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "4e2c204d686528450d25cbb1955685aa085bb5a486e1fedcdc7c70dd22d9fc48",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "36: day.year not in holidays_by_year",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5182fb2374140217a49d1dad1ac1fc99b8708a722856aad755c6c3998c296ab9",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "56: day not in holidays_by_year[day.year]",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5a0333cf956e8ea38cfcdfe235c76a340b1087ae4ffec4320622c8f00a1a01ef",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "41: len(selected) != 1",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "60fad92c642d7dbef97d2959e04281edcf67c2a007c5c80a2d0fdfa081e42d87",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "41: selected[0][\"start\"] != start",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "6ad4c11c63d6b1c534d8305c435d5a3c91d09bf13ec0886c28a9bb9f639966b4",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "20: item[\"key\"] == SETTING; 21: item[\"key\"] == SETTING",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7140baea56695768414ab169d916a9de91b27cd95204ff663d49ce0e19a32619",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "50: len(set(parsed)) != len(dates)",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a0908f7eaa014cfa71f4e0f1f805d04d8ec4b35fb0f8de712bd4b49f61f4822f",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "27: tuple(item[name] for name in fields) != expected",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ab95ad8b282a08340a8946a259d14d57b05c8e69745db382330de8fd7b519102",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "24: len(configured) != 1",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "c499923f1e136b614de2a44cf7b0171f5b8810c0d59043669f8c438ca3e3e79e",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "51: value.year != day.year",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "cc7826f60a841f9c1de15d31081cfcd8cd4da1d80b2249a362db0defc5d55573",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "39: row[\"start\"] <= day.isoformat()",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "d707a8f1f6d9be6e36c76cb227665b07cfc3d3e1da1e13e31ac38668a9ceaca1",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "43: selected[0].get(\"reference\", SOURCE) != SOURCE",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "dd5d4fb025cd869a0089064f5110252c093f45777506f593530ee3da6f135a90",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "16: lock[\"bundle_id\"] != expected_bundle",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_comparison",
+      "candidate_digest": "fb752f953acdadba218bcf9d40f679303deb76650ee443cf96fb844145be85f9",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "42: selected[0][\"status\"] != \"known\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_fallback",
+      "candidate_digest": "1c8b56a00f178a7c0c0d0965a720a4298f92d69064fe10bc2b3756dc1bf7f443",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "43: selected[0].get(\"reference\", SOURCE)",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "004fbb3dc9b46367c2c2deeb8b93fb8e57c20115758b6019f79497aac528ac4d",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "48: \"native TRID holiday dates unavailable\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "17478dc8ab20b5f1372bcffea24eecdae5f233d1483c2a1bcca592d4542848b4",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "23: \"event_date\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "187673f8eb22c1fc429cd39adedf1cb1160877b51f0253fb49c41d1534e1bf3d",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "53: \"native TRID calendar dates invalid\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "1a3157a6ab26ec45bc8cf7878774027d59b5a5751ef536cda7736b4f8fdad837",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "22: \"selector\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0",
+      "count": 3,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "41: \"end\"; 40: \"end\"; 40: \"end\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "40: \"ongoing\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "275d18ec32ad7d241f192b896a42344c63b6872a5d48f3b7e7a657d1e348aa3b",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "10: \"ecfr-12-cfr-1026-supplement-i-2026-12-10\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "2d53b3c21fa5cc786ac46d72b3adf70b60441627a14918f69f8ea164fec2e68b",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "55: \"id\"; 42: \"id\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "22: \"scope\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "30a0924a3360be687d1df9fcbbfdff62c01bc0fd14036ab9076cf7f451568666",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "23: \"none\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "35a05fb6ea950b104272bb727e10a7c9955096317feabde5f4fcac14295e9f9e",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "23: \"interpretation\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "16: \"bundle_id\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "403b8c7cfec849d83e6306684146a6754eb475715c05f4ab6ee92f4b9770d2e3",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "22: \"kind\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "4249940d1aa423ea376e34e3ffa3399dabdd3257a3a160c78ac10ad9a92fa0f8",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "23: \"calendar\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "5de1abdf8d19df7d778067843a4654b4b5bf05407213fcf2a52736540dc573d0",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "23: \"trid_precise_business_day\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 8,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "26: 0; 45: 0; 28: 0; 41: 0; 41: 0; 42: 0; 42: 0; 43: 0",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "64f26ff0919ac44689930f2f07f444ca22a7be26265c68736d2bdb5f11495ff4",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "30: \"native TRID calendar setting mismatch\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 8,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "24: 1; 24: 1; 41: 1; 37: 1; 37: 1; 38: 1; 38: 1; 38: 1",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "744930b259df60b007f8642b05aa7f2d6ad94bcd95bfe70a47186d06f0f57d9b",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "9: \"trid.precise.legal_holidays\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "8444d1389d5de80c5f0417a867ce7fe87d9af61c1e649abae0bf596cad53d640",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "25: \"native TRID calendar setting unavailable\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "86a3d4125c91d4621cfc34f7d2ac1f2fb7df908cae63aef232d0b9e0713171db",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "29: \"reference\"; 43: \"reference\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "97cdabca76704e463253cf979673e1dd6c6816a88bdcb927e13d5f336468f4e2",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "28: \"rows\"; 39: \"rows\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "9c43d16723f8edfa6928ca45110685cdaf59cc6a2407dc290891d8cf67923924",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "44: \"native TRID calendar year unavailable\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "9db962f7b5d6b6eef75b61a160e5d0aa289b28e452992573bcc6ff3d4624ad03",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "18: \"suite_data/config/lending.json\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "46: \"value\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "41: \"start\"; 39: \"start\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "aeda63a77ff2f84c5158082feee429dd1d50dd2818c62bfb28883c53448300f1",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "18: \"settings\"; 19: \"settings\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "b799d4f6c2f56e4c7460ed677ee0bcf32eb24243477050edc07bd56250e33974",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "29: \"consumers\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "42: \"known\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189",
+      "count": 2,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "20: \"key\"; 21: \"key\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "cb5935d87ff4757894d82d38506c9bc11df4c9ab49e15d1f00e6b17d1a417323",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "29: \"compliance\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "42: \"status\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "d0070d5c40cd1aedd1b8d81061cd99af330999196a4200af47d89c42b4f81274",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "22: \"type\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "e5146006460d5071c7a3c478c6f10c7ca04b80db26f11e32b65a7ea389497f3c",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "17: \"native TRID calendar release mismatch\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "56: 6",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "22: \"unit\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    },
+    {
+      "path": "compliance_mcp/trid/precise_calendar.py",
+      "kind": "python_literal",
+      "candidate_digest": "f98ab5b9260d592b8aa2b733e72f0620121964e26f64d525b0f09dfaba9b7dd7",
+      "count": 1,
+      "source": "compliance_mcp/trid/precise_calendar.py",
+      "role": "19: \"suite_data/projections/compliance.json\"",
+      "basis": "Reviewed exact source occurrence in authenticated annual calendar selector; dated source and failure boundaries are exercised by the anchored release-calendar tests."
+    }
+  ]
+}

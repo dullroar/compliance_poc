@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone renderer verifies the frozen directory digest and lists only requested regimes in sealed order, with primary authority links, recorded dispositions and explicit finding overflow. The policy auditor is separate. Existing full report output retains its findings and layout when the directory is omitted.",
+  "identities": 33,
+  "multiset_sha256": "6dbd5e7ac4f9d5bd5f05da4c8b7bc2c88eb627d567fcdfce3d9c8a606bd05add",
+  "occurrences": 40,
+  "path": "compliance_common/templates/report.py",
+  "role": "Optional standalone roster from the sealed directory",
+  "source_step": "13-views"
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ybs/current_attestation.py",
+  "multiset_sha256": "5d12ab8efa3cf2caab2b8cc2e2f44436cec41077b9ababec416d81d6adbe6757",
+  "source_step": "04c-ybs",
+  "identities": 147,
+  "occurrences": 232,
+  "role": "YBS age and normal-income attestation screens",
+  "basis": "Reviewed verified D06/P-5 settings, origination chronology, scoped references, age and completed-year normal-income comparisons, missing and conflicting evidence holds. Age and income are attested, birth date is not read, no tax proxy, booked edit or credit-eligibility decision occurs."
+}

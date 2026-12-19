@@ -1,0 +1,10 @@
+{
+  "basis": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior.",
+  "path": "compliance_mcp/trid/precise_calendar.py",
+  "kind": "python_literal",
+  "candidate_digest": "76159438ce07f21a67718b9ea358c35a3917ce77486fbb0af15d1a7f53b91ccc",
+  "count": 1,
+  "source": "compliance_mcp/trid/precise_calendar.py",
+  "source_revision": "67f9445379e149df482c535f30322a984f100695",
+  "role": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior."
+}

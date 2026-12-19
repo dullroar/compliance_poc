@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/fzd/current.py",
+  "multiset_sha256": "c1caefec43903f9f8d018e39894530fd97266af9801ea6cfb6842776dfe95f5d",
+  "source_step": "10b-flood-readers",
+  "identities": 452,
+  "occurrences": 764,
+  "role": "Dated flood evidence, small-loan, NFIP, notice and escrow reviews with native replay separated",
+  "basis": "Reviewed source-window guards, small-loan principal and term conjunction, NFIP table classification and amount checks, recorded notice and force-placement clocks, seller assurance and inventory evidence, escrow and allocation guards, and D11/D12 policy separation. Representative tests cover changed selected values and missing evidence. The selected fzd.coverage_minimum in review_fzd_current gates and labels the native applicability result with provenance; it is not applied as a current coverage-amount calculation. Complete legal coverage, independent property evidence and production determinations are not established. The 11 amendment adds an independently attested single-building amount comparison using the selected definition and NFIP table upper guard; multi-property, contents, legal coverage and premium remain held or unevaluated."
+}

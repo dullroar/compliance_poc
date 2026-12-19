@@ -23,9 +23,9 @@ The values with the mark S were made up for the demonstration. Your institution 
 
 ## Open questions
 
-There are 150 open questions on 2026-12-13. There were 223 on 2026-12-10. Each one is an entry with the status `deferred` in the issue file of its regime. The heading there has the same topic, and the entry gives the regulation text, the behavior of the code and the present reading. To count the entries again, count the lines that start with `Status: deferred`.
+There were 150 open questions on 2026-12-13. There were 223 on 2026-12-10. Each one is an entry with the status `deferred` in the issue file of its regime. The heading there has the same topic, and the entry gives the regulation text, the behavior of the code and the present reading. To count the entries again, count the lines that start with `Status: deferred`.
 
-The audit of December 2026 closed or changed many of the questions. The number in each heading below is the present count. The tables list the questions that the first discovery found, so the issue file of the regime is the current list. The audit also added answers that counsel must confirm: see [the audit of December 2026](./audit-2026-12.md).
+The audit of December 2026 closed or changed many of the questions. The number in each heading below is the historical count from that audit. For live issue dispositions and residuals, see [the joined issue ledger](./rdd-issues.md). The tables list the questions that the first discovery found, so the issue file of the regime is the current list. The audit also added answers that counsel must confirm: see [the audit of December 2026](./audit-2026-12.md).
 
 "Who decides" is a proposal for the meeting, not a finding:
 

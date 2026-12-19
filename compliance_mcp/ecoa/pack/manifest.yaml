@@ -1,5 +1,5 @@
 id: ecoa
-version: 0.2.10
+version: 0.3.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-09'
@@ -9,6 +9,28 @@ files:
   thresholds: thresholds.yaml
   authorities: authorities.yaml
 sources:
+- id: reg-b-1002-14
+  type: regulatory
+  citation: 12 CFR 1002.14
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?section=1002.14
+  issuer: Consumer Financial Protection Bureau
+  issue_date: unknown
+  retrieved_date: '2026-12-13'
+  legal_effective_date: unknown
+  format: xml
+  local_path: suite_data/authorities/objects/7484ac2c9f258695e3fc03767ef5d9a4409401d2fba8da0943350f614ea1d1e3
+  sha256: 7484ac2c9f258695e3fc03767ef5d9a4409401d2fba8da0943350f614ea1d1e3
+- id: reg-b-1002-14-interpretations
+  type: regulatory
+  citation: Official interpretations of 12 CFR 1002.14
+  url: https://www.consumerfinance.gov/rules-policy/regulations/1002/2026-07-21/14/
+  issuer: Consumer Financial Protection Bureau
+  issue_date: unknown
+  retrieved_date: '2026-12-13'
+  legal_effective_date: unknown
+  format: html
+  local_path: suite_data/authorities/objects/e996cfc51dbd0fe542c8c82127ceb0e28a3ca27a47460f8876d15b16052b74aa
+  sha256: e996cfc51dbd0fe542c8c82127ceb0e28a3ca27a47460f8876d15b16052b74aa
 - id: ecfr-12-cfr-1002-2-2026-10-07
   type: regulatory
   citation: 12 CFR 1002.2

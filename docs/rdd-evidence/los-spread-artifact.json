@@ -1,0 +1,32 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:052": {
+      "repository": "los",
+      "id": "052",
+      "status": "non_duty_artifact",
+      "role": "Derived APR/APOR spread value used as an input to pricing determinations.",
+      "basis": "The pinned row names the spread data item; LOS subtracts APOR from APR and records the result. This does not establish HPML pricing, escrow, appraisal, source comparability or any full AR-05 duty.",
+      "proof_test": "test_los_052_spread_data_artifact",
+      "native_state": "unresolved",
+      "native_reason": "The row defines shared origination data or a derived measure; inclusion does not prove an independently applicable legal duty.",
+      "source_text": "| 052 | APR/APOR spread | HMDA, HPML | Pricing and closing |",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "src/los/calc/apor.py": "57f0f437fdb2d1f46b95cccc2481eb4c26a85137fa32c08a5ea22e146d301387",
+        "src/los/services/pricing.py": "a4cad9232b0c289d441b73e700de4404f2f686d7c9af56915af7b366de298e1f",
+        "tests/calc/test_calc.py": "c432aecd668a78bffd5ba518b5ce325973fb468d3757be09f48b2cf89725ccc9",
+        "tests/services/test_pricing.py": "8d1aff28d74f0a0aa597743af9e435a900185a213137273144a820e056b0b783"
+      },
+      "los_tests": [
+        "tests/calc/test_calc.py::test_apor_lookup_and_spread",
+        "tests/calc/test_calc.py::test_spread_just_below_hpml_threshold_does_not_round_up",
+        "tests/services/test_pricing.py::test_covered_loan_stores_apr_apor_and_spread"
+      ],
+      "observed": "3 tests passed in pinned checkout"
+    }
+  }
+}

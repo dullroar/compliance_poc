@@ -24,7 +24,5 @@ See [archived plans](./archive/) for completed work and the [legacy template](./
 
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
-* [rdd-review/plan.md](./rdd-review/plan.md)
-  Read me when: you plan or run rdd-review for the Farm Credit RDD suite.
 
 <!-- END GENERATED INDEX -->

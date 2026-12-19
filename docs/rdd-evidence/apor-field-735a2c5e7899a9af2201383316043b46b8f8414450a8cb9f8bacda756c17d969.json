@@ -1,0 +1,10 @@
+{
+  "basis": "\"apor_reference\" names an HPML product or source field used in _hpml_wire_case, _uses_projected_apor; focused tests exercise complete and missing evidence, source changes, product mapping and native product mismatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "735a2c5e7899a9af2201383316043b46b8f8414450a8cb9f8bacda756c17d969",
+  "count": 3,
+  "source": "compliance_common/review.py:_hpml_wire_case,_uses_projected_apor",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "\"apor_reference\" names an HPML product or source field used in _hpml_wire_case, _uses_projected_apor; focused tests exercise complete and missing evidence, source changes, product mapping and native product mismatch."
+}

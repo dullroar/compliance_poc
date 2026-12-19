@@ -1,0 +1,823 @@
+{
+  "kind": "grouped_evidence",
+  "category": "regulatory_cohort",
+  "entries": {
+    "9461f79e16c981849f464276743a43189f1f313df39806466638e0a7ccf9b296": {
+      "cohort": "9461f79e16c981849f464276743a43189f1f313df39806466638e0a7ccf9b296",
+      "candidate_digest": "14090499b00da956ec8450eeae95412e88c867eeba721377a9bf5e2db813062d",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_comparison",
+      "owner": "_Run.limit",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "dc556a8f3d0ac4233032d6b7b185bc2580ee68c14936530bed32f1774fb96764",
+          "locator": "L126:C11",
+          "value_sha256": "4bce465445f573a3c92af4e3315b4ecda69ff3864081f8be40468f7496086144"
+        }
+      ]
+    },
+    "6b6ce254910655998c6cd114f2b191548bae15ef7e7658c2efac90d88096d9f1": {
+      "cohort": "6b6ce254910655998c6cd114f2b191548bae15ef7e7658c2efac90d88096d9f1",
+      "candidate_digest": "1246d0549c4252d32f23b97b797e37009930bd1c49c2f2eac7d043e85463c399",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_comparison",
+      "owner": "_not",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "7fa9a74fae5cb9406ce0a01fb723b081dca04707f95b0987a4c9d95e52f5521c",
+          "locator": "L60:C19",
+          "value_sha256": "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3"
+        }
+      ]
+    },
+    "5a58189a9d01d92077bff4d64fd9c094e1aadf2b87c470f60671dbbb402a4c77": {
+      "cohort": "5a58189a9d01d92077bff4d64fd9c094e1aadf2b87c470f60671dbbb402a4c77",
+      "candidate_digest": "d2549b30b18156edca4d04bc337266c11fde6e752fb18b50acba1bfb90eeb675",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_literal",
+      "owner": "_all",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "0326ab669689fd38814bb019af4adb3ba3af6d89df7083002aaa433df949a47a",
+          "locator": "L47:C25",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "55c49eb2b4f1b748c9fc22ad56705600f14d93dde40d4cbe1bd70520d4fc18ff",
+          "locator": "L48:C16",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "f008cda77a28941155f284dc65961d797326a60835dc54d7ba15b4049901c115",
+          "locator": "L49:C15",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "2730bd717ae9d8f629555818073bf9484de7fda4983eb6b3820216f7103bde31",
+          "locator": "L50:C28",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "1aa8ead6d516da73408b03f97654bf84ce61e0a601ba017b907655232984a461",
+          "locator": "L50:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "e71d3c3581131b2831b8d7c312113717eca2a21b20e042bd7860d4373bd84378",
+          "locator": "L50:C55",
+          "value_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        },
+        {
+          "site_id": "9110544fa33de3157d97235f2b45f0b81f24b857c3cf0fc5130b59376ef03fcd",
+          "locator": "L47:C41",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "350d96a4757b36e9917bd6226971491e317ff8d6aea5a5e6641ddd575b9ecb27": {
+      "cohort": "350d96a4757b36e9917bd6226971491e317ff8d6aea5a5e6641ddd575b9ecb27",
+      "candidate_digest": "03ff3174b0b737fe26e56f3062dfdf93d0ce7034a102a4232bc92362846b0b77",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_literal",
+      "owner": "_any",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "91a70be88f60e9b2b8ebcf838a4b8a114d4bcb4d22d124b5186ecb103d1c3369",
+          "locator": "L53:C25",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "d801cd3d0a0889f125fd1e69f18b3044035657a55d941c2e3541830bc77c4597",
+          "locator": "L54:C16",
+          "value_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        },
+        {
+          "site_id": "d9d788591927aae2d17d0547a8024eee4f06af8385ce3c431dd79fcf149b674d",
+          "locator": "L55:C15",
+          "value_sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        },
+        {
+          "site_id": "3e0916ea6c85799ac130ef17744a03a2b7b6f18ccf9400aa2d38de50a5648ad8",
+          "locator": "L56:C28",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "b4c5504876df882abbf5b906b8e69244c286c35bfd27b17498a96d8992dccc5d",
+          "locator": "L56:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "1d02df714d0b46a994b4d8f6c813bf8407abd2b54d6ad89068c855ce55ee7677",
+          "locator": "L56:C55",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "d13689832b2e294c69e66e3a0d0756aee79a65f51417de9c4467f75c854c1df6",
+          "locator": "L53:C41",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "611ba5d29fe40c3c6940d709f0f6ca09817864907aea6ea9846771ffb79ea7db": {
+      "cohort": "611ba5d29fe40c3c6940d709f0f6ca09817864907aea6ea9846771ffb79ea7db",
+      "candidate_digest": "7660da8aca908fa0262b7d1f81cdc666ca5be49be73e59195261c4787ff67660",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_literal",
+      "owner": "_d",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "7e66a16cfc4fa6ef3a5bd290988570bb111d19b6ff21c63e2fa4b5f357b99b6a",
+          "locator": "L79:C45",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "3c21c1741e194479f715ab641c190f2ab49e701751b10c574786f860b2809a26",
+          "locator": "L77:C51",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "562e48a24580e8feb8592a21a54ae8b428f1f7afe8fa60a6b915410cd85ff4da": {
+      "cohort": "562e48a24580e8feb8592a21a54ae8b428f1f7afe8fa60a6b915410cd85ff4da",
+      "candidate_digest": "0620a9418bc6d1bbcff7d721e558dc45811c5dbda74f8686eba488953eab1dcd",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_literal",
+      "owner": "_not",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "ec14ff3dd11f0040175d61ccd12b1de494fd16489053624768ed3fce09875ad3",
+          "locator": "L59:C23",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "61b92d61c1d1053c1c115726dc8c96bd52459d9ee27f8275cb40d185f25ef54c",
+          "locator": "L60:C28",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "afc021e2774175b2a5d3ab8dc7c3945c01f972974188d551be158e9d4a2d8596",
+          "locator": "L60:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "07a1191572ef5f86d82326dd39894d81afc5f046e645073a3cc1038605a50603",
+          "locator": "L59:C39",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "8362904e22b8be3e4e139953e48e8e1e14af2e446bdf3fdf08dcc4c178048638": {
+      "cohort": "8362904e22b8be3e4e139953e48e8e1e14af2e446bdf3fdf08dcc4c178048638",
+      "candidate_digest": "2d1366ebb269d8a02b1366f8583f0279e74a0c5d57c05edf1c7c399096fd7e79",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/brr/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_brr_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "b6a5a78685408a80ed06440fb123d6b333b374517afa3562abed1b332a275461",
+      "members": [
+        {
+          "site_id": "a7b85e4af8e0574f5d52a93342f35f95364d0f7f58b5c7cef3493e67a297752e",
+          "locator": "L38:C32",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "9ad671c952c8d3fa128e18678e5f6555ce11ca823a3c4db702bb5add361a5880": {
+      "cohort": "9ad671c952c8d3fa128e18678e5f6555ce11ca823a3c4db702bb5add361a5880",
+      "candidate_digest": "95837f1e624f9ae864149ea03f3c7f999b9cade139b8ab098333b7459de0c04e",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/cev/rules.py",
+      "kind": "python_comparison",
+      "owner": "_no",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ed07ddb5041c4d08bf7b8a6803d535c17d1fc1002bb68b3644fb012995d382b",
+      "members": [
+        {
+          "site_id": "e3a185c5da99787698d32281c14c56056df430e7ecfa9c4c7de8a223fb8de1aa",
+          "locator": "L80:C19",
+          "value_sha256": "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3"
+        }
+      ]
+    },
+    "0bfd28e6c8650579e4e9ec6e7e4c22d35d3c8acdf43521965d69359de27218e4": {
+      "cohort": "0bfd28e6c8650579e4e9ec6e7e4c22d35d3c8acdf43521965d69359de27218e4",
+      "candidate_digest": "c6e12041d432e048d15109062353ec679d265a15e62c6feb52085888a5687009",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/cev/rules.py",
+      "kind": "python_literal",
+      "owner": "_check",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ed07ddb5041c4d08bf7b8a6803d535c17d1fc1002bb68b3644fb012995d382b",
+      "members": [
+        {
+          "site_id": "b75352cc21dbbe8845720620cb043d336bca3832ad061d011a22debfcd64ebf0",
+          "locator": "L52:C56",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "7a99ac154f3064ee452e4db80b6331006af05c6ddcca3c7c40c7bd985b3b2c64",
+          "locator": "L54:C72",
+          "value_sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "site_id": "948963c99f27863a4e694e5fc4c36d078a0cfeca635bfd7ede21b4edca7b2bc5",
+          "locator": "L57:C70",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "94ae425c6197f5587f50da430dc2c507c6e830ab2f71f2a66fc15a265aed6e85": {
+      "cohort": "94ae425c6197f5587f50da430dc2c507c6e830ab2f71f2a66fc15a265aed6e85",
+      "candidate_digest": "79d6d1fadee210621629d445cabc18180d29ac10792d2fd0f3c18fa86827bd2f",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/cev/rules.py",
+      "kind": "python_literal",
+      "owner": "_no",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ed07ddb5041c4d08bf7b8a6803d535c17d1fc1002bb68b3644fb012995d382b",
+      "members": [
+        {
+          "site_id": "1e74fa3544fd9fcfb5dac1d21f30aecdb08a78cd044cc5b541245199446b7fba",
+          "locator": "L78:C22",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "c34ca6fd457135d7d99c3025ab9a0ab83a941782862e7459de6c345b7580b693",
+          "locator": "L80:C28",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "2c3a212d0d837a278b7ecff9a816cffa1468bf4ec2e22577e48b9ecf6e8a5eed",
+          "locator": "L80:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "6b182e5b4516d7f099b999a3b390a1f67bce8ae50a1b55d1a9238e27b98020e7",
+          "locator": "L78:C38",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "bc5634983a766e39733b4a5d76dfa1ec81b9d619b340a6429e4106bfc7db5f95": {
+      "cohort": "bc5634983a766e39733b4a5d76dfa1ec81b9d619b340a6429e4106bfc7db5f95",
+      "candidate_digest": "d73e62b7725a035e4d2d86833626cebe9214bf18901a218f879aa0bd4f121b9b",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/cev/rules.py",
+      "kind": "python_literal",
+      "owner": "_yes",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ed07ddb5041c4d08bf7b8a6803d535c17d1fc1002bb68b3644fb012995d382b",
+      "members": [
+        {
+          "site_id": "2ecc95c43134d2e42c46d1eb4a009c1b59e03f36fd2e229a6f3df08c580a81a3",
+          "locator": "L75:C28",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "17fea6ac102f88d409eb3b82d0f04e90b0ac9bed7da6bb44915de0b4bb9a319c",
+          "locator": "L75:C11",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "80e14a1fff56450e4244933b016bb1c209170c10225b3dcc594e55ddfc212e92",
+          "locator": "L74:C46",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "ca97f942efcc34949cdeeb20f0f661c53592decc9734f144dff0f5de93fb39c8": {
+      "cohort": "ca97f942efcc34949cdeeb20f0f661c53592decc9734f144dff0f5de93fb39c8",
+      "candidate_digest": "a67d6ee7acb6828b81f00b5d36aa38eef48b2f5ebfd4042a70d02ba721dad378",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/cev/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_cev_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ed07ddb5041c4d08bf7b8a6803d535c17d1fc1002bb68b3644fb012995d382b",
+      "members": [
+        {
+          "site_id": "6912f49576dfa734aa7bbfe76aae68ef7fc41fe71d80af89c950ec92ba4311bf",
+          "locator": "L42:C32",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "5955f62932f43db5ed09dc45937f531ce1c1128d5a455986c1964943d17fbcf0": {
+      "cohort": "5955f62932f43db5ed09dc45937f531ce1c1128d5a455986c1964943d17fbcf0",
+      "candidate_digest": "80932f37397d09d4586aada8b411ad1948dccfd4718d5845169912945c2eeb57",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/esign/rules.py",
+      "kind": "python_comparison",
+      "owner": "_record_ref",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "7560a4d20eb70570d1798d3424fba0fd269f55945e7d12da787dd23355e33f2e",
+      "members": [
+        {
+          "site_id": "f41bfe45454b23c76933caaf3d7cf3fb83a3f50990e5b88368a3f1e734a669ee",
+          "locator": "L56:C9",
+          "value_sha256": "54003eebce98882a80dee030794e2358f039e4704e7b0e174c6ed0156a6a6f28"
+        }
+      ]
+    },
+    "2632fc781648ea920c3d16289ff323729f710ef62790dc57d33b01453f3e22d2": {
+      "cohort": "2632fc781648ea920c3d16289ff323729f710ef62790dc57d33b01453f3e22d2",
+      "candidate_digest": "4df975b18de61787180260fe69409785a4db0a6ba638e0c315dddffd1d273c21",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/esign/rules.py",
+      "kind": "python_literal",
+      "owner": "_before",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "7560a4d20eb70570d1798d3424fba0fd269f55945e7d12da787dd23355e33f2e",
+      "members": [
+        {
+          "site_id": "3bca36ef25a5651159b058af0165fe00cbb4cbc42beb3b020ed8279b8a2f314c",
+          "locator": "L145:C27",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "e8619257210602e63927d6425a22f087758ec32739ad226f6fdd0d6ec0085dc0",
+          "locator": "L145:C47",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "1509e7fdd3f31b5c132ad131569411e2fc6de0d81f2e57402793922d45ba221b",
+          "locator": "L145:C68",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "b54d4dc41738a08dd193eaef280ff9ff15eabef8afaa141077fb6f1f68928334",
+          "locator": "L145:C88",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "6679524c9f38441d89f89774e861c11d9f78c1f4dadfbce4036b3f1206cb8357",
+          "locator": "L146:C25",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "4bf58d757e628bec97ab4e46e928698f487824ec4aea29b4a3654144fc1690a4",
+          "locator": "L146:C32",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "a51700156bf78fca1f0016b417a533e5d2a89172af944c2183843a871696e6a2",
+          "locator": "L146:C48",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "9a2b962272434d71332dfa74848e9cc8587960b8e84f9fc153bed1f16a44a8f7": {
+      "cohort": "9a2b962272434d71332dfa74848e9cc8587960b8e84f9fc153bed1f16a44a8f7",
+      "candidate_digest": "699edb544e0295ed4874ba4be4fa651f8292a554786ef611194c441f0dc78a9f",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/esign/rules.py",
+      "kind": "python_literal",
+      "owner": "_d",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "7560a4d20eb70570d1798d3424fba0fd269f55945e7d12da787dd23355e33f2e",
+      "members": [
+        {
+          "site_id": "58dee8f0fda1c44d01bebee1f2f29b48b9807d228d70287a339e1cb2880554a2",
+          "locator": "L42:C45",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "f9e4e77158e18352decc2854d0ad249bf61c06131b026bee4efadcd19e6167d4",
+          "locator": "L40:C51",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "628e145b5e27c19f643ddb26611d993e26cea667f57e73a3d9713ea6e1c26490": {
+      "cohort": "628e145b5e27c19f643ddb26611d993e26cea667f57e73a3d9713ea6e1c26490",
+      "candidate_digest": "2612862c6718f668de5f3beb7e35833f340fe9742b57821cf754603fefbdb415",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/esign/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_esign_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "7560a4d20eb70570d1798d3424fba0fd269f55945e7d12da787dd23355e33f2e",
+      "members": [
+        {
+          "site_id": "e02605b31eb5f5ed0dc084ced5106b059a02ca74e883f75b0f8dc8048b12fa2d",
+          "locator": "L32:C34",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "4c14c79d47194b20881cf449b93e1b95bbaddc880429b9d259bc9a6db96f32bc": {
+      "cohort": "4c14c79d47194b20881cf449b93e1b95bbaddc880429b9d259bc9a6db96f32bc",
+      "candidate_digest": "a5606b296df126c1f09e2bb4ca10677bea6b98c8f3d9778927c0b53afbbeeb41",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_comparison",
+      "owner": "_Case.date",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "513aa803319e0d134d02bcf49462c223531091d8ad10aa4fbe6aca7f60505297",
+          "locator": "L124:C23",
+          "value_sha256": "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3"
+        }
+      ]
+    },
+    "1008aee45d8c40757779b0147215ec1bad9d2ce498faed0d963ee13663b84990": {
+      "cohort": "1008aee45d8c40757779b0147215ec1bad9d2ce498faed0d963ee13663b84990",
+      "candidate_digest": "200bc2b0a1cdab1b190b2047335cff7e0b9ef46e4ea9e9b9a7cea54cfa71c3f6",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_comparison",
+      "owner": "_Case.need",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "d06dafcaac41d80e16ed22c351ff731f8dc5d6a9146d0ea7ff8d249c683c6741",
+          "locator": "L128:C11",
+          "value_sha256": "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3"
+        }
+      ]
+    },
+    "d2f872f1f321dd290095c58e53a524e23b0f482e929ff4e50a8d5cb04c6f2ecb": {
+      "cohort": "d2f872f1f321dd290095c58e53a524e23b0f482e929ff4e50a8d5cb04c6f2ecb",
+      "candidate_digest": "dfc0264f4eb91ddbd83c261f4ea1e24f5b44b9e9755f5620ff754fe8e60a4e8d",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_comparison",
+      "owner": "_Case.need_date",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "b1c9bc9636e99b754380fbd10b1152d6e58a972092d345aefa0e92210cd8cb56",
+          "locator": "L134:C23",
+          "value_sha256": "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3"
+        }
+      ]
+    },
+    "0e4f5fe5a153abdd1725c7d17db8a63b0d1d4bbc337c5b9454a810814a6d6542": {
+      "cohort": "0e4f5fe5a153abdd1725c7d17db8a63b0d1d4bbc337c5b9454a810814a6d6542",
+      "candidate_digest": "748eef7df7c89461be12ef3ce095c40d59e43879cc9866b0712aa2a635728b17",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_literal",
+      "owner": "_Case.__init__",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "aaff7b62fa9adba83b2d057487ba55f204bdc7ec9ed49a0c3faa7afffc352342",
+          "locator": "L104:C98",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "9d0a0a8f5df6ce5eaf5b6d6c13193607201a79e6168aaa21a78b3b7742cbea16": {
+      "cohort": "9d0a0a8f5df6ce5eaf5b6d6c13193607201a79e6168aaa21a78b3b7742cbea16",
+      "candidate_digest": "d774bb3058912ab1e12cb32ddcb47146bef4d9e82a5439011292e4487b81477e",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_literal",
+      "owner": "_Case.date",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "8956c6baaed4f66ffcb58b005317f1c46eddefc73427b4301b81c0f4da31635a",
+          "locator": "L124:C32",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "8046f132eb52f541441967d8964678ea264921bc16e6c3075cfab32e1f1f7ef1",
+          "locator": "L124:C15",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "d0d0e4fe4d91d5a64c7d9f32caeaeb30aca1260e0c044e2df37f0a7ea74a15f0",
+          "locator": "L122:C40",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "c7f562db1e9e59f53f3d697b608b2b70e4233a5ce50539ab6dcf0a0b24c349e7": {
+      "cohort": "c7f562db1e9e59f53f3d697b608b2b70e4233a5ce50539ab6dcf0a0b24c349e7",
+      "candidate_digest": "82ae82837a1d1b3deed0906994c9a2a8084ca210a4891b40f9413654520d21cf",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_literal",
+      "owner": "_Case.need",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "7942f927e74aa6af8c2ab5f6886a89e9e76a251575de2196a25b38e16103423f",
+          "locator": "L128:C20",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "c5afa2dc165c1c66b94bb223e54a80a2241e0d104bfb9ac9d4cec3d7148faba6": {
+      "cohort": "c5afa2dc165c1c66b94bb223e54a80a2241e0d104bfb9ac9d4cec3d7148faba6",
+      "candidate_digest": "55a81472aecc0e9f49f97992ecb171588e430bd2fa794001f4be87095c59abee",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_literal",
+      "owner": "_Case.need_date",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "69fc407f3e04fc44b20d21392b1e8cc0131d3a1ad20963b04d2a5691d301b2c3",
+          "locator": "L134:C32",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "8885c648d1d6eec5e383ae666515e33c529abcd929ca7511bb7ad146718408ec",
+          "locator": "L134:C15",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "site_id": "ca81f72de39a2d50a9d1d36e07e54fe8f3cb37d552d0f35b92e06ed48415a9ac",
+          "locator": "L132:C65",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "1e0f00db4714a92990e8fc9213a2aa072ec08bf016989035ee7b75d291697b3b": {
+      "cohort": "1e0f00db4714a92990e8fc9213a2aa072ec08bf016989035ee7b75d291697b3b",
+      "candidate_digest": "66ea71943d0c4789c8854e2c74b3897d69ab2faa180275a5b52df8393d09dcae",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fcra/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_fcra_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4b50da1244018fc92476a53ea3504c9c5719eb174b39d231d937e3dfb65573b5",
+      "members": [
+        {
+          "site_id": "d931f56ff56b271c164f3d9fc018fbc9b68d9fdbd7dfa613d4325486816949fd",
+          "locator": "L50:C33",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "01819a6d54a01629a018679d1421146034b535dfc0f2c1cc4a98ddf90fd1b095": {
+      "cohort": "01819a6d54a01629a018679d1421146034b535dfc0f2c1cc4a98ddf90fd1b095",
+      "candidate_digest": "7fe01a3f8efc100ce63beb3f9e0fb674022d0cb1a0e9e90b535187a31fa218a2",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fzd/rules.py",
+      "kind": "python_literal",
+      "owner": "evaluate_fzd.notice_if_due",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4417699353b505cfed0778f77679b5d9de809d9722e371d17f18a2ab7988bb68",
+      "members": [
+        {
+          "site_id": "ad573c6b27be8bd8b19ccbda55a269726c99738e438a4eddd7dca1512b093ad2",
+          "locator": "L449:C27",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "e95157d637539ce9cf675835342e4019769bf2d388eea1644e66c6958d7db862": {
+      "cohort": "e95157d637539ce9cf675835342e4019769bf2d388eea1644e66c6958d7db862",
+      "candidate_digest": "cf307eca94ec5393f0f304aaabc61b5e51d2f63fccb34d6013f063873f2aa9e1",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/fzd/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_fzd_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "4417699353b505cfed0778f77679b5d9de809d9722e371d17f18a2ab7988bb68",
+      "members": [
+        {
+          "site_id": "22b8bed5f0608dfd01460b8ae896aa64fd990b4ee88c7c65e6260d97c00c484c",
+          "locator": "L46:C32",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "59e0aaf5926d1f42f85ff44b46e55b8f389f15ede46956cc189f0e4244981d4c": {
+      "cohort": "59e0aaf5926d1f42f85ff44b46e55b8f389f15ede46956cc189f0e4244981d4c",
+      "candidate_digest": "c2a4cf9ede8c4d8e58d808fb5d60b6840ebd5c018026c47961837d6964deab82",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/hmda/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_hmda_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "f24f0bb5f5baf44ea4d62231f5e0918e3844a14b3315ff8c693b12758a05cbde",
+      "members": [
+        {
+          "site_id": "da1c3f4cdcf59273bd68a4600140e8d91bf7f89f98b72e5d06517eb688653fc4",
+          "locator": "L59:C33",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "50494f0736b5466c59383a9f276360e8619d5a79089ab42ff58166707f74b72e": {
+      "cohort": "50494f0736b5466c59383a9f276360e8619d5a79089ab42ff58166707f74b72e",
+      "candidate_digest": "5fa7296e659f77c622ff84ea0185291797fffb7a7fa70991cc7d57cbdbe59f90",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/hvcre/rules.py",
+      "kind": "python_comparison",
+      "owner": "_reclass_conditions",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "d617e59c4effe939288adf0b6e14615c99d0344ed41399d3c69b6abccf16d8df",
+      "members": [
+        {
+          "site_id": "774d05ed60c87f0770746de2b460cad35c5d5f29d706d5ddda0cbce96e0c3c76",
+          "locator": "L298:C7",
+          "value_sha256": "e6720be55e885d196b70c5065b59c59ce25d857089981e6f14bbe9655f3c8290"
+        },
+        {
+          "site_id": "0d135b9e486aadf526f714754d8632c7e89d9a09d81cb0e8dee7f7227fcad6af",
+          "locator": "L300:C7",
+          "value_sha256": "e582c7dc6bd5eadfee9fa4997e9e89ac2bfb83779a1d50b5a26167446b26af50"
+        },
+        {
+          "site_id": "c11c57e3f54562c8e97849e96c774b3f55437bc43b0e7fa947380fc2e206035f",
+          "locator": "L305:C7",
+          "value_sha256": "252358de12380da57855d48693ca31950f8661706aa8ece9d4e2c1bfca3c9fea"
+        },
+        {
+          "site_id": "8a1f9151e44a58be306f09669470700a4436cc5e68b55feb5ce91d88757eec8e",
+          "locator": "L305:C27",
+          "value_sha256": "6fc5e1de38ae8ea6cc8a87ea882356de4392b53e54de73dcce348d58752d5532"
+        },
+        {
+          "site_id": "7e1832dd825085b4bade977795bba6d1631268bcb78f8aa6a42a86c0d7edd5f8",
+          "locator": "L307:C99",
+          "value_sha256": "9d37e5236f9f62c6a2189b912da1c99ff4a626f165d27ed2f5067506f36179f3"
+        }
+      ]
+    },
+    "1c2f7768ea9697e80e0f17c50dbc71eac4981db82bd060cd86901f976b2b245f": {
+      "cohort": "1c2f7768ea9697e80e0f17c50dbc71eac4981db82bd060cd86901f976b2b245f",
+      "candidate_digest": "065b7b268d974a5de36019eaa69f2ae6ebc8db90b85590ecc7c4756614650641",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/hvcre/rules.py",
+      "kind": "python_comparison",
+      "owner": "_reclassification",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "d617e59c4effe939288adf0b6e14615c99d0344ed41399d3c69b6abccf16d8df",
+      "members": [
+        {
+          "site_id": "8b28ce85eb0b852f589970b5acf75fcff315ba3a6f0f3604c4d20904a5ab39d0",
+          "locator": "L323:C82",
+          "value_sha256": "9fc9562ae5f10097fbccff4c2c880844a412e1da5f60f96b3538da57b1bb148f"
+        }
+      ]
+    },
+    "571e35f39908dbbb426967258fd185d84266300419aad6560d96aa5cd295ab33": {
+      "cohort": "571e35f39908dbbb426967258fd185d84266300419aad6560d96aa5cd295ab33",
+      "candidate_digest": "3a967dbdd85e941cd66645b90d69e2e2f027d234dd94156c7f0b58b2d17c553f",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/hvcre/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_hvcre_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "d617e59c4effe939288adf0b6e14615c99d0344ed41399d3c69b6abccf16d8df",
+      "members": [
+        {
+          "site_id": "cafee68177668e489ccb2c674e244e25d787e674f70d335feda8ddf3aabe0f87",
+          "locator": "L58:C34",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "edc15488ac8846ce7716416a967d4b82227a710cb779b58ffad4b3c4119b392e": {
+      "cohort": "edc15488ac8846ce7716416a967d4b82227a710cb779b58ffad4b3c4119b392e",
+      "candidate_digest": "e9624b3315ba44e8a3c8ad6b07e84a734dd6d5610c51d5d6dbe124a40f99dad4",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/terr/rules.py",
+      "kind": "python_comparison",
+      "owner": "_say",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "60d81c950b75273f4622240d527854c509d1d4604d827a1aeb43a3c5d45de4f2",
+      "members": [
+        {
+          "site_id": "e03a0d72275fa609d4e72ff596cf187754055e863904a6d0e7f6c058379ae01c",
+          "locator": "L189:C29",
+          "value_sha256": "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3"
+        }
+      ]
+    },
+    "4740a0b801edcc26b4d7eae988f293e83c036ff8bd56d18d24727bd50495e384": {
+      "cohort": "4740a0b801edcc26b4d7eae988f293e83c036ff8bd56d18d24727bd50495e384",
+      "candidate_digest": "eb67cc31881322ee77e7ce9b90f8d6b232b0763295af7ce22977deb956042bd0",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/terr/rules.py",
+      "kind": "python_literal",
+      "owner": "_recorded",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "60d81c950b75273f4622240d527854c509d1d4604d827a1aeb43a3c5d45de4f2",
+      "members": [
+        {
+          "site_id": "05ba1fab93a8e7042053f56e57d77a55067390c3490025866fbdfad23a64cae8",
+          "locator": "L145:C16",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "e6170630198e47803fb4808a1adb6419914f2df677c18929eea4f76dab9073b1": {
+      "cohort": "e6170630198e47803fb4808a1adb6419914f2df677c18929eea4f76dab9073b1",
+      "candidate_digest": "f9fa0b5c87e34043037b6fe2f936fd33b99853eac9eb929774edbcd7eb6b7b08",
+      "role": "Structural syntax and plumbing in an unchanged native Python source.",
+      "basis": "Every exact frozen candidate in this owner and kind cohort has only Section 5 structural occurrences throughout the byte-identical pinned source file; no business value or legal applicability is resolved.",
+      "proof_test": "test_frozen_python_structural_only_cohorts",
+      "path": "compliance_mcp/terr/rules.py",
+      "kind": "python_literal",
+      "owner": "validate_terr_rule_pack",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "60d81c950b75273f4622240d527854c509d1d4604d827a1aeb43a3c5d45de4f2",
+      "members": [
+        {
+          "site_id": "56ea1d973499fb5e2576b7b65c7c9ede92ef6d478c6a90b65722ae5f4a23e00c",
+          "locator": "L41:C33",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    }
+  }
+}

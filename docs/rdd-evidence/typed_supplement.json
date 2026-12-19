@@ -1,0 +1,9 @@
+{
+  "basis": "A ready YBS case without its typed supplement is held, including on wire version 1.1, rather than sent to native evaluation.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "ffea2bfd537afcf5f5b90410135964bdccd06783051248006db05fdebe3a7fcf",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "A ready YBS case without its typed supplement is held, including on wire version 1.1, rather than sent to native evaluation."
+}

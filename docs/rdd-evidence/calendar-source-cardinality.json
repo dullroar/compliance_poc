@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/calendar.py",
+  "kind": "python_comparison",
+  "candidate_digest": "238c2ede281afb912f8fe18f7835e6a8042b3378f312be4733555eeafb69eaf1",
+  "count": 1,
+  "basis": "The projected holiday setting applies only when exactly one known source window covers the day. Multiple rows or no rows leave the specific-business-day status undetermined.",
+  "source": "released_specific_business_day",
+  "role": "Source-window cardinality guard; tested missing, duplicate and unique rows and holiday behavior in StructuralOccurrenceTest.test_released_holiday_rows_hold_when_absent_or_ambiguous."
+}

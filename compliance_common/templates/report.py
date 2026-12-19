@@ -8,6 +8,8 @@ A role that returned no result is listed as such, never as a pass.
 from __future__ import annotations
 
 import json
+from hashlib import sha256
+from html import escape
 from typing import Any
 
 from . import examiner
@@ -140,7 +142,42 @@ def over_page_regimes(results: dict[str, Any]) -> list[str]:
     return [key for key, result in results.items() if isinstance(result, dict) and _templates(result) and regime_view(key, result)["over_page"]]
 
 
-def build_report(results: dict[str, Any], summary: str | None = None) -> str:
+def _directory_roster(results: dict[str, Any]) -> list[str]:
+    """Show requested domains in the sealed release order, with a separate auditor."""
+    from .. import review_wire as wire
+
+    path = 'contracts/directory.json'
+    raw = (wire.DATA / path).read_bytes()
+    if sha256(raw).hexdigest() != wire.WIRE_HASHES[path]:
+        raise wire.ContractError('wire directory mismatch')
+    directory = wire.loads(raw)
+    if tuple(row['key'] for row in directory['domains']) != wire.DOMAIN_KEYS:
+        raise wire.ContractError('wire directory mismatch')
+    lines = ['## Review directory', '']
+    for row in directory['domains']:
+        key = row['key']
+        if key not in results:
+            continue
+        result = results[key]
+        templates = _templates(result)
+        if templates is None:
+            reason = 'No result was returned for this review.'
+            overflow = 'Finding overflow was not evaluated.'
+        else:
+            view = regime_view(key, result)
+            reason = 'The review result is ' + (_result(result) or 'not recorded') + '. The classification is ' + (_classification(result) or 'not recorded') + '.'
+            overflow = 'Finding overflow is present.' if view['over_page'] else 'Finding overflow is not present.'
+        lines.extend([f"<details><summary>{escape(row['heading'])}: {escape(row['name'])}</summary>", '',
+                      escape(reason), '', overflow, '',
+                      f"[Primary authority]({row['authority_url']})", '', '</details>', ''])
+    if AUDITOR in results:
+        auditor = directory['auditor']
+        lines.extend(['### Separate policy auditor', '',
+                      f"[{auditor['name']}]({auditor['policy_url']})", ''])
+    return lines
+
+
+def build_report(results: dict[str, Any], summary: str | None = None, *, include_directory: bool = False) -> str:
     """The Markdown report for a set of role results. `summary` is the model's, already checked; None means code writes it."""
     summary = clean_summary(summary) if summary else code_summary(results)
     roles = list(results)
@@ -153,6 +190,8 @@ def build_report(results: dict[str, Any], summary: str | None = None) -> str:
             lines.append(f"| {key.upper()} | no result | no result | not reviewed |")
         else:
             lines.append(f"| {_name(key, result)} | {_classification(result)} | {_result(result)} | {sum(len(p['rule_ids']) for p in templates['examiner'])} |")
+    if include_directory:
+        lines += [""] + _directory_roster(results)
     lines += ["", "## Loan officer sheet", ""] + _sheet(results)
     lines += ["## Examiner findings", ""] + (_examiner(results, domain_keys) or ["No regime has an open finding.", ""])
     if AUDITOR in results:

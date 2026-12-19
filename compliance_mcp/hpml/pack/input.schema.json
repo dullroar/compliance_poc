@@ -47,6 +47,18 @@
       "maximum": 4,
       "description": "Number of dwelling units. The evaluator does not read it"
     },
+    "property_state_fips": {"type": "string"},
+    "property_county_fips": {"type": "string"},
+    "creditor_closed_dates": {"type": "array", "items": {"type": "string", "format": "date"}, "uniqueItems": true},
+    "pricing_product": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Independent evidence of the loan pricing product for the current review path. For adjustable loans term_years is years to first adjustment.",
+      "properties": {
+        "amortization_type": {"type": "string"},
+        "term_years": {"type": "integer", "minimum": 1, "maximum": 50}
+      }
+    },
     "apr": {
       "type": "number",
       "description": "Annual percentage rate, in percent (e.g. 7.25)"
@@ -110,6 +122,8 @@
       "type": "boolean",
       "description": "Creditor documented eligibility under 12 CFR 1026.35(b)(2)(iii)"
     },
+    "escrow_exemption_review_date": {"type": "string", "format": "date"},
+    "escrow_exemption_review_independent": {"type": "boolean"},
     "escrow_established_before_consummation": {
       "type": "boolean",
       "description": "An escrow account is established before consummation for property taxes and for the premiums for mortgage-related insurance that the creditor requires, less premiums for insurance under a master policy of a condominium, planned unit development or similar association (12 CFR 1026.35(b)(1) and (b)(2)(ii))"

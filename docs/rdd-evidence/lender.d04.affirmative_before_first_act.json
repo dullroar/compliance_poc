@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone screen requires scoped, versioned affirmative consent before every recorded electronic send in the attested complete history. Other electronic acts and legal validity of consent are not established.",
+  "setting": "lender.d04.affirmative_before_first_act",
+  "reader": "compliance_mcp/esign/current_transition.py:module",
+  "readers": [
+    "compliance_mcp/esign/current_transition.py:module"
+  ],
+  "source_revision": "a8215d0f420e8ef30edc5364ff5ebf889224118c"
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ecoa/pack/manifest.yaml",
+  "multiset_sha256": "b836f50c1c13dfa39d2a6b48c4ed975807534c5b29261a30866037af68f46b8b",
+  "source_step": "08a-regulation-b",
+  "identities": 17,
+  "occurrences": 23,
+  "role": "ECOA native pack version and acquired valuation authority metadata.",
+  "basis": "Reviewed exact residual manifest version and two acquired source identities, regulatory types, citations, URLs, issuer, unknown dates, formats, content-addressed paths and digests, including repeated regulatory type in other source contexts. Primary offline release resolves all nine manifest source objects and rejects selected acquired-source metadata changes. URLs are attribution only and were not contacted; provenance does not establish later legal applicability or completeness."
+}

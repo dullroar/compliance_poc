@@ -1,0 +1,9 @@
+{
+  "basis": "The source reference participates in the same-source binding.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "b33d34f485aa141880b4c886a9a627d38b7761c29d89ca9b1f954b01cf9a36fe",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

@@ -925,3 +925,171 @@ class MessageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RESPACurrentEvidenceTests(unittest.TestCase):
+    def counseling(self):
+        return {"event_date": "2026-12-07", "review_date": "2026-12-07", "covered_loan": True,
+                "transaction_ref": "t1", "coverage_transaction_ref": "t1", "coverage_evidence_id": "coverage", "delivery_evidence_id": "delivery",
+                "application_date": "2026-12-07", "reverse_1026_33": False, "timeshare": False,
+                "provided": True, "provided_date": "2026-12-07", "method": "mailed",
+                "provider_kind": "mortgage_broker", "provider_evidence_id": "provider-record",
+                "primary_liable_recipient": True, "recipient_evidence_id": "recipient", "list_source": "bureau_website",
+                "list_obtained_date": "2026-11-07", "list_document_id": "list", "clear_and_conspicuous": True,
+                "serves_location": True, "calendar": {"2026-12-08": True, "2026-12-09": True, "2026-12-10": True},
+                "calendar_evidence_id": "calendar", "calendar_basis_reviewed": True}
+
+    def referral(self):
+        return {"event_date": "2026-12-07", "review_date": "2026-12-07", "covered_loan": True,
+                "transaction_ref": "t1", "coverage_transaction_ref": "t1", "coverage_evidence_id": "coverage", "inventory_evidence_id": "inventory",
+                "agreement_evidence_id": "agreement", "referral_evidence_id": "referral", "value_evidence_id": "value",
+                "inventory_complete": True, "activity_id": "activity", "service_id": "service", "recipient_id": "provider",
+                "payment_recipient_id": "provider", "service_performed": True, "referral": True, "thing_of_value": True,
+                "agreement_for_referral": False, "payment_basis": "services", "market_value_document_id": "valuation",
+                "referral_conditioned": False, "service_evidence_id": "service-record", "payment_amount": "100.00",
+                "market_value_amount": "100.00", "market_value_date": "2026-12-07", "market_value_reviewed": True}
+
+    def test_counseling_is_independent_of_referral_and_obeys_age(self):
+        from compliance_mcp.respa.current import review_counseling_list
+        data = self.counseling()
+        self.assertEqual(review_counseling_list(data)["outcome"], "satisfied")
+        data["list_obtained_date"] = "2026-11-06"
+        self.assertEqual(review_counseling_list(data)["outcome"], "not_satisfied")
+        data["list_obtained_date"] = "2026-11-07"
+        data["primary_liable_recipient"] = None
+        self.assertEqual(review_counseling_list(data)["outcome"], "unable_to_determine")
+        data["primary_liable_recipient"] = True
+        data["provided"] = False
+        data["provided_date"] = None
+        result = review_counseling_list(data)
+        self.assertEqual((result["outcome"], result["stage"]), ("unable_to_determine", "not_due"))
+        data["review_date"] = "2027-03-03"
+        self.assertEqual(review_counseling_list(data)["outcome"], "not_satisfied")
+
+    def test_counseling_exceptions_and_electronic_evidence(self):
+        from compliance_mcp.respa.current import review_counseling_list
+        data = self.counseling()
+        data["denial_or_withdrawal_date"] = "2026-12-07"
+        self.assertEqual(review_counseling_list(data)["outcome"], "does_not_apply")
+        data = self.counseling()
+        data.update(method="electronic", electronic_consent_applicability="required", electronic_consent=False)
+        self.assertEqual(review_counseling_list(data)["outcome"], "not_satisfied")
+        data["electronic_consent"] = True
+        self.assertEqual(review_counseling_list(data)["outcome"], "unable_to_determine")
+        data["consent_evidence_id"] = "consent"
+        self.assertEqual(review_counseling_list(data)["outcome"], "satisfied")
+        data["calendar_basis_reviewed"] = False
+        self.assertEqual(review_counseling_list(data)["outcome"], "unable_to_determine")
+
+    def test_local_review_keeps_checks_separate_from_native_coverage(self):
+        from compliance_mcp.respa.current import review_respa_current
+        result = review_respa_current(good_case(), self.counseling(), self.referral())
+        self.assertEqual(result["outcome"], "review_required")
+        self.assertEqual(result["counseling_review"]["outcome"], "satisfied")
+        self.assertEqual(result["referral_review"]["outcome"], "supported_recorded_facts")
+        self.assertEqual(result["historical_native_decision"]["final_classification"], "Covered")
+
+    def test_referral_and_service_are_distinct(self):
+        from compliance_mcp.respa.current import review_referral_activity
+        data = self.referral()
+        self.assertEqual(review_referral_activity(data)["outcome"], "supported_recorded_facts")
+        data["agreement_for_referral"] = True
+        self.assertEqual(review_referral_activity(data)["outcome"], "not_satisfied")
+        data["agreement_for_referral"] = False
+        data["payment_recipient_id"] = "other"
+        self.assertEqual(review_referral_activity(data)["outcome"], "review_required")
+        data["payment_recipient_id"] = "provider"
+        data["payment_amount"] = "100.01"
+        self.assertEqual(review_referral_activity(data)["outcome"], "review_required")
+        data["covered_loan"] = None
+        self.assertEqual(review_referral_activity(data)["outcome"], "unable_to_determine")
+
+    def test_legal_age_mutation_and_release_drift_fail_closed(self):
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.respa import current
+        original = current._release
+        def changed():
+            lock, pack, settings = original()
+            settings["respa.counseling_list.maximum_age"]["rows"][0]["value"] = "31"
+            return lock, pack, settings
+        with patch.object(current, "_release", side_effect=changed), self.assertRaisesRegex(EvaluatorValidationError, "conflicts with the pinned rule"):
+            current.review_counseling_list(self.counseling())
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(current.ROOT / "suite_data", root / "suite_data")
+            shutil.copy2(current.ROOT / "suite.lock.json", root / "suite.lock.json")
+            path = root / "suite_data/config/lending.json"
+            path.write_bytes(path.read_bytes() + b" ")
+            with patch.object(current, "ROOT", root), self.assertRaisesRegex(ValueError, "payload mismatch"):
+                current.review_counseling_list(self.counseling())
+
+
+
+
+class RESPAContinuityTest(unittest.TestCase):
+    def test_lender_volume_boundary_changed_and_missing(self):
+        from compliance_mcp.respa import current
+        from unittest.mock import patch
+        select = current.select_setting_with_continuity
+        for day in ('2027-03-01', '2027-03-03'):
+            data = good_case()
+            data['review_date'] = day
+            lender = data['lender']
+            lender.update(federally_regulated_or_insured=False, federal_agency_or_program_assisted=False,
+                          intends_to_sell_to_named_agency=False, originated_by_dealer_or_mortgage_broker=False,
+                          creditor_under_15_usc_1602g=True, state_agency_or_instrumentality=False,
+                          annual_residential_real_estate_loans=1000000)
+            result = current.evaluate_respa_continuity(data)
+            self.assertEqual(outcomes(result)['RESPA-COVERAGE-LENDER'], 'does_not_apply')
+            lender['annual_residential_real_estate_loans'] = 1000001
+            self.assertEqual(outcomes(current.evaluate_respa_continuity(data))['RESPA-COVERAGE-LENDER'], 'applies')
+            def changed(root, key, event):
+                value = select(root, key, event)
+                return {**value, 'value': '2000000'} if key == 'respa.lender.annual_volume' else value
+            with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(outcomes(current.evaluate_respa_continuity(data))['RESPA-COVERAGE-LENDER'], 'does_not_apply')
+            with patch.object(current, 'select_setting_with_continuity', side_effect=lambda root, key, event: None if key == 'respa.escrow.calculation_fractions' else select(root, key, event)):
+                self.assertIsNone(current.evaluate_respa_continuity(data))
+
+    def test_federal_connection_business_and_vacant_land_scope(self):
+        from compliance_mcp.respa.current import evaluate_respa_continuity
+        for day in ('2027-03-01', '2027-03-03'):
+            data = good_case()
+            data['review_date'] = day
+            data['lender']['annual_residential_real_estate_loans'] = 0
+            self.assertEqual(outcomes(evaluate_respa_continuity(data))['RESPA-COVERAGE-LENDER'], 'applies')
+            data['primary_purpose'] = 'agricultural'
+            self.assertEqual(outcomes(evaluate_respa_continuity(data))['RESPA-EXEMPT-BUSINESS-PURPOSE'], 'does_not_apply')
+            data['primary_purpose'] = 'consumer'
+            data['vacant_land'] = {'property_is_vacant': True, 'proceeds_will_construct_or_place_home': True,
+                                   'months_from_settlement_to_home': 24, 'lien_on_that_property': False}
+            self.assertEqual(outcomes(evaluate_respa_continuity(data))['RESPA-EXEMPT-VACANT-LAND'], 'applies')
+            data['vacant_land']['months_from_settlement_to_home'] = 25
+            self.assertEqual(outcomes(evaluate_respa_continuity(data))['RESPA-EXEMPT-VACANT-LAND'], 'does_not_apply')
+            del data['vacant_land']['months_from_settlement_to_home']
+            self.assertEqual(outcomes(evaluate_respa_continuity(data))['RESPA-EXEMPT-VACANT-LAND'], 'unable_to_determine')
+
+    def test_current_counseling_and_off_file_referral(self):
+        from compliance_mcp.respa.current import review_counseling_list, review_referral_activity
+        fixture = RESPACurrentEvidenceTests()
+        for day, old in (('2027-03-01', '2027-01-30'), ('2027-03-03', '2027-02-01')):
+            data = fixture.counseling()
+            data.update(event_date=day, review_date=day, application_date=day, provided_date=day, list_obtained_date=old,
+                        calendar={'2027-03-02': True, '2027-03-03': True, '2027-03-04': True,
+                                  '2027-03-05': True, '2027-03-06': False, '2027-03-07': False, '2027-03-08': True})
+            self.assertEqual(review_counseling_list(data)['outcome'], 'satisfied')
+            referral = fixture.referral()
+            referral.update(event_date=day, review_date=day, market_value_date=day, inventory_complete=False)
+            self.assertEqual(review_referral_activity(referral)['outcome'], 'unable_to_determine')
+
+
+class RESPAMinimalEvidenceTest(unittest.TestCase):
+    def test_missing_off_file_evidence_is_structured_hold(self):
+        from compliance_mcp.respa.current import review_respa_current
+        result = review_respa_current(good_case(), None, None)
+        self.assertEqual(result['outcome'], 'review_required')
+        for key in ('counseling_review', 'referral_review'):
+            self.assertEqual((result[key]['outcome'], result[key]['stage']), ('unable_to_determine', 'evidence_gap'))

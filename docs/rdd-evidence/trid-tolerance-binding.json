@@ -1,0 +1,13 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "trid.estimated_charges.aggregate_tolerance": {
+      "setting": "trid.estimated_charges.aggregate_tolerance",
+      "reader": "compliance_mcp/trid/current.py:review_trid_current",
+      "readers": ["compliance_mcp/trid/current.py:_row", "compliance_mcp/trid/current.py:_trusted_aggregate_selection", "compliance_mcp/trid/current.py:review_trid_current"],
+      "duplicate_reader_reason": "The shared row selector, source metadata guard, and scoped current reviewer participate in the dated setting path.",
+      "basis": "Foundation and continuity selections are checked against source metadata; a value mutation changes the scoped tolerance result while the native historical result remains separate."
+    }
+  }
+}

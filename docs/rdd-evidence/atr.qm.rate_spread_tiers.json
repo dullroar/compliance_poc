@@ -1,0 +1,9 @@
+{
+  "basis": "The booked General QM diagnostic checks the released first-lien, manufactured-home, and subordinate-lien pricing tier semantics. The native spread comparison uses the selected amounts. Unknown property type and unsupported tier changes hold where relevant.",
+  "setting": "atr.qm.rate_spread_tiers",
+  "reader": "compliance_mcp/atr/qm_pricing.py:released_thresholds",
+  "readers": [
+    "compliance_mcp/atr/qm_pricing.py:released_thresholds"
+  ],
+  "authority": "91 FR 80837, Regulation Z annual adjustments"
+}

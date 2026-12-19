@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone reader requires separately recorded prior units and par value and new units and cost for one attested stock class. The evidence is not independent proof of ownership, payment or redemption.",
+  "setting": "lender.d22.old_new_stock",
+  "reader": "compliance_mcp/stock/current.py:module",
+  "readers": [
+    "compliance_mcp/stock/current.py:module"
+  ],
+  "source_revision": "31d60826eee930d25d2018ddd50c6c225f25428f"
+}

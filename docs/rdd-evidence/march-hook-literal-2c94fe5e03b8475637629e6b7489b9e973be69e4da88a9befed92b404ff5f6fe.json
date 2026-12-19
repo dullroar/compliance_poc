@@ -1,0 +1,10 @@
+{
+  "basis": "The exclusive April upper bound is shared by the diagnostic review date and projected APOR rate-set date.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "2c94fe5e03b8475637629e6b7489b9e973be69e4da88a9befed92b404ff5f6fe",
+  "count": 2,
+  "source": "compliance_common/review.py:_uses_projected_apor and :_march_diagnostic",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}

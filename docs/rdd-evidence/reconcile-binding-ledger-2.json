@@ -1,0 +1,14 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "fzd.small_loan.original_term": {
+      "setting": "fzd.small_loan.original_term",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_small_loan_exception",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_small_loan_exception"
+      ],
+      "basis": "The selected original term controls the exception; a focused test changes the term from one to two years and checks the missing-row hold."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hmda/current.py",
+  "multiset_sha256": "a68d40464a00eabac4dd3e27ffaa3d4576d708436091e07342b63648c4eae99d",
+  "source_step": "09a-hmda",
+  "identities": 418,
+  "occurrences": 751,
+  "role": "Dated HMDA current evidence, FIG reference checks and bounded continuity review",
+  "basis": "Reviewed verified release and FIG year, object digest, code and range checks; action-time originator, locked and draft evidence; institution-year synthetic scope, exclusions and review evidence; escrow-policy separation, reporting deadline arithmetic and dated coverage settings. Representative tests cover source and threshold changes, missing evidence, reference parity and synthetic-profile boundaries. This is a review of code roles, not a finding of filing readiness, real reporter eligibility, production data completeness or complete FIG validation. The separate current_evidence.py is outside this file receipt."
+}

@@ -1,0 +1,257 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "atr.repayment.income_assets_evidence": {
+      "setting": "atr.repayment.income_assets_evidence",
+      "status": "bound",
+      "reader": "compliance_mcp/atr/continuity.py:select_atr_rule_settings",
+      "readers": [
+        "compliance_mcp/atr/continuity.py:_row",
+        "compliance_mcp/atr/continuity.py:select_atr_rule_settings"
+      ],
+      "basis": "The existing dated reader supports income and asset evidence selection. It holds when the required dated window is missing. Deferred PoC boundary: comprehensive verification of each income or asset source.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The row helper reads the setting for a supplied evidence date. The ATR reader combines the selected rows into the bounded rule settings result."
+    },
+    "atr.qm.small_creditor.transfer_count": {
+      "setting": "atr.qm.small_creditor.transfer_count",
+      "status": "bound",
+      "reader": "compliance_mcp/atr/continuity.py:select_atr_rule_settings",
+      "readers": [
+        "compliance_mcp/atr/continuity.py:_row",
+        "compliance_mcp/atr/continuity.py:select_atr_rule_settings"
+      ],
+      "basis": "The existing dated reader supports small-creditor transfer count selection. It holds when the required dated window is missing. Deferred PoC boundary: full-portfolio transfer inventory.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The row helper reads the setting for a supplied evidence date. The ATR reader combines the selected rows into the bounded rule settings result."
+    },
+    "elig.processing_marketing.ownership": {
+      "setting": "elig.processing_marketing.ownership",
+      "status": "bound",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen",
+        "compliance_mcp/elig/current.py:evaluate_elig_current"
+      ],
+      "basis": "The existing dated reader supports ownership policy selection for a D15 screen. It holds when the required dated window is missing. Deferred PoC boundary: complete ownership and marketing arrangements.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The D15 ownership screen exposes selected legal rows. The native continuity wrapper uses the same row alongside the historical eligibility decision."
+    },
+    "elig.processing_marketing.direct_extension": {
+      "setting": "elig.processing_marketing.direct_extension",
+      "status": "bound",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen",
+        "compliance_mcp/elig/current.py:evaluate_elig_current"
+      ],
+      "basis": "The existing dated reader supports direct-extension policy selection for a D15 screen. It holds when the required dated window is missing. Deferred PoC boundary: complete processing and marketing arrangements.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The D15 ownership screen exposes selected legal rows. The native continuity wrapper uses the same row alongside the historical eligibility decision."
+    },
+    "esign.prior_consent.exception": {
+      "setting": "esign.prior_consent.exception",
+      "status": "bound",
+      "reader": "compliance_mcp/esign/current.py:evaluate_current_trigger",
+      "readers": [
+        "compliance_mcp/esign/current.py:evaluate_current_trigger"
+      ],
+      "basis": "The existing dated reader supports prior-consent exception selection for the current trigger. It holds when the required dated window is missing. Deferred PoC boundary: open-end account review and all exception sub-clauses.",
+      "counsel_review_required_before_production": true
+    },
+    "fcra.risk_pricing.notice_timing": {
+      "setting": "fcra.risk_pricing.notice_timing",
+      "status": "bound",
+      "reader": "compliance_mcp/fcra/current.py:evaluate_current_consumers",
+      "readers": [
+        "compliance_mcp/fcra/current.py:evaluate_current_consumers",
+        "compliance_mcp/fcra/current.py:review_authenticated_use"
+      ],
+      "basis": "The existing dated reader supports risk-pricing notice timing selection. It holds when the required dated window is missing. Deferred PoC boundary: complete notice delivery workflows.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The consumer notice review selects the timing row. The authenticated-use wrapper verifies the legal settings before returning person-matched evidence."
+    },
+    "fcra.multiple_consumers.notice": {
+      "setting": "fcra.multiple_consumers.notice",
+      "status": "bound",
+      "reader": "compliance_mcp/fcra/current.py:evaluate_current_consumers",
+      "readers": [
+        "compliance_mcp/fcra/current.py:evaluate_current_consumers",
+        "compliance_mcp/fcra/current.py:evaluate_d18_case",
+        "compliance_mcp/fcra/current.py:review_authenticated_use"
+      ],
+      "basis": "The existing dated reader supports multiple-consumer notice selection. It holds when the required dated window is missing. Deferred PoC boundary: all consumer-specific notice scenarios.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The consumer and authenticated-use reviews use dated continuity. The D18 reader also reports the pinned snapshot only within its available window."
+    },
+    "hmda.institution.origination_thresholds": {
+      "setting": "hmda.institution.origination_thresholds",
+      "status": "bound",
+      "reader": "compliance_mcp/hmda/current.py:continuity_reference",
+      "readers": [
+        "compliance_mcp/hmda/current.py:continuity_reference"
+      ],
+      "basis": "The existing dated reader supports origination threshold reference selection. It holds when the required dated window is missing. Deferred PoC boundary: complete institutional coverage determination.",
+      "counsel_review_required_before_production": true
+    },
+    "hmda.business_purpose.nonexcluded_purposes": {
+      "setting": "hmda.business_purpose.nonexcluded_purposes",
+      "status": "bound",
+      "reader": "compliance_mcp/hmda/current.py:continuity_reference",
+      "readers": [
+        "compliance_mcp/hmda/current.py:continuity_reference",
+        "compliance_mcp/hmda/current.py:evaluate_continuity_case"
+      ],
+      "basis": "The existing dated reader supports business-purpose reference selection and scoped coverage check. It holds when the required dated window is missing. Deferred PoC boundary: complete business-purpose classification.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The continuity reference exposes the selected purpose row. The transaction review uses it in the scoped coverage branch."
+    },
+    "hmda.tract.county_population": {
+      "setting": "hmda.tract.county_population",
+      "status": "bound",
+      "reader": "compliance_mcp/hmda/current.py:continuity_reference",
+      "readers": [
+        "compliance_mcp/hmda/current.py:continuity_reference"
+      ],
+      "basis": "The existing dated reader supports county population reference selection. It holds when the required dated window is missing. Deferred PoC boundary: complete tract and geographic eligibility determination.",
+      "counsel_review_required_before_production": true
+    },
+    "hvcre.definition.conditions": {
+      "setting": "hvcre.definition.conditions",
+      "status": "bound",
+      "reader": "compliance_mcp/hvcre/current.py:review_hvcre_current",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_hvcre_current",
+        "compliance_mcp/hvcre/current.py:review_transition"
+      ],
+      "basis": "The existing dated reader supports HVCRE conditions selection and scoped transition review. It holds when the required dated window is missing. Deferred PoC boundary: complete regulatory classification and all exceptions.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The transition reader applies the dated exposure boundary. The combined review also reads it when checking the material-change date."
+    },
+    "hvcre.fca.implementation_guidance": {
+      "setting": "hvcre.fca.implementation_guidance",
+      "status": "bound",
+      "reader": "compliance_mcp/hvcre/current.py:review_risk_weight",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_risk_weight"
+      ],
+      "basis": "The risk-weight review reads the sole known guidance row without selecting its date window and compares its implementation date; it holds if guidance is unavailable or its separately dated risk-weight source is missing. Complete FCA implementation analysis remains deferred.",
+      "counsel_review_required_before_production": true
+    },
+    "lender.d11.model_content_review": {
+      "setting": "lender.d11.model_content_review",
+      "status": "bound",
+      "reader": "compliance_mcp/fzd/current.py:evaluate_current_evidence",
+      "readers": [
+        "compliance_mcp/fzd/current.py:evaluate_current_evidence"
+      ],
+      "basis": "The existing dated reader supports model-content review policy selection in flood evidence. It holds when the required dated window is missing. Deferred PoC boundary: complete notice content examination.",
+      "counsel_review_required_before_production": true
+    },
+    "llim.related_borrower.attribution": {
+      "setting": "llim.related_borrower.attribution",
+      "status": "bound",
+      "reader": "compliance_mcp/llim/current.py:_evaluate_current",
+      "readers": [
+        "compliance_mcp/llim/current.py:_evaluate_current"
+      ],
+      "basis": "The existing dated reader supports related borrower attribution selection in current review. It holds when the required dated window is missing. Deferred PoC boundary: complete relationship and attribution investigation.",
+      "counsel_review_required_before_production": true
+    },
+    "llim.transition.pre_effective_commitment": {
+      "setting": "llim.transition.pre_effective_commitment",
+      "status": "bound",
+      "reader": "compliance_mcp/llim/current.py:_evaluate_current",
+      "readers": [
+        "compliance_mcp/llim/current.py:_evaluate_current"
+      ],
+      "basis": "The existing dated reader supports pre-effective commitment selection in current review. It holds when the required dated window is missing. Deferred PoC boundary: commitment advances and multi-event transition analysis.",
+      "counsel_review_required_before_production": true
+    },
+    "mla.compliance_dates": {
+      "setting": "mla.compliance_dates",
+      "status": "bound",
+      "reader": "compliance_mcp/mla/current.py:evaluate_mla_continuity",
+      "readers": [
+        "compliance_mcp/mla/current.py:evaluate_mla_continuity"
+      ],
+      "basis": "The existing dated reader supports compliance-date selection in continuity review. It holds when the required dated window is missing. Deferred PoC boundary: complete multi-event compliance analysis.",
+      "counsel_review_required_before_production": true
+    },
+    "mla.consumer_credit.installments": {
+      "setting": "mla.consumer_credit.installments",
+      "status": "bound",
+      "reader": "compliance_mcp/mla/current.py:evaluate_mla_continuity",
+      "readers": [
+        "compliance_mcp/mla/current.py:evaluate_mla_continuity"
+      ],
+      "basis": "The existing dated reader supports installment consumer-credit selection in continuity review. It holds when the required dated window is missing. Deferred PoC boundary: complete product and account classification.",
+      "counsel_review_required_before_production": true
+    },
+    "respa.escrow.calculation_fractions": {
+      "setting": "respa.escrow.calculation_fractions",
+      "status": "bound",
+      "reader": "compliance_mcp/respa/current.py:evaluate_respa_continuity",
+      "readers": [
+        "compliance_mcp/respa/current.py:evaluate_respa_continuity"
+      ],
+      "basis": "The existing dated reader supports escrow fraction selection in continuity review. It holds when the required dated window is missing. Deferred PoC boundary: complete escrow accounting and annual analysis.",
+      "counsel_review_required_before_production": true
+    },
+    "respa.initial_escrow_statement.timing": {
+      "setting": "respa.initial_escrow_statement.timing",
+      "status": "bound",
+      "reader": "compliance_mcp/respa/current.py:evaluate_respa_continuity",
+      "readers": [
+        "compliance_mcp/respa/current.py:evaluate_respa_continuity"
+      ],
+      "basis": "The existing dated reader supports initial escrow statement timing selection. It holds when the required dated window is missing. Deferred PoC boundary: complete statement delivery workflow.",
+      "counsel_review_required_before_production": true
+    },
+    "respa.temporary_and_vacant.coverage": {
+      "setting": "respa.temporary_and_vacant.coverage",
+      "status": "bound",
+      "reader": "compliance_mcp/respa/current.py:evaluate_respa_continuity",
+      "readers": [
+        "compliance_mcp/respa/current.py:evaluate_respa_continuity"
+      ],
+      "basis": "The existing dated reader supports temporary and vacant coverage selection. It holds when the required dated window is missing. Deferred PoC boundary: complete property and occupancy analysis.",
+      "counsel_review_required_before_production": true
+    },
+    "terr.chartered_territory.conditions": {
+      "setting": "terr.chartered_territory.conditions",
+      "status": "bound",
+      "reader": "compliance_mcp/terr/current.py:evaluate_d05_policy",
+      "readers": [
+        "compliance_mcp/terr/current.py:evaluate_d05_policy"
+      ],
+      "basis": "The existing dated reader supports chartered-territory conditions selection for D05 policy review. It holds when the required dated window is missing. Deferred PoC boundary: complete territorial jurisdiction analysis.",
+      "counsel_review_required_before_production": true
+    },
+    "trid.revision.aggregate_changed_circumstance": {
+      "setting": "trid.revision.aggregate_changed_circumstance",
+      "status": "bound",
+      "reader": "compliance_mcp/trid/current.py:review_trid_current",
+      "readers": [
+        "compliance_mcp/trid/current.py:_row",
+        "compliance_mcp/trid/current.py:review_trid_current"
+      ],
+      "basis": "The existing dated reader supports changed-circumstance selection in current review. It holds when the required dated window is missing. Deferred PoC boundary: complete multi-event revision chain.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The row helper resolves the released setting. The current reviewer records its dated selection and holds when it cannot verify the required setting."
+    },
+    "trid.revision.construction_delay": {
+      "setting": "trid.revision.construction_delay",
+      "status": "bound",
+      "reader": "compliance_mcp/trid/current.py:review_trid_current",
+      "readers": [
+        "compliance_mcp/trid/current.py:_row",
+        "compliance_mcp/trid/current.py:review_trid_current"
+      ],
+      "basis": "The existing dated reader supports construction-delay selection in current review. It holds when the required dated window is missing. Deferred PoC boundary: complete construction-delay revision chain.",
+      "counsel_review_required_before_production": true,
+      "duplicate_reader_reason": "The row helper resolves the released setting. The current reviewer records its dated selection and holds when it cannot verify the required setting."
+    }
+  }
+}

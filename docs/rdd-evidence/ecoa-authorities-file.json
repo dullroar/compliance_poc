@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/ecoa/pack/authorities.yaml",
+  "multiset_sha256": "94b1684823d05a33422e7d0fb1ea0214dbf957409f97c4b84d3fc5ac9ca75a37",
+  "source_step": "08a-regulation-b",
+  "identities": 19,
+  "occurrences": 31,
+  "role": "ECOA valuation scope, notice and copy authority-source metadata and pinned quotations.",
+  "basis": "Reviewed exact residual source version, three valuation rule entries and all contexts sharing regulatory-basis and verbatim-mark identities. Current regime specification gate compares rule mappings and quotation text; primary 1.1 authority resolver authenticates both acquired source objects and the quoted passages, and native valuation/catalog tests exercise representative notice and copy behavior. This records source provenance and bounded implementation evidence, not complete legal coverage or current upstream law."
+}

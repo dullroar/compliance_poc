@@ -1,0 +1,14 @@
+{
+  "basis": "Reviewed limit_percent selection, independently passed released override, native ceiling computation and emitted limit message. Selected loan and base facts remain separately attested.",
+  "members": [
+    {
+      "path": "compliance_mcp/llim/rules.py",
+      "kind": "python_literal",
+      "candidate_digest": "b95b2ce0f2468ffc7e189882a0c6315ae0d3d605e7ac319bbc00a6645f16ac2c",
+      "count": 1,
+      "source": "compliance_mcp/llim/rules.py",
+      "role": "_limit_message: 'limit_percent'; _evaluate_llim: \"limit_percent\"",
+      "basis": "Reviewed limit_percent selection, independently passed released override, native ceiling computation and emitted limit message. Selected loan and base facts remain separately attested."
+    }
+  ]
+}

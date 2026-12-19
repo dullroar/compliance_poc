@@ -1,0 +1,10 @@
+{
+  "basis": "The March decision-stage exception is restricted to BRR and ECOA; tests exercise both admitted domains and excluded TRID.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "43ce43b844a5d70b7b409764ecf48ede185b11757fb89dc1153dfca1bb83bceb",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "The March decision-stage exception is restricted to BRR and ECOA; tests exercise both admitted domains and excluded TRID."
+}

@@ -1,0 +1,9 @@
+{
+  "basis": "Require the APOR reference source on the case to match the product evidence source before translating the table product.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "627b8f732ed4d823c1903f70108a24d5c21b254b944ae17f84b1e9df27513540",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Require the APOR reference source on the case to match the product evidence source before translating the table product."
+}

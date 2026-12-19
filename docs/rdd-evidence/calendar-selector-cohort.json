@@ -1,0 +1,140 @@
+{
+  "basis": "The focused test exercises the released holiday selector with unique, missing, ambiguous, bounded, ongoing, holiday, Saturday and Sunday records. Each member is an occurrence in that selector; the evidence covers the recorded branches without claiming broader legal outcomes.",
+  "members": [
+    {
+      "basis": "The test checks the selected row behavior for day.weekday() != 6.",
+      "candidate_digest": "283b691f83653c46435c4618a382e5ce59cdb985a0b280ee2e693d9794be6814",
+      "count": 1,
+      "kind": "python_comparison",
+      "path": "compliance_common/calendar.py",
+      "role": "Exclude Sunday while retaining Saturday.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test checks the selected row behavior for day not in holidays_on_record.",
+      "candidate_digest": "b2439ff9ad281d316d37a523fcebf7ccd6e34dfafd69d3c81d9f3c4cabe79915",
+      "count": 1,
+      "kind": "python_comparison",
+      "path": "compliance_common/calendar.py",
+      "role": "Exclude dates in the selected holiday list.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test checks the selected row behavior for row.get(\"status\") == \"known\".",
+      "candidate_digest": "946bc7083ed10b23ed4ac3dfc997cd66ab119108c980c8ac3b17cc1056c30535",
+      "count": 1,
+      "kind": "python_comparison",
+      "path": "compliance_common/calendar.py",
+      "role": "Require a known selected row.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test checks the selected row behavior for row[\"start\"] <= day.isoformat().",
+      "candidate_digest": "cc7826f60a841f9c1de15d31081cfcd8cd4da1d80b2249a362db0defc5d55573",
+      "count": 1,
+      "kind": "python_comparison",
+      "path": "compliance_common/calendar.py",
+      "role": "Include the effective start and exclude an earlier day.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test checks the selected row behavior for row[\"end\"] == \"ongoing\".",
+      "candidate_digest": "4e27aaa361b411bfa5c3813a526fe170478ca1748956c305e93b6e56f4e53ad1",
+      "count": 1,
+      "kind": "python_comparison",
+      "path": "compliance_common/calendar.py",
+      "role": "Allow the ongoing end marker.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test checks the selected row behavior for day.isoformat() < row[\"end\"].",
+      "candidate_digest": "387681ab88aa2439534315e8933b3474d77bf3d99ee4235911400a1d205666c1",
+      "count": 1,
+      "kind": "python_comparison",
+      "path": "compliance_common/calendar.py",
+      "role": "Exclude the end date of a bounded row.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Field name for known-row status.",
+      "candidate_digest": "cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Field name for known-row status.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Field name for the selected holiday list.",
+      "candidate_digest": "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Field name for the selected holiday list.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Required status value.",
+      "candidate_digest": "badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Required status value.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Field name for inclusive effective start.",
+      "candidate_digest": "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Field name for inclusive effective start.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Field name for ongoing or exclusive effective end.",
+      "candidate_digest": "24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0",
+      "count": 2,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Field name for ongoing or exclusive effective end.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Unbounded end marker.",
+      "candidate_digest": "25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Unbounded end marker.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Index the sole selected row after the cardinality guard.",
+      "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Index the sole selected row after the cardinality guard.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Require one matching row before using it.",
+      "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Require one matching row before using it.",
+      "source": "compliance_common/calendar.py"
+    },
+    {
+      "basis": "The test binds this literal in the released selector and exercises its recorded behavior: Python weekday index for Sunday.",
+      "candidate_digest": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+      "count": 1,
+      "kind": "python_literal",
+      "path": "compliance_common/calendar.py",
+      "role": "Python weekday index for Sunday.",
+      "source": "compliance_common/calendar.py"
+    }
+  ]
+}

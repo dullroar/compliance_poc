@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hpml/rules.py",
+  "multiset_sha256": "6115e68a10b5ba48aed32492138ff1c95efa59f8cd097cb3c6217a5b06d77d90",
+  "source_step": "04b-hpml",
+  "identities": 115,
+  "occurrences": 164,
+  "role": "Historical and current HPML rule evaluation",
+  "basis": "Reviewed threshold and APOR selection, product and source checks, classification, appraisal, escrow, later determination disclosure timing, copies and hold outcomes. Current input facts and dates are attested; county evidence and legal completeness remain bounded by the existing evaluator."
+}

@@ -89,6 +89,88 @@ class CevCase(unittest.TestCase):
         return {m["field"] for m in record["missing_facts"]}
 
 
+class CEVCurrentThresholdTests(unittest.TestCase):
+    def test_dated_cents_and_distinct_thresholds(self):
+        from compliance_mcp.cev.current import select_valuation_limits as check
+        for value, licensed, certified, business in (("249999.99", False, False, True),
+                                                      ("250000", False, False, True),
+                                                      ("250000.01", True, False, True),
+                                                      ("1000000", True, False, True),
+                                                      ("1000000.01", True, True, False)):
+            result = check("2026-12-07", value)
+            self.assertEqual((result["above_licensed_threshold"], result["above_certified_threshold"],
+                              result["within_business_limit"]), (licensed, certified, business))
+            self.assertEqual(result["above_income_capacity_threshold"], licensed)
+        for day in ("1994-09-11", None):
+            self.assertEqual(check(day, "250000")["outcome"], "unable_to_determine")
+        self.assertEqual(check("2026-12-07", None)["outcome"], "unable_to_determine")
+
+    def test_isolated_registry_mutation(self):
+        from unittest.mock import patch
+        from compliance_mcp.cev import current
+        original = current._release
+        def changed():
+            lock, settings = original()
+            settings["cev.fca.appraisal_thresholds"]["rows"][0]["value"]["licensed_above_usd"] = "260000"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed):
+            result = current.select_valuation_limits("2026-12-07", "255000")
+        self.assertFalse(result["above_licensed_threshold"])
+        self.assertTrue(result["above_income_capacity_threshold"])
+
+    def test_revision_d08_material_and_independent_clerical_review(self):
+        from compliance_mcp.cev.current import evaluate_revision
+        evidence = {"prior_version": "v1", "successor_version": "v2", "reason_id": "reason",
+                    "evidence_id": "support", "document_id": "document", "assigned_evaluator": "a",
+                    "issuing_evaluator": "a", "value_date": "2027-03-02", "evidence_date": "2027-03-02", "document_date": "2027-03-03", "original_retained": True,
+                    "independent_of_origination": True, "independent_of_approval": True, "no_financial_interest": True,
+                    "prior_value": "250000.00", "successor_value": "250000.01", "calculation_changed": False,
+                    "method_changed": False, "underwriting_reopened": True, "delivery_reopened": True,
+                    "market_disruption": False, "unusual_without_comparables": False, "material_collateral_dispute": False,
+                    "prescribed_evaluation": True, "stricter_legal_trigger_reviewed": True}
+        result = evaluate_revision("2027-03-03", evidence)
+        self.assertEqual((result["outcome"], result["material_change"], result["board_bank_approvals"]), ("supported", True, "unverified"))
+        from compliance_mcp.cev.current import review_cev_current
+        joined = review_cev_current(one(transaction_date="2027-03-03"), evidence, "2027-03-03")
+        self.assertEqual(joined["revision_review"]["outcome"], "supported")
+        self.assertEqual(joined["threshold_review"]["outcome"], "selected")
+        self.assertEqual(joined["outcome"], "review_required")
+        evidence["delivery_reopened"] = False
+        self.assertEqual(evaluate_revision("2027-03-03", evidence)["outcome"], "review_required")
+        evidence.update(successor_value="250000.00", clerical_classified=True, clerical_reviewer="b")
+        self.assertEqual(evaluate_revision("2027-03-03", evidence)["outcome"], "supported")
+        evidence["clerical_reviewer"] = "a"
+        self.assertEqual(evaluate_revision("2027-03-03", evidence)["outcome"], "review_required")
+        self.assertEqual(evaluate_revision("2027-03-02", evidence)["outcome"], "review_required")
+
+    def test_native_schema_rejects_revision_lineage(self):
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_cev(case(revision_lineage={"prior_version": "v1", "successor_version": "v2"}))
+
+    def test_unidentified_evaluation_kind_does_not_satisfy_licensed_rule(self):
+        result = evaluate_cev(one(evaluation={"kind": "not_identified"}))
+        self.assertEqual(outcomes(result)["CEV-APPRAISER-LICENSED"], "not_satisfied")
+
+    def test_current_review_keeps_native_failure_and_source_hold(self):
+        from compliance_mcp.cev.current import review_cev_current
+        value = one(transaction_date="2027-03-03", item={"income_capacity_developed": False})
+        result = review_cev_current(value)
+        self.assertEqual(result["outcome"], "review_required")
+        self.assertEqual(result["threshold_review"]["outcome"], "selected")
+        self.assertEqual(outcomes(result["historical_native_decision"])["CEV-REAL-INCOME-CAPACITY"], "not_satisfied")
+
+    def test_unsupported_revision_policy_change_fails_closed(self):
+        from unittest.mock import patch
+        from compliance_mcp.cev import current
+        original = current._release
+        def changed():
+            lock, settings = original()
+            settings["lender.d08.material_review"]["rows"][0]["value"] = "different method"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed), self.assertRaisesRegex(EvaluatorValidationError, "unsupported D08 policy"):
+            current.evaluate_revision("2027-03-03", {})
+
+
 class CoverageTests(CevCase):
     def test_applies(self):
         record = self.check("CEV-COVERAGE", "applies", case())
@@ -751,3 +833,25 @@ CevContractTests =contract_tests("cev", evaluate_cev, validate_cev_rule_pack, va
 
 if __name__ == "__main__":
     unittest.main()
+
+class CEVContinuityEvidenceTests(unittest.TestCase):
+    def test_march_threshold_and_board_adoption_remain_distinct_from_bank_proof(self):
+        from compliance_mcp.cev.current import select_valuation_limits, evaluate_revision
+        result = select_valuation_limits('2027-03-03', '250000.01')
+        self.assertEqual(result['outcome'], 'selected')
+        self.assertTrue(result['above_licensed_threshold'])
+        evidence = {'prior_version':'v1','successor_version':'v2','reason_id':'r','evidence_id':'e','document_id':'d',
+                    'assigned_evaluator':'a','issuing_evaluator':'a','value_date':'2027-03-02',
+                    'evidence_date':'2027-03-02','document_date':'2027-03-03','original_retained':True,
+                    'independent_of_origination':True,'independent_of_approval':True,'no_financial_interest':True,
+                    'prior_value':'1','successor_value':'2','calculation_changed':False,'method_changed':False,
+                    'underwriting_reopened':True,'delivery_reopened':True,'market_disruption':False,
+                    'unusual_without_comparables':False,'material_collateral_dispute':False,
+                    'prescribed_evaluation':True,'stricter_legal_trigger_reviewed':True,
+                    'qualified_independent_uspap_appraisal':True}
+        result = evaluate_revision('2027-03-03', evidence)
+        self.assertEqual(result['demo_board_adoption']['record_id'], 'BRD-2026-CEV-01')
+        self.assertEqual(result['board_bank_approvals'], 'unverified')
+        self.assertEqual(result['uspap_review'], 'met')
+        evidence.pop('qualified_independent_uspap_appraisal')
+        self.assertEqual(evaluate_revision('2027-03-03', evidence)['uspap_review'], 'review')

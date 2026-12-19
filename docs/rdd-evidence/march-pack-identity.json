@@ -1,0 +1,10 @@
+{
+  "basis": "The opt-in March diagnostic requires its native rule-pack ID to match the requested domain; changed and missing pack identity are held.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "72d6e9b8a58c5bcbdbdee306ece68af14fc7cec41923ebc1a0a6f99c61822125",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "6aba2e88a8cb91751944173ea2f0e587800ab9c6",
+  "role": "The opt-in March diagnostic requires its native rule-pack ID to match the requested domain; changed and missing pack identity are held."
+}

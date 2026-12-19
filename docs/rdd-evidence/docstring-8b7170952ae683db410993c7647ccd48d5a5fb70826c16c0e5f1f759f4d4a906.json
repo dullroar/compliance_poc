@@ -1,0 +1,10 @@
+{
+  "basis": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior.",
+  "path": "compliance_mcp/mla/current_cli.py",
+  "kind": "python_literal",
+  "candidate_digest": "8b7170952ae683db410993c7647ccd48d5a5fb70826c16c0e5f1f759f4d4a906",
+  "count": 1,
+  "source": "compliance_mcp/mla/current_cli.py",
+  "source_revision": "67f9445379e149df482c535f30322a984f100695",
+  "role": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior."
+}

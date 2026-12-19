@@ -1,0 +1,9 @@
+{
+  "path": "specs/regimes/brr.md",
+  "multiset_sha256": "9dc39f3a56158e7a7aaa7d297594154c5cb23c3057bcd2a2a18acac53ac77ad4",
+  "source_step": "05a-borrower-rights",
+  "identities": 23,
+  "occurrences": 23,
+  "role": "Borrower-rights current formal, courtesy, decision and designation evidence.",
+  "basis": "Reviewed added formal and courtesy separation, D01 recorded events, designation date boundary, receipt and borrower evidence, and historical replay limits. Actual local tests exercise legal recipient, TILA courtesy separation, changed values, designation boundaries and missing event holds. The internal policy is not legal promptness and this is not a completeness claim."
+}

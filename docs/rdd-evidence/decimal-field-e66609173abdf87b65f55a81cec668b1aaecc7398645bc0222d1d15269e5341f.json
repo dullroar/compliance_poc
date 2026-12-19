@@ -1,0 +1,10 @@
+{
+  "basis": "The APOR pointer is shared by the HPML exact-decimal allowlist, projected APOR evidence scope, and HMDA fractional guard; positive and mismatched provenance and altered paths are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "e66609173abdf87b65f55a81cec668b1aaecc7398645bc0222d1d15269e5341f",
+  "count": 3,
+  "source": "compliance_common/review.py:decimal-path-and-APOR-scope",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The APOR pointer is shared by the HPML exact-decimal allowlist, projected APOR evidence scope, and HMDA fractional guard; positive and mismatched provenance and altered paths are tested."
+}

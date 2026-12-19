@@ -851,8 +851,8 @@ def _item_ids(case: Case) -> set[str]:
     return {NEW, *ids}
 
 
-def evaluate_llim(case: Case) -> dict[str, Any]:
-    """Evaluate a canonical lending limit case without network or model calls."""
+def _evaluate_llim(case: Case, *, released_limit=None, current_overrides=None) -> dict[str, Any]:
+    """Evaluate the native case, optionally using an independently selected limit."""
     if not isinstance(case, dict):
         raise EvaluatorValidationError("LLIM input must be an object")
     pack = _pack()
@@ -863,6 +863,10 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
     when = as_date(case["loan_date"], "loan_date") if case.get("loan_date") else review_date
     base = base_record("llim", EVALUATOR_VERSION, pack, case, review_date)
     limits = threshold_record(pack.files["thresholds"], when)
+    if current_overrides is not None and limits is not None:
+        limits = {**limits, **current_overrides}
+    if released_limit is not None and limits is not None:
+        limits = {**limits, "limit_percent": released_limit}
     base["threshold_record"] = limits
     base["facts_used"] += [{"field": k, "value": v} for k, v in case.items() if k not in ("case_id", "evidence")]
     missing, rules = base["missing_facts"], base["rule_results"]
@@ -987,3 +991,8 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
     compliance = ("Non-Compliant" if failed_duty
                   else "Potential Issue" if outcomes & {FAIL, UNKNOWN, REVIEW} else "Compliant")
     return done("Covered", compliance, "Review Required" if REVIEW in outcomes else "Determined")
+
+
+def evaluate_llim(case: Case) -> dict[str, Any]:
+    """Evaluate a canonical lending limit case without network or model calls."""
+    return _evaluate_llim(case)

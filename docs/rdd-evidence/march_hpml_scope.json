@@ -1,0 +1,9 @@
+{
+  "basis": "Only HPML-domain rows contribute to projected APOR provenance; unrelated domain rows do not affect it.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "579bae7cdf01477c9ea4a978937770b4ac4d22fef590882d64f45795d2cf5439",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "Only HPML-domain rows contribute to projected APOR provenance; unrelated domain rows do not affect it."
+}

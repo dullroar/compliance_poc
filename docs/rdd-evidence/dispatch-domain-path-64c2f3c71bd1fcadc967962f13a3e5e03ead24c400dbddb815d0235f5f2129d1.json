@@ -1,0 +1,10 @@
+{
+  "basis": "The domain key selects validated input routing, identifies returned sibling rows, and scopes both current and projected HPML APOR evidence; focused tests exercise ready and held routing and wrong-domain evidence.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "64c2f3c71bd1fcadc967962f13a3e5e03ead24c400dbddb815d0235f5f2129d1",
+  "count": 21,
+  "source": "compliance_common/review.py:dispatch and APOR selectors",
+  "source_revision": "5167d1b66f7605d3bc46d0120bd96f3ef56fc36e",
+  "role": "The domain key selects validated input routing, identifies returned sibling rows, and scopes both current and projected HPML APOR evidence; focused tests exercise ready and held routing and wrong-domain evidence."
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior.",
+  "path": "compliance_mcp/ecoa/prompt_evidence.py",
+  "kind": "python_literal",
+  "candidate_digest": "5bc00a12bf43cab9ebd4fa75ba4771ddfceb4cb636518859758ece5bb4bac16f",
+  "count": 1,
+  "source": "compliance_mcp/ecoa/prompt_evidence.py",
+  "source_revision": "67f9445379e149df482c535f30322a984f100695",
+  "role": "This exact Python literal occurs only in a module or function docstring at the reviewed source. This structural disposition makes no claim about reflection, legal accuracy, source authority or evaluator behavior."
+}

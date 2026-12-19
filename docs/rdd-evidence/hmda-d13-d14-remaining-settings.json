@@ -1,0 +1,54 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "lender.d13.reporter_scope": {
+      "setting": "lender.d13.reporter_scope",
+      "reader": "compliance_mcp/hmda/current_evidence.py:module",
+      "readers": [
+        "compliance_mcp/hmda/current.py:review_institution_year",
+        "compliance_mcp/hmda/current_evidence.py:module"
+      ],
+      "basis": "The synthetic scope policy is selected with institution/year evidence and its changed, missing or duplicated row holds; actual reporter eligibility is not evaluated.",
+      "duplicate_reader_reason": "The policy table and scoped evidence reader share the same selected policy; related current review paths preserve separate results."
+    },
+    "lender.d13.quarterly_annual_review": {
+      "setting": "lender.d13.quarterly_annual_review",
+      "reader": "compliance_mcp/hmda/current.py:review_institution_year",
+      "readers": [
+        "compliance_mcp/hmda/current.py:review_institution_year"
+      ],
+      "basis": "The dated policy and five scoped independent review records govern a recorded status; changed, missing, duplicated or premature evidence holds. Filing is not evaluated."
+    },
+    "lender.d14.independent_correction": {
+      "setting": "lender.d14.independent_correction",
+      "reader": "compliance_mcp/hmda/current_originator.py:module",
+      "readers": [
+        "compliance_mcp/hmda/current_originator.py:module",
+        "compliance_mcp/hmda/current_originator.py:review_originator_evidence"
+      ],
+      "basis": "The dated selected correction policy and separate approver evidence gate a proposal; the register is not written.",
+      "duplicate_reader_reason": "The policy table and scoped evidence reader share the same selected policy; related current review paths preserve separate results."
+    },
+    "lender.d14.locked_amendment": {
+      "setting": "lender.d14.locked_amendment",
+      "reader": "compliance_mcp/hmda/current_originator.py:module",
+      "readers": [
+        "compliance_mcp/hmda/current_originator.py:module",
+        "compliance_mcp/hmda/current_originator.py:review_originator_evidence"
+      ],
+      "basis": "The dated policy and matching attested locked digest gate an amendment proposal; no filing or register update occurs.",
+      "duplicate_reader_reason": "The policy table and scoped evidence reader share the same selected policy; related current review paths preserve separate results."
+    },
+    "lender.d14.source_reason_lineage": {
+      "setting": "lender.d14.source_reason_lineage",
+      "reader": "compliance_mcp/hmda/current_originator.py:module",
+      "readers": [
+        "compliance_mcp/hmda/current_originator.py:module",
+        "compliance_mcp/hmda/current_originator.py:review_originator_evidence"
+      ],
+      "basis": "The dated selected policy and linked source, reason and supersession evidence gate a proposal; raw identity is not read.",
+      "duplicate_reader_reason": "The policy table and scoped evidence reader share the same selected policy; related current review paths preserve separate results."
+    }
+  }
+}
