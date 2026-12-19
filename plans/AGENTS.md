@@ -12,7 +12,7 @@ This folder holds the plans for agents. Humans read `docs/` instead.
 - Steps that run at the same time must not touch the same files (see `touches` in the step front matter).
 - A plan must survive a stop at any time. Another agent must be able to continue from the files in the repository. Record status and evidence in the step files.
 - Keep runtime output, including logs, temporary usage records and locks, outside the repository. Use `~/repo-work/<repo>/<plan>/` on Unix or `%USERPROFILE%\repo-work\<repo>\<plan>\` on Windows. Keep durable spending ledgers at the paths specified in the [root contract](../AGENTS.md#safety).
-- Never put PII, secrets or personal paths in a plan.
+- Do not put PII, secrets or personal paths in a plan, because Git tracks plans and they can become public.
 - Write in Simplified Technical English (ASD-STE100).
 - This file is generated. Run `python3 scripts/build_indexes.py` after any change. Do not edit the list below by hand.
 
