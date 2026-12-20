@@ -50,7 +50,7 @@ Covers origination compliance across Farm Credit–specific rules (**ELIG, TERR,
 | If you are… | Read this next |
 | --- | --- |
 | **An executive or sponsor** | Start with the primary showcase in [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) and the [RDD White Paper](https://github.com/dullroar/rdd-playbook/blob/main/playbook/white-paper.md) |
-| **A compliance officer, risk manager, or examiner** | [December 2026 independent audit report](docs/audit-2026-12.md), [sample review report](sample_loan_narrative.md), and [traceability matrix](docs/traceability.md) |
+| **A compliance officer, risk manager, or examiner** | [December 2026 independent audit report](docs/audit-2026-12.md), [sample review report](sample_loan_narrative.md), [the sample loan and its screens in the LOS](SAMPLE_LOAN.md), and [traceability matrix](docs/traceability.md) |
 | **A project sponsor or RFP/vendor lead** | [Kickoff package: 150 pre-sorted open questions](docs/kickoff.md) and [four-repository suite guide](docs/suite.md) |
 | **A developer or technical evaluator** | **[GETTING_STARTED.md](GETTING_STARTED.md)** (installation, Docker offline checks, CLI batch/chat usage, LLM provider setup, builders, benchmarks, and API/JSON contracts), [docs/regimes.md](docs/regimes.md), and [docs/design/](docs/design/README.md) |
 
