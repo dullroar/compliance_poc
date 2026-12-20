@@ -1,6 +1,6 @@
 ---
 id: 04-docker
-status: pending
+status: done
 depends_on: [03-page]
 touches:
   - plans/sample-loan
@@ -11,7 +11,7 @@ test_level: full
 requirements: [R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-19: bash scripts/test_docker.sh at commit 6d4a502: exit 0, Ran 3241 tests, OK (skipped=16, expected failures=1). The gate command: pass."
 ---
 
 # Run the offline suite in the Docker image with the sample loan
