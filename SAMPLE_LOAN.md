@@ -34,7 +34,9 @@ Most reviews give "Compliant" or "Not Applicable". These reviews have open findi
 | ECOA | Potential Issue | 2 |
 | VMI | Non-Compliant | 2 |
 | Borrower Rights | Potential Issue | 1 |
-| Auditor | Non-Compliant | 0 |
+| Auditor | Non-Compliant | 2 |
+
+The auditor compares the facts and the results of the domain reviews. Its two findings are a rate spread that differs between HMDA and HPML, and demographic data that the HMDA register lacks.
 
 ## How to run the review offline
 

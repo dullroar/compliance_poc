@@ -4,7 +4,7 @@
 
 ## Summary
 
-Results by regime: YBS Compliant; HPML Not Applicable; TRID Compliant; HMDA Potential Issue; ECOA Potential Issue; VMI Non-Compliant; FZD Compliant; HVCRE Not Applicable; ATR Compliant; RESPA Compliant; MLA Not Applicable; FCRA Compliant; ESIGN Not Applicable; BRR Potential Issue; ELIG Compliant; TERR Compliant; CEV Compliant; LLIM Compliant; AUDITOR Non-Compliant. Findings are open in HMDA, ECOA, VMI, BRR. The loan-officer sheets list what each customer file still needs and what to refer to compliance. The examiner section explains every finding.
+Results by regime: YBS Compliant; HPML Not Applicable; TRID Compliant; HMDA Potential Issue; ECOA Potential Issue; VMI Non-Compliant; FZD Compliant; HVCRE Not Applicable; ATR Compliant; RESPA Compliant; MLA Not Applicable; FCRA Compliant; ESIGN Not Applicable; BRR Potential Issue; ELIG Compliant; TERR Compliant; CEV Compliant; LLIM Compliant; AUDITOR Non-Compliant. Findings are open in HMDA, ECOA, VMI, BRR, AUDITOR. The loan-officer sheets list what each customer file still needs and what to refer to compliance. The examiner section explains every finding.
 
 ## Results
 
@@ -28,7 +28,7 @@ Results by regime: YBS Compliant; HPML Not Applicable; TRID Compliant; HMDA Pote
 | Territory Compliance Agent | Covered | Compliant | 0 |
 | Collateral Evaluation Compliance Agent | Covered | Compliant | 0 |
 | Lending Limit Compliance Agent | Covered | Compliant | 0 |
-| Compliance Auditor | Isolated Findings | Non-Compliant | 0 |
+| Compliance Auditor | Multiple Cross-Regime Deficiencies | Non-Compliant | 2 |
 
 ## Loan officer sheet
 
@@ -67,6 +67,11 @@ With others:
 With others:
 - compliance reviewer: BRR-DECISION-NOTICE
 
+**Compliance Auditor**
+
+With others:
+- loan operations: AUD-RATE-SPREAD, AUD-DEMOGRAPHICS
+
 ## Examiner findings
 
 ### HMDA Compliance Agent: Potentially Covered (Potential Issue)
@@ -103,4 +108,9 @@ The review classified this case as 'Covered' with the result 'Potential Issue' (
 
 ## Cross-regime findings
 
-The auditor reported no cross-regime finding.
+### Compliance Auditor: Multiple Cross-Regime Deficiencies (Non-Compliant)
+
+The review classified this case as 'Multiple Cross-Regime Deficiencies' with the result 'Non-Compliant' (determination status: Determined). Follow-up needed: AUD-RATE-SPREAD, AUD-DEMOGRAPHICS. This audit applies explicit consistency checks across the regimes' inputs and results; it does not re-decide any single regime. A check runs only when two or more cases give the value.
+
+- **AUD-RATE-SPREAD** (Institution audit policy) not satisfied: The HMDA rate spread differs: HMDA reports 2.37, and HPML computes 1.26 from the APR and the APOR. Action: Confirm the APR, the APOR and the rate spread with the loan file.
+- **AUD-DEMOGRAPHICS** (Institution audit policy) not satisfied: VMI records ethnicity, race, sex, age as provided or declined, but the HMDA register lacks ethnicity, race, sex, age. Action: Confirm the demographic data with the loan file.

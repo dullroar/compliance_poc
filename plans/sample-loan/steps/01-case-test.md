@@ -10,7 +10,7 @@ gate: PYTHONPATH=tests python3 -m unittest -v test_sample_loan_case
 requirements: [R3]
 claimed_by: ""
 claimed_at: ""
-evidence: "2026-12-19: PYTHONPATH=tests python3 -m unittest -v test_sample_loan_case on Linux: Ran 5 tests, OK (expected failures=1). See the Result."
+evidence: "2026-12-19: PYTHONPATH=tests python3 -m unittest -v test_sample_loan_case on Linux: Ran 5 tests, OK, after the repair of the auditor row. See the Result."
 ---
 
 # Prove offline that the sample case file gives the results of the narrative
@@ -46,6 +46,15 @@ If the narrative and the case file do not agree, set `status: blocked` and list 
   - The evaluator gives `Multiple Cross-Regime Deficiencies`, `Non-Compliant`, 2 findings: `AUD-RATE-SPREAD` and `AUD-DEMOGRAPHICS`.
   - `sample_loan_results.json` also gives `Multiple Cross-Regime Deficiencies`.
   - The compliance result (`Non-Compliant`) is equal in the two.
-- The test `test_the_auditor_row_of_the_narrative_is_the_evaluator_row` has the mark `expectedFailure` for this difference. When the owner makes the narrative again, the test gives an unexpected success, and the mark must go.
-- The step did not change the narrative, the case file or an evaluator.
-- The step is `done` and not `blocked`, because steps 02 to 04 do not read the auditor row.
+- The step did not change the narrative, the case file or an evaluator. The test had the mark `expectedFailure` for the auditor row.
+
+## Repair of the auditor row
+
+Date: 2026-12-19. The owner asked for the repair.
+
+- Cause: the narrative came from a run that gave the auditor the results of the domain roles and no loan. With no loan, the checks `AUD-RATE-SPREAD` and `AUD-DEMOGRAPHICS` cannot run, so the auditor gave `Isolated Findings` and 0 findings. A batch gives the auditor the loan too (`orchestrator.batch.auditor_input`). The evaluator was correct, and the narrative was wrong.
+- Proof: the report that code writes with no loan for the auditor was equal to the old narrative, line for line. With the loan, only the lines of the auditor differ.
+- Correction: `sample_loan_narrative.md` is made again offline, with the loan for the auditor. No model call and no network call. Only these parts changed: the last sentence of the summary, the auditor row, the auditor in the part of the open findings and the part "Cross-regime findings". The 18 domain rows did not change.
+- The auditor row is now `Multiple Cross-Regime Deficiencies`, `Non-Compliant`, 2 findings. `sample_loan_results.json` gives the same classification.
+- `tests/test_sample_loan_case.py` has no `expectedFailure` mark now. A new test compares the full narrative, from the heading "Summary" on, with the report that code writes. The function `write_narrative` of that test file makes the narrative again.
+- `SAMPLE_LOAN.md` gives 2 findings for the auditor and names them.
