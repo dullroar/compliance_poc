@@ -30,7 +30,7 @@ One fictional loan is the example loan of the two products. This repository gets
 
 - Basis: inferred (the LOS uses its own calendar, territory and numbers; a reader must not think that the screens show the closed 2024 loan)
 - Example: a table gives the dates, the place, the stage and the numbers in each product.
-- Acceptance check: `tests/test_sample_loan_page.py` (the page names the LOS application number `A-2026-0001`).
+- Acceptance check: `tests/test_sample_loan_page.py` (the page names the LOS application number `A-2026-0002`).
 
 ## Constraints and assumptions
 

@@ -8,7 +8,7 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 
 ## Approach
 
-The sample narrative (`sample_loan_narrative.md`) is the result of the review of one fictional loan: John and Mary Smith, 425000 for a farm with a home. The LOS repository puts the same loan in its demonstration portfolio as application `A-2026-0001` and makes screen images of it with its walk tool. The plan `sample-loan` of that repository does this work.
+The sample narrative (`sample_loan_narrative.md`) is the result of the review of one fictional loan: John and Mary Smith, 425000 for a farm with a home. The LOS repository puts the same loan in its demonstration portfolio as application `A-2026-0002` and makes screen images of it with its walk tool. The plan `sample-loan` of that repository does this work.
 
 This plan copies those images, with a record of their source, and writes the root page `SAMPLE_LOAN.md`. The page is the one place that tells a reader what the example loan is, where its review is, and how it looks in flight.
 

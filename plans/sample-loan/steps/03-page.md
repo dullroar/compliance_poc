@@ -27,7 +27,7 @@ evidence: ""
   3. The review: a link to `sample_loan_narrative.md`, the case file `sample_loan.json`, and a summary of the results (the regimes with open findings).
   4. How to run the review offline, and in Docker (`bash scripts/test_docker.sh`; see `GETTING_STARTED.md`).
   5. The loan in flight in the LOS: one heading for each job role, one or two sentences, and the images of that role from `assets/sample-loan/`. Link to the page `SAMPLE_LOAN.md` of the LOS repository: <https://github.com/dullroar/reg-driven-los-poc/blob/main/SAMPLE_LOAN.md>.
-  6. What differs between the two products, and why: the dates, the place, the stage and the numbers. The LOS application number is `A-2026-0001`.
+  6. What differs between the two products, and why: the dates, the place, the stage and the numbers. The LOS application number is `A-2026-0002`.
 - `tests/test_sample_loan_page.py`: a new `unittest` file for requirements R1, R2 and R4, as `spec.md` describes.
 - `README.md`, `GETTING_STARTED.md` and `docs/README.md`: one line each that links to the page.
 
