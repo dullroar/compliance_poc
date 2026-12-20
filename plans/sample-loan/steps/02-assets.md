@@ -1,6 +1,6 @@
 ---
 id: 02-assets
-status: pending
+status: done
 depends_on: [01-case-test]
 touches:
   - assets/sample-loan
@@ -11,7 +11,7 @@ gate: test -s assets/sample-loan/SOURCE.md && grep -q "^los-commit: " assets/sam
 requirements: [R2]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-19: the gate command: pass. 19 images, 21 MB, digests equal to the LOS worktree at the commit in SOURCE.md."
 ---
 
 # Copy the images of the LOS walk into assets/sample-loan
@@ -37,6 +37,8 @@ This step needs a checkout of `dullroar/reg-driven-los-poc` in which step `03-re
 
 Set `status: done`. Fill `evidence` with the gate command, the result and the date.
 
-## Resume notes
+## Result
 
-(none)
+- The images come from the LOS branch `plan/sample-loan`, made on Linux. `assets/sample-loan/SOURCE.md` names the commit.
+- The LOS branch is not merged yet. If the merge makes a new commit, the commit in `SOURCE.md` is not on `main` of the LOS. Then write the commit of `main` in `SOURCE.md`, if the digests are still equal.
+- The folder has 21 MB. The image `11-compliance-dashboard.png` has 9.8 MB.
