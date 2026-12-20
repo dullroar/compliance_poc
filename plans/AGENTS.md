@@ -24,7 +24,5 @@ See [archived plans](./archive/) for completed work and the [legacy template](./
 
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
-* [sample-loan/plan.md](./sample-loan/plan.md)
-  Read me when: you change or continue the sample loan page (SAMPLE_LOAN.md), its images in assets/sample-loan or the tests of the sample case.
 
 <!-- END GENERATED INDEX -->

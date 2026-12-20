@@ -29,7 +29,7 @@ The steps run one at a time. Step 02 waits for the LOS plan: it is an operator s
 
 ## Test schedule
 
-Each step gate is a focused test. Step 04 runs the full level of [the repository declaration](../../test-levels.toml), which builds the Docker image and runs the offline suite in it. Hosted CI on the pull request stays the release gate.
+Each step gate is a focused test. Step 04 runs the full level of [the repository declaration](../../../test-levels.toml), which builds the Docker image and runs the offline suite in it. Hosted CI on the pull request stays the release gate.
 
 ## Risks
 
