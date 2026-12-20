@@ -82,8 +82,8 @@ def check_release_artifacts(root):
                    'https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx'):
         if target not in [url for _, url in LINK.findall(readme)]:
             raise ValueError('README.md: missing direct executive artifact link')
-    if 'publication links are pending' not in readme:
-        raise ValueError('README.md: executive links must disclose pending publication')
+    if 'links are pending' in readme:
+        raise ValueError('README.md: the executive artifacts are published, so their links are not pending')
 
 
 def main():

@@ -39,7 +39,7 @@ This four-repository suite grew out of two LinkedIn articles and an initial 225-
 
 A recorded booked March fixture carries a December APOR observation forward as an explicitly synthetic assumption. Under that assumption, LOS and the independent HPML spread result agreed. The separate HPML/YBS fixture uses another synthetic loan. The scenario assumptions and scope are documented with the issue evidence and dated policy decisions. [Assumptions and limits](docs/rdd-demo-assumptions.md) · [Issue evidence](docs/rdd-issues.md) · [Lender decisions](plans/archive/rdd-review/reference/lender-decisions.md) · [Regulatory decisions](plans/archive/rdd-review/reference/regulatory-decisions.md)
 
-The [Foundation release](https://github.com/dullroar/rdd-foundation) supplies the shared directory and settings. The LOS [executive overview](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-overview.md) and [editable briefing](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx) are present in a local LOS integration revision. These cross-repository publication links are pending until the LOS branch is released. [Setup and offline smoke](GETTING_STARTED.md) contains the operational commands.
+The [Foundation release](https://github.com/dullroar/rdd-foundation) supplies the shared directory and settings. The LOS [executive overview](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-overview.md) and [editable briefing](https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx) tell the business story for executives. [Setup and offline smoke](GETTING_STARTED.md) contains the operational commands.
 
 ## Scope: 18 regulatory domains + cross-domain audit
 
