@@ -9,11 +9,11 @@ The LOS tool `tools/capture_screens.py` made them in a real browser. This folder
 Do not edit an image. To change one, change the walk in the LOS repository, run the tool, and copy the images again.
 All data in the images is fictional.
 
-los-commit: 687b8fc4c94738a17cb73751e0d9f13d48a8c5c9
-los-branch: plan/sample-loan
+los-commit: 07386f77d7fb3891387231337fe5b050fe48bba4
+los-branch: main
 los-walk: docs/job-aids/walks/sample-loan.json
 los-images: docs/job-aids/images/sample-loan
-copied-on: 2026-12-19
+copied-on: 2026-12-20
 
 `SHA256SUMS` holds the SHA-256 digest of each image. Check the copies with `sha256sum --check SHA256SUMS` in this folder.
 
