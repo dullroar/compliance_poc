@@ -6,6 +6,8 @@ Technical setup, runtime providers, CLI usage, deterministic evaluator contracts
 
 The offline checks below do not start an agent server or call a model provider. A live provider or hosted tool requires separate authorization, the provider guards in [AGENTS.md](AGENTS.md), and the applicable cost and data controls. Do not put credentials or loan facts into tracked files or logs.
 
+[The sample loan](SAMPLE_LOAN.md) describes the example case `sample_loan.json` that the commands on this page use, with its review narrative and its screens in the loan origination system.
+
 ---
 
 ## Architecture overview & testing policy

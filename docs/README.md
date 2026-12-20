@@ -5,6 +5,7 @@ Edit this index by hand. Add one line each time you add a file.
 
 | File | What it is for |
 | --- | --- |
+| [The sample loan](../SAMPLE_LOAN.md) | The example loan: its facts, its review narrative, and its screens in the loan origination system. |
 | [Architecture premises](./design/README.md) | Design decisions, boundaries and dependencies. |
 | [Compliance review directory](./rdd-directory.md) | The 18 domain reviews and a separate policy audit. |
 | [Regimes](./regimes.md) | What a regime is, how to add one, what the two checkers prove, and the forms of a result. |

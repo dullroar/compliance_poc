@@ -1,6 +1,6 @@
 ---
 id: 03-page
-status: pending
+status: done
 depends_on: [02-assets]
 touches:
   - SAMPLE_LOAN.md
@@ -14,7 +14,7 @@ gate: PYTHONPATH=tests python3 -m unittest -v test_sample_loan_page test_sample_
 requirements: [R1, R2, R4]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-19: PYTHONPATH=tests python3 -m unittest test_sample_loan_page test_sample_loan_case on Linux: Ran 13 tests, OK (expected failures=1). python3 scripts/check_context.py: each check ok."
 ---
 
 # Write the root page SAMPLE_LOAN.md
@@ -47,6 +47,8 @@ evidence: ""
 
 Set `status: done`. Fill `evidence` with the gate command, the result and the date.
 
-## Resume notes
+## Result
 
-(none)
+- `SAMPLE_LOAN.md` shows the 19 images below eight job roles. `tests/test_sample_loan_page.py` has eight tests.
+- The link to the page `SAMPLE_LOAN.md` of the LOS repository works only after the LOS branch `plan/sample-loan` is on `main` there.
+- `assets/sample-loan/SHA256SUMS` has the plain form (digest, two spaces, name), so that the file is equal on Linux and Windows.
