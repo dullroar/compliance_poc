@@ -14,7 +14,14 @@ The offline checks below do not start an agent server or call a model provider. 
 
 This repository implements an A2A fan-out orchestrator for Farm Credit ACA compliance review: 18 deterministic-evaluator domain agents, a cross-regime auditor, and an optional narrative report agent. It supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each agent is backed by a system prompt in `prompts/<key>.md`. Each regime has a specification with quotes from the pinned regulation text in [`specs/regimes/`](specs/regimes/README.md). Versions live inside the prompt header, not in filenames; git carries history.
 
-**Testing uses Claude only for now (owner decision of 2026-12-11).** A live check uses the Anthropic API, inside the spending rules of `AGENTS.md`. The local Ollama code stays, and so do its offline tests. Each live test of a local model is skipped, also when its `RUN_LIVE_*` variable is set. To put local models back, set `LOCAL_MODELS_IN_TESTING = True` in `tests/live_parity_common.py`, when the owner says so. See `memory/claude-only-testing.md`. The plans are model-neutral (owner decision of 2026-12-12): a plan agent step names no agent. Claude starts it, and `plans/archive/regaudit/tools/series.py` hands the plan to Codex when Claude reaches a usage limit. Live checks still use Claude only.
+**Run tests offline by default.** For a live check, ask the owner to name the API
+if the approval does not specify one. Follow the [provider spending rules](AGENTS.md#safety).
+The [December 2026 audit](plans/archive/regaudit/results.md) used OpenAI with
+owner approval. That approval covered the audit only.
+
+The [testing policy](memory/claude-only-testing.md) excludes live local models.
+Keep the Ollama backend and its offline tests. Agent selection for plan steps
+is separate from approval to call a model API.
 
 The regimes are `atr`, `brr`, `cev`, `ecoa`, `elig`, `esign`, `fcra`, `fzd`, `hmda`, `hpml`, `hvcre`, `llim`, `mla`, `respa`, `terr`, `trid`, `vmi` and `ybs`, plus the cross-regime `auditor`. Two checkers keep them honest:
 
@@ -312,7 +319,7 @@ The canonical input and decision-record contracts live in `compliance_mcp/ybs/pa
 
 The YBS pack is marked `draft_engineering_review`. Its numeric thresholds and entity-attribution method are explicit institution-pilot policy, not claims that 12 CFR §614.4165 supplies those values. The dated eCFR snapshot and provenance manifest are under `compliance_mcp/ybs/pack/`. Canonical entity inputs distinguish an organization, trust, successor, and reorganization; trusts require trustee and controlling-person attribution, while successors and reorganizations require documented attribution. Narrative input and legacy `ybs_information` remain usable for discussion but produce `Unable To Determine` until a canonical case is supplied.
 
-The default suite runs deterministic fixtures, schema/source-manifest checks, and Anthropic/Ollama/OpenAI/MCP contract parity with local fakes, including a registry-driven check of every role over direct, in-process MCP, stdio MCP and A2A. The opt-in Gemma test runs the full YBS prompt twice and asserts that the authoritative deterministic decision ID and classification replay identically; model prose is not assumed to be byte-identical. See [YBS_CHANGE_CONTROL.md](YBS_CHANGE_CONTROL.md) for required review paths and the GitHub branch-protection setting that activates the included CODEOWNERS rules.
+The default suite runs deterministic fixtures, schema/source-manifest checks, and Anthropic/Ollama/OpenAI/MCP contract parity with local fakes, including a registry-driven check of every role over direct, in-process MCP, stdio MCP and A2A. The live Gemma test is disabled. Even with `RUN_LIVE_OLLAMA_TESTS=1`, the test skips while `LOCAL_MODELS_IN_TESTING` is false in `tests/live_parity_common.py`. Only the owner can authorize a change to this policy. See [YBS_CHANGE_CONTROL.md](YBS_CHANGE_CONTROL.md) for required review paths and the GitHub branch-protection setting that activates the included CODEOWNERS rules.
 
 Run the offline test suite with:
 
@@ -322,9 +329,6 @@ python3 scripts/run_tests.py
 
 # Serial
 python3 -m unittest discover -s tests -v
-
-# Requires a running local Ollama with gemma4:26b; runs the YBS prompt twice.
-RUN_LIVE_OLLAMA_TESTS=1 python3 -m unittest tests.test_ybs_gemma_integration -v
 ```
 
 ---
